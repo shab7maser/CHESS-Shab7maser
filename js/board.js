@@ -47,8 +47,24 @@
 
     this.grid.addEventListener('pointerdown', function (e) { self.onPointerDown(e); });
     this.pieceLayer.addEventListener('pointerdown', function (e) { self.onPointerDown(e); });
-    document.addEventListener('pointermove', function (e) { self.onPointerMove(e); });
-    document.addEventListener('pointerup', function (e) { self.onPointerUp(e); });
+    // document-level drag listeners are kept so destroy() can remove them again
+    this._onMove = function (e) { self.onPointerMove(e); };
+    this._onUp = function (e) { self.onPointerUp(e); };
+    document.addEventListener('pointermove', this._onMove);
+    document.addEventListener('pointerup', this._onUp);
+    document.addEventListener('pointercancel', this._onUp);
+  };
+
+  /* Detach the global listeners and drop the piece nodes. */
+  Board.prototype.destroy = function () {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.dragState = null;
+    document.removeEventListener('pointermove', this._onMove);
+    document.removeEventListener('pointerup', this._onUp);
+    document.removeEventListener('pointercancel', this._onUp);
+    this.host.innerHTML = '';
+    this.pieces = {};
   };
 
   Board.prototype.squareToPos = function (square) {
@@ -233,6 +249,14 @@
     return this.squares[p.row * 8 + p.col];
   };
 
+  /* extra highlight used by the analysis board (best move the player missed) */
+  Board.prototype.markSquare = function (square, cls) {
+    for (var i = 0; i < this.squares.length; i++) this.squares[i].classList.remove('sq-best');
+    if (!square) return;
+    var e = this.squareEl(square);
+    if (e) e.classList.add(cls || 'sq-best');
+  };
+
   Board.prototype.setCheck = function (square) {
     for (var i = 0; i < this.squares.length; i++) this.squares[i].classList.remove('sq-check');
     if (!square) return;
@@ -246,7 +270,6 @@
     for (var i = 0; i < this.squares.length; i++) {
       this.squares[i].classList.remove('sq-sel', 'sq-dot', 'sq-cap');
     }
-    Object.keys(this.pieces).forEach(function (sq) { }, this);
     var nodes = this.pieceLayer.children;
     for (var j = 0; j < nodes.length; j++) nodes[j].classList.remove('pc-sel');
   };
@@ -327,6 +350,7 @@
       if (Math.abs(e.clientX - d.startX) < 5 && Math.abs(e.clientY - d.startY) < 5) return;
       d.dragging = true;
       d.node.classList.add('pc-drag');
+      d.node.style.pointerEvents = 'none';
       d.rect = this.pieceLayer.getBoundingClientRect();
     }
     var size = d.rect.width / 8;
@@ -341,6 +365,7 @@
     this.dragState = null;
     if (d.dragging) {
       d.node.classList.remove('pc-drag');
+      d.node.style.pointerEvents = '';
       var p = this.squareToPos(d.from);
       d.node.style.transform = 'translate(' + (p.col * 100) + '%,' + (p.row * 100) + '%)';
       var target = document.elementFromPoint(e.clientX, e.clientY);
@@ -350,11 +375,22 @@
         if (t.classList && t.classList.contains('sq')) { sq = this.posToSquare(+t.dataset.col, +t.dataset.row); break; }
         t = t.parentNode;
       }
+      if (!sq) sq = this.squareAtPoint(e.clientX, e.clientY);
       if (sq && sq !== d.from) {
         if (this.legalTargets.indexOf(sq) > -1) this.tryMove(d.from, sq);
         else { this.onMove(d.from, sq, { illegal: true }); }
       }
     }
+  };
+
+  /* Fallback hit test: map a viewport point to a square using the board box. */
+  Board.prototype.squareAtPoint = function (x, y) {
+    var r = this.pieceLayer.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    var col = Math.floor((x - r.left) / (r.width / 8));
+    var row = Math.floor((y - r.top) / (r.height / 8));
+    if (col < 0 || col > 7 || row < 0 || row > 7) return null;
+    return this.posToSquare(col, row);
   };
 
   Board.prototype.tryMove = function (from, to) {

@@ -10,6 +10,11 @@
     });
   }
 
+  function playerName() {
+    var n = Store.get('playerName');
+    return (n && String(n).trim()) || '';
+  }
+
   function h(html) {
     var d = document.createElement('div');
     d.innerHTML = html.trim();
@@ -28,6 +33,54 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  /* today's exercise: one puzzle a day, the same for everyone on that day */
+  var Daily = {
+    dayKey: function (d) {
+      d = d || new Date();
+      function p2(n) { return (n < 10 ? '0' : '') + n; }
+      return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    },
+    state: function () {
+      var d = Store.get('daily');
+      if (!d || typeof d !== 'object') d = { day: '', key: '', solved: false, streak: 0, lastDone: '' };
+      if (typeof d.streak !== 'number') d.streak = 0;
+      return d;
+    },
+    /* needs the puzzle data loaded */
+    pick: function () {
+      var all = [];
+      ['mate1', 'mate2', 'mate3'].forEach(function (sec) {
+        var arr = (window.PUZZLES && window.PUZZLES[sec]) || [];
+        for (var i = 0; i < arr.length; i++) all.push(sec + ':' + i);
+      });
+      if (!all.length) return null;
+      var day = Daily.dayKey();
+      var st = Daily.state();
+      if (st.day !== day || !st.key) {
+        var h = 7;
+        for (var i = 0; i < day.length; i++) h = (h * 31 + day.charCodeAt(i)) % 100003;
+        st = { day: day, key: all[h % all.length], solved: false, streak: st.streak || 0, lastDone: st.lastDone || '' };
+        Store.set('daily', st);
+      }
+      var parts = String(st.key).split(':');
+      return {
+        key: st.key, section: parts[0], index: +parts[1],
+        solved: !!st.solved, streak: st.streak || 0
+      };
+    },
+    complete: function () {
+      var day = Daily.dayKey();
+      var st = Daily.state();
+      if (st.day === day && st.solved) return st;
+      var y = new Date();
+      y.setDate(y.getDate() - 1);
+      var streak = (st.lastDone === Daily.dayKey(y) ? (st.streak || 0) : 0) + 1;
+      var next = { day: day, key: st.key || '', solved: true, streak: streak, lastDone: day };
+      Store.set('daily', next);
+      return next;
+    }
+  };
+
   var App = {
     currentGame: function () { return currentGame; },
     setGame: function (g) { currentGame = g; },
@@ -35,12 +88,143 @@
     esc: esc,
     h: h,
 
+    /* the device preference, used by the auto mode */
+    systemDark: function () {
+      try {
+        if (window.matchMedia) return !window.matchMedia('(prefers-color-scheme: light)').matches;
+      } catch (e) {}
+      return true;
+    },
+    resolveTheme: function () {
+      var mode = Store.get('themeMode') || 'manual';
+      if (mode === 'auto') return App.systemDark() ? 'dark' : 'light';
+      if (mode === 'light' || mode === 'dark') return mode;
+      return Store.get('theme') || 'dark';
+    },
+    /* fade the colours for a moment so a theme change does not flash */
+    fadeThemes: function () {
+      var id = 'theme-fade-style';
+      if (!document.getElementById(id)) {
+        var st = document.createElement('style');
+        st.id = id;
+        st.textContent = 'html,body,body *{transition:background-color .55s ease,color .55s ease,border-color .55s ease,fill .55s ease,stroke .55s ease!important}';
+        document.head.appendChild(st);
+      }
+      clearTimeout(App._fadeTimer);
+      App._fadeTimer = setTimeout(function () {
+        var el = document.getElementById(id);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }, 700);
+    },
+    /* one random look for the site, the board and the pieces together */
+    rotateThemes: function () {
+      function pick(list, cur) {
+        var n = cur;
+        for (var i = 0; i < 10 && n === cur; i++) n = list[Math.floor(Math.random() * list.length)];
+        return n;
+      }
+      Store.patch({
+        theme: pick(App.siteThemes, Store.get('theme')),
+        boardStyle: pick(App.themes, Store.get('boardStyle')),
+        pieceStyle: pick(App.themes, Store.get('pieceStyle'))
+      });
+      App.fadeThemes();
+      App.applyTheme();
+    },
+    startThemeRotation: function () {
+      if (App._rotTimer) { clearInterval(App._rotTimer); App._rotTimer = null; }
+      var mode = Store.get('themeRandom') || 'off';
+      if (mode !== '2m' && mode !== '3m') return;
+      var ms = (mode === '2m' ? 2 : 3) * 60 * 1000;
+      App._rotTimer = setInterval(function () {
+        if (!document.hidden) App.rotateThemes();
+      }, ms);
+    },
+    themeAfterMatch: function () {
+      var mode = Store.get('themeRandom') || 'off';
+      if (mode !== 'match' && mode !== '2match') return;
+      var n = (Store.get('themeMatchCount') || 0) + 1;
+      if (n >= (mode === 'match' ? 1 : 2)) {
+        Store.set('themeMatchCount', 0);
+        App.rotateThemes();
+      } else {
+        Store.set('themeMatchCount', n);
+      }
+    },
+
     applyTheme: function () {
-      document.documentElement.setAttribute('data-theme', Store.get('theme') || 'dark');
+      var root = document.documentElement;
+      root.setAttribute('data-theme', App.resolveTheme());
+      var board = Store.get('boardStyle');
+      var pieces = Store.get('pieceStyle');
+      root.setAttribute('data-board', App.themes.indexOf(board) > -1 ? board : 'classic');
+      root.setAttribute('data-pieces', App.themes.indexOf(pieces) > -1 ? pieces : 'classic');
     },
     applyLang: function () {
       I18N.setLang(Store.get('lang') || 'ar');
-      document.documentElement.setAttribute('data-theme', Store.get('theme') || 'dark');
+      App.applyTheme();
+    },
+
+    themes: ['classic', 'flat', 'outline', 'soft', 'stone', 'glass', 'wood', 'metal',
+      'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night'],
+    siteThemes: ['dark', 'light', 'classic', 'flat', 'outline', 'soft', 'stone', 'glass',
+      'wood', 'metal', 'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night'],
+
+    /* one settings block: live preview + the theme names + a save button */
+    themeBlock: function (kind, label, list, current, previewHtml) {
+      return '<div class="set-row col" data-kind="' + kind + '">' +
+        '<div class="set-lab">' + esc(label) + '</div>' +
+        '<div class="theme-live">' + previewHtml + '</div>' +
+        '<div class="theme-grid" id="' + kind + 'Row">' + list.map(function (k) {
+          return '<button class="th-opt' + (k === current ? ' on' : '') + '" data-k="' + k + '">' +
+            App.themePreviewMini(k, kind) + '<span class="th-name">' + esc(t('th.' + k)) + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="theme-actions"><button class="btn primary" id="' + kind + 'Save" disabled>' + esc(t('set.save')) + '</button>' +
+        '  <span class="set-hint">' + esc(t('set.themeHint')) + '</span></div>' +
+        '</div>';
+    },
+
+    /* a small page card drawn in the given site theme */
+    themeSitePreview: function (k) {
+      return '<div class="site-preview" id="sitePreview" data-theme="' + k + '">' +
+        '<div class="sp-card">' +
+        '  <span class="sp-title">Aa · ' + esc(t('app.name')) + '</span>' +
+        '  <span class="sp-line"></span><span class="sp-line short"></span>' +
+        '  <span class="sp-btn">' + esc(t('common.start')) + '</span>' +
+        '</div></div>';
+    },
+
+    /* a small live board drawn in the given theme */
+    themePreviewBoard: function (k, kind) {
+      var cells = '', r, c;
+      for (r = 0; r < 8; r++) for (c = 0; c < 8; c++) cells += '<i class="' + ((r + c) % 2 ? 'd' : 'l') + '"></i>';
+      var back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+      var pcs = '';
+      function put(type, color, col, row) {
+        pcs += '<span class="pc pc-' + color + '" style="transform:translate(' + (col * 100) + '%,' + (row * 100) + '%)">' +
+          '<svg viewBox="0 0 45 45" aria-hidden="true">' + (window.PIECE_SVG[color + type] || '') + '</svg></span>';
+      }
+      for (c = 0; c < 8; c++) { put(back[c], 'b', c, 0); put('P', 'b', c, 1); put('P', 'w', c, 6); put(back[c], 'w', c, 7); }
+      var attr = kind === 'pieces' ? 'data-pieces' : 'data-board';
+      return '<div class="th-preview" id="' + kind + 'Preview" ' + attr + '="' + k + '" data-board="' +
+        (Store.get('boardStyle') || 'classic') + '" data-pieces="' + (Store.get('pieceStyle') || 'classic') + '">' +
+        '<div class="th-grid">' + cells + '</div><div class="th-pcs">' + pcs + '</div></div>';
+    },
+
+    themePreviewMini: function (k, kind) {
+      if (kind === 'site') {
+        return '<span class="th-mini-site" data-theme="' + k + '"><i></i><b></b><u></u></span>';
+      }
+      var cells = '', r, c;
+      for (r = 0; r < 4; r++) for (c = 0; c < 4; c++) cells += '<i class="' + ((r + c) % 2 ? 'd' : 'l') + '"></i>';
+      var set = [['K', 'w', 0, 0], ['R', 'b', 2, 1], ['P', 'w', 1, 2], ['N', 'b', 3, 3]];
+      var pcs = set.map(function (p) {
+        return '<span class="pc pc-' + p[1] + '" style="transform:translate(' + (p[2] * 100) + '%,' + (p[3] * 100) + '%)">' +
+          '<svg viewBox="0 0 45 45" aria-hidden="true">' + (window.PIECE_SVG[p[1] + p[0]] || '') + '</svg></span>';
+      }).join('');
+      var attr = kind === 'pieces' ? 'data-pieces' : (kind === 'site' ? 'data-theme' : 'data-board');
+      return '<span class="th-mini" ' + attr + '="' + k + '" data-board="' + (Store.get('boardStyle') || 'classic') +
+        '" data-pieces="' + (Store.get('pieceStyle') || 'classic') + '">' + cells + pcs + '</span>';
     },
 
     toast: function (msg, ms) {
@@ -79,25 +263,68 @@
     },
 
     /* ---------- shell ---------- */
+    initFullscreen: function () {
+      var btn = document.getElementById('fsToggle');
+      if (!btn || btn._wired) return;
+      btn._wired = true;
+      var doc = document;
+      function isFs() { return !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement); }
+      function sync() {
+        var on = isFs();
+        btn.classList.toggle('on', on);
+        btn.setAttribute('title', t(on ? 'fs.exit' : 'fs.enter'));
+        btn.setAttribute('aria-label', t(on ? 'fs.exit' : 'fs.enter'));
+        if (window.Play && window.Play._fit) setTimeout(window.Play._fit, 120);
+      }
+      btn.addEventListener('click', function () {
+        Sound.click();
+        var el = doc.documentElement;
+        if (isFs()) {
+          var exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+          if (exit) { var q = exit.call(doc); if (q && q.catch) q.catch(function () {}); }
+          return;
+        }
+        var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (!req) { App.toast(t('fs.unsupported')); return; }
+        var res = req.call(el, { navigationUI: 'hide' });
+        if (res && res.catch) res.catch(function () { App.toast(t('fs.unsupported')); });
+      });
+      doc.addEventListener('fullscreenchange', sync);
+      doc.addEventListener('webkitfullscreenchange', sync);
+      sync();
+    },
+
     renderShell: function () {
+      App.initFullscreen();
       var brand = document.querySelector('.brand-name');
       if (brand) brand.textContent = t('app.name');
       var tag = document.querySelector('.brand-tag');
       if (tag) tag.textContent = t('app.tagline');
+      // phones: the six tabs plus the tools would not fit, so use the short labels
+      var SHORT_AR = { home: 'الرئيسية', stages: 'مراحل', training: 'تدريب', learn: 'اتعلم', history: 'السجل', settings: 'إعدادات' };
+      var lg = I18N.getLang();
+      var useShort = window.innerWidth <= 620 && (lg === 'ar' || lg === 'eg');
       document.querySelectorAll('[data-nav]').forEach(function (b) {
-        b.textContent = t('nav.' + b.dataset.nav);
+        b.textContent = (useShort && SHORT_AR[b.dataset.nav]) ? SHORT_AR[b.dataset.nav] : t('nav.' + b.dataset.nav);
         b.classList.toggle('active', ('#/' + b.dataset.nav) === location.hash);
       });
+      // long translations (German, Russian...) make the bar scroll on phones:
+      // keep the current tab in view instead of leaving it half cut
+      var nav = document.getElementById('mainNav');
+      var activeTab = nav && nav.querySelector('button.active');
+      if (nav && activeTab && nav.scrollWidth > nav.clientWidth + 2) {
+        try { activeTab.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+      }
       var footer = document.getElementById('site-footer');
       if (footer) {
         footer.innerHTML =
           '<div class="foot-made">' + esc(t('footer.made')) + '</div>' +
+          '<div class="foot-ask" style="max-width:34em;margin:6px auto 12px;opacity:.75;font-size:.92em;line-height:1.7;">' + esc(t('footer.ask')) + '</div>' +
           '<div class="foot-links">' +
           '<a href="https://t.me/Marwan_maher_7" target="_blank" rel="noopener">' + icon('telegram') + '<span>Telegram</span></a>' +
           '<a href="https://www.instagram.com/mrwn___7" target="_blank" rel="noopener">' + icon('instagram') + '<span>Instagram</span></a>' +
           '<a href="https://www.facebook.com/share/1Fahmi7zrr/" target="_blank" rel="noopener">' + icon('facebook') + '<span>Facebook</span></a>' +
-          '</div>' +
-          '<div class="foot-online" id="onlineBox"></div>';
+          '</div>';
       }
     },
 
@@ -107,7 +334,16 @@
     },
 
     render: function () {
+      if (App._pendingTheme) {
+        document.documentElement.setAttribute('data-theme', Store.get('theme') || 'dark');
+        document.documentElement.setAttribute('data-board', Store.get('boardStyle') || 'classic');
+        document.documentElement.setAttribute('data-pieces', Store.get('pieceStyle') || 'classic');
+        App._pendingTheme = null;
+      }
       if (currentGame) { currentGame.destroy(); currentGame = null; }
+      if (window.Play) window.Play.game = null;
+      document.body.classList.remove('game-mode');
+      document.body.classList.remove('analysis-mode');
       App.applyLang();
       App.renderShell();
       var route = (location.hash || '#/home').replace(/^#\/?/, '');
@@ -121,8 +357,12 @@
       else if (name === 'chapter') App.renderChapter(+parts[1] || 1);
       else if (name === 'settings') App.renderSettings();
       else if (name === 'game') window.Play.renderGame(parts[1]);
-      else if (name === 'train') window.Play.renderTraining(parts[1], +parts[2] || 0);
-      else if (name === 'friend') window.Play.renderFriend();
+      else if (name === 'train' || name === 'training') window.Play.renderTraining(parts[1], +parts[2] || 0);
+      else if (name === 'friend') window.Play.renderFriend(parts[1]);
+      else if (name === 'history') window.History.render();
+      else if (name === 'analysis') window.Analysis.render(parts[1]);
+      else if (name === 'stats') App.renderStats();
+      else if (name === 'daily') App.renderDaily();
       else App.renderHome();
       window.scrollTo(0, 0);
     },
@@ -133,14 +373,20 @@
       var cur = Store.get('currentStage') || 1;
       var saved = Store.get('savedGame');
       var lang = I18N.getLang();
+      var st = window.History ? History.stats() : { games: 0, winRate: 0 };
+      var dstate = Daily.state();
+      var dailyDone = dstate.day === Daily.dayKey() && !!dstate.solved;
+      var dailyStreak = dstate.streak || 0;
+      // nothing played yet: the hero button starts the first stage, it does not continue one
+      var startedAny = Store.stagesDone() > 0 || cur > 1;
 
       var wrap = h('<div class="page home">' +
         '<section class="hero">' +
         '  <div class="hero-text">' +
-        '    <h1>' + esc(t('home.greeting')) + '</h1>' +
+        '    <h1>' + esc(playerName() ? t('home.hello', { name: playerName() }) : t('home.greeting')) + '</h1>' +
         '    <p>' + esc(t('home.subtitle')) + '</p>' +
         '    <div class="hero-actions">' +
-        '      <button class="btn primary big" id="btnContinue">' + esc(t('home.continueStage', { n: cur })) + '</button>' +
+        '      <button class="btn primary big" id="btnContinue">' + esc(t(startedAny ? 'home.continueStage' : 'home.startStage', { n: cur })) + '</button>' +
         (saved ? '      <button class="btn ghost big" id="btnResume">' + esc(t('home.continueGame')) + '</button>' : '') +
         '    </div>' +
         '  </div>' +
@@ -151,6 +397,10 @@
         modeCard('stages', '♜', t('home.stagesTitle'), t('home.stagesDesc'), '#/stages') +
         modeCard('friend', '♚', t('home.friendTitle'), t('home.friendDesc'), '#/friend') +
         modeCard('train', '♛', t('home.trainTitle'), t('home.trainDesc'), '#/train') +
+        '</section>' +
+        '<section class="modes">' +
+        modeCard('daily', '☀', t('daily.title'), (dailyDone ? '✓ ' : '') + t('daily.streakText', { n: dailyStreak }), '#/daily') +
+        modeCard('stats', '▤', t('stats.title'), st.games ? t('stats.winRate') + ' ' + st.winRate + '%' : t('stats.empty'), '#/stats') +
         '</section>' +
         '<section class="stat-strip">' +
         '  <div class="stat"><span class="stat-num">' + Store.stagesDone() + '</span><span class="stat-lab">' + esc(t('home.stagesDone', { n: '' }).replace(/\s+/g, ' ').trim()) + '</span></div>' +
@@ -187,8 +437,16 @@
     /* ---------- open setup ---------- */
     renderOpenSetup: function () {
       var level = Store.get('botLevel') || 3;
-      var times = [[60, 0], [180, 0], [180, 2], [300, 0], [600, 0], [900, 10]];
-      var chosenTime = 300, chosenInc = 0, color = 'w';
+      var savedMin = Store.get('openClock');
+      if (savedMin == null) savedMin = 10;
+      var chosenTime = savedMin, chosenInc = 0, color = 'w';
+      var CUSTOM = -1;
+
+      function chip(min) {
+        var label = min === CUSTOM ? t('time.custom') : (min ? min + ' ' + t('time.unit') : t('open.noClock'));
+        var on = (min === CUSTOM ? chosenTime === CUSTOM : min === chosenTime);
+        return '<button class="chip' + (on ? ' on' : '') + '" data-min="' + min + '">' + esc(label) + '</button>';
+      }
 
       var wrap = h('<div class="page setup">' +
         '<h2 class="page-title">' + esc(t('home.playBot')) + '</h2>' +
@@ -196,17 +454,14 @@
         '<div class="level-grid">' + [1, 2, 3, 4, 5, 6].map(function (l) {
           return '<button class="level-card' + (l === level ? ' on' : '') + '" data-level="' + l + '">' +
             '<span class="lv-num">' + l + '</span>' +
-            '<span class="lv-name">' + esc(t('level.' + l)) + '</span>' +
-            '<span class="lv-desc">' + esc(t('level.' + l + '.desc')) + '</span>' +
+            '<span class="lv-name">' + esc(t('bot.' + l + '.name')) + '</span>' +
+            '<span class="lv-desc">' + esc(t('level.' + l) + ' · ' + t('level.' + l + '.desc')) + '</span>' +
             '<span class="lv-tb">' + esc(t('takebacks', { n: Engine.takebacksFor(l) })) + '</span>' +
             '</button>';
         }).join('') + '</div>' +
         '<p class="page-sub">' + esc(t('open.pickTime')) + '</p>' +
-        '<div class="chip-row" id="timeRow">' + times.map(function (tc, i) {
-          var label = (tc[0] / 60) + (tc[1] ? '+' + tc[1] : '');
-          return '<button class="chip' + (i === 3 ? ' on' : '') + '" data-min="' + tc[0] + '" data-inc="' + tc[1] + '">' + label + '</button>';
-        }).join('') +
-        '<button class="chip" data-min="0" data-inc="0">' + esc(t('open.noClock')) + '</button>' +
+        '<div class="chip-row" id="timeRow">' +
+        [0, 5, 10, 15].map(chip).join('') + chip(CUSTOM) +
         '</div>' +
         '<div class="custom-time" id="customTime">' +
         '<label>' + esc(t('open.customTime')) + ' <input type="number" id="customMin" min="1" max="120" value="5" inputmode="numeric"></label>' +
@@ -222,6 +477,9 @@
         '</div>');
       view.appendChild(wrap);
 
+      var customBox = wrap.querySelector('#customTime');
+      customBox.classList.toggle('show', chosenTime === CUSTOM);
+
       wrap.querySelectorAll('.level-card').forEach(function (b) {
         b.addEventListener('click', function () {
           Sound.click();
@@ -233,9 +491,10 @@
       wrap.querySelectorAll('#timeRow .chip').forEach(function (b) {
         b.addEventListener('click', function () {
           Sound.click();
-          chosenTime = +b.dataset.min; chosenInc = +b.dataset.inc;
+          chosenTime = +b.dataset.min;
+          if (chosenTime !== CUSTOM) { chosenInc = 0; Store.set('openClock', chosenTime); }
           wrap.querySelectorAll('#timeRow .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
-          wrap.querySelector('#customTime').classList.toggle('show', b.dataset.min === '0');
+          customBox.classList.toggle('show', chosenTime === CUSTOM);
         });
       });
       wrap.querySelectorAll('#colorRow .chip').forEach(function (b) {
@@ -246,12 +505,14 @@
         });
       });
       wrap.querySelector('#btnStart').addEventListener('click', function () {
-        var minEl = wrap.querySelector('#customMin');
-        var incEl = wrap.querySelector('#customInc');
-        var base = chosenTime, inc = chosenInc;
-        if (wrap.querySelector('#customTime').classList.contains('show')) {
+        var base = 0, inc = 0;
+        if (chosenTime === CUSTOM) {
+          var minEl = wrap.querySelector('#customMin');
+          var incEl = wrap.querySelector('#customInc');
           base = Math.max(1, +minEl.value || 5) * 60;
           inc = Math.max(0, +incEl.value || 0);
+        } else if (chosenTime > 0) {
+          base = chosenTime * 60;
         }
         var playerColor = color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
         var cfg = {
@@ -277,6 +538,8 @@
         '  <button class="btn primary" id="btnCont">' + esc(t('stages.continue', { n: Math.min(cur, Stages.TOTAL) })) + '</button>' +
         '  <span class="pill">' + esc(t('stages.starsTotal', { n: totalStars })) + '</span>' +
         '</div>' +
+        '<div class="stage-clock"><span class="set-lab">' + esc(t('stage.timeMode')) + '</span>' +
+        '<div class="chip-row" id="stageTimeRow">' + App.stageClockChips() + '</div></div>' +
         '<div class="chapter-grid" id="chapters"></div>' +
         '</div>');
       view.appendChild(wrap);
@@ -307,6 +570,22 @@
         Sound.click();
         window.Play.startStage(Math.min(cur, Stages.TOTAL));
       });
+      wrap.querySelectorAll('#stageTimeRow .chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          Sound.click();
+          Store.set('stageClock', b.dataset.mode);
+          wrap.querySelectorAll('#stageTimeRow .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+        });
+      });
+    },
+
+    stageClockChips: function () {
+      var mode = Store.get('stageClock') || 'stage';
+      var opts = [['stage', t('stage.timeStage')], ['open', t('open.noClock')],
+        ['5', '5 ' + t('time.unit')], ['10', '10 ' + t('time.unit')], ['15', '15 ' + t('time.unit')]];
+      return opts.map(function (o) {
+        return '<button class="chip' + (o[0] === mode ? ' on' : '') + '" data-mode="' + o[0] + '">' + esc(o[1]) + '</button>';
+      }).join('');
     },
 
     renderChapter: function (ch) {
@@ -348,30 +627,89 @@
       });
     },
 
+    /* language picker: flag + native name, two columns, inline styles only */
+    langGrid: function (current, id) {
+      return '<div id="' + id + '" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;width:100%">' +
+        I18N.langs.map(function (l) {
+          var on = l === current;
+          return '<button type="button" data-lang="' + l + '" style="display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border-radius:12px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;text-align:start;color:var(--text);border:1px solid ' +
+            (on ? 'var(--accent)' : 'var(--line-2)') + ';background:' +
+            (on ? 'color-mix(in srgb, var(--accent) 16%, var(--panel-2))' : 'var(--panel-2)') + '">' +
+            I18N.flag(l) +
+            '<span style="min-width:0;overflow:hidden;line-height:1.18">' + esc(I18N.nameOf(l)) + '</span></button>';
+        }).join('') + '</div>';
+    },
+
     /* ---------- settings ---------- */
     renderSettings: function () {
       var lang = I18N.getLang(), theme = Store.get('theme'), sound = Store.get('sound');
       var vol = Math.round((Store.get('volume') || 0.6) * 100);
+      var musicOn = Store.get('music') !== false;
+      var musicTrack = Store.get('musicTrack') || 'calm';
+      var mvol = Math.round((Store.get('musicVolume') == null ? 0.4 : Store.get('musicVolume')) * 100);
+      var muted = Store.get('muted') === true;
+      var haptics = Store.get('haptics') !== false;
+      var themeMode = Store.get('themeMode') || 'manual';
+      var effTheme = App.resolveTheme();
+      var randMode = Store.get('themeRandom') || 'off';
+      var RAND = [['off', 'rand.off'], ['2m', 'rand.2m'], ['3m', 'rand.3m'], ['match', 'rand.match'], ['2match', 'rand.2match']];
       var lvl = Store.get('botLevel') || 3;
+      var MUSIC_TRACKS = ['calm', 'focus', 'epic', 'oriental'];
+      var TEST_FX = ['move', 'capture', 'check', 'castle', 'promote', 'win', 'lose', 'click'];
 
       var wrap = h('<div class="page settings">' +
         '<h2 class="page-title">' + esc(t('settings.title')) + '</h2>' +
         '<div class="set-group">' +
-        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.language')) + '</div>' +
-        '    <div class="seg" id="segLang">' + I18N.langs.map(function (l) {
-              return '<button data-lang="' + l + '" class="' + (l === lang ? 'on' : '') + '">' + esc(I18N.nameOf(l)) + '</button>';
-            }).join('') + '</div></div>' +
-        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.theme')) + '</div>' +
-        '    <div class="seg" id="segTheme">' +
-        '      <button data-theme="light" class="' + (theme === 'light' ? 'on' : '') + '">' + esc(t('settings.light')) + '</button>' +
-        '      <button data-theme="dark" class="' + (theme === 'dark' ? 'on' : '') + '">' + esc(t('settings.dark')) + '</button>' +
-        '    </div></div>' +
-        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.sound')) + '</div>' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('settings.language')) + '</div>' +
+        App.langGrid(lang, 'segLang') + '</div>' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('name.label')) + '</div>' +
+        '    <input id="inpName" type="text" maxlength="40" autocomplete="off" placeholder="' + esc(t('name.placeholder')) + '" value="' + esc(playerName()) + '" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:14px">' +
+        '  </div>' +
+        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.sfx')) + '</div>' +
         '    <label class="switch"><input type="checkbox" id="chkSound" ' + (sound ? 'checked' : '') + '><span></span></label></div>' +
-        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.volume')) + '</div>' +
+        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.sfxVolume')) + '</div>' +
         '    <input type="range" id="rngVol" min="0" max="100" value="' + vol + '"></div>' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('settings.music')) + '</div>' +
+        '    <div class="chip-row" id="musicRow" style="margin-top:10px;margin-bottom:0">' +
+        '      <button class="chip' + (!musicOn ? ' on' : '') + '" data-music="off">' + esc(t('music.off')) + '</button>' +
+        MUSIC_TRACKS.map(function (k) {
+              return '<button class="chip' + (musicOn && k === musicTrack ? ' on' : '') + '" data-music="' + k + '">' + esc(t('music.' + k)) + '</button>';
+            }).join('') +
+        '    </div>' +
+        '    <div class="set-hint">' + esc(t('settings.musicHint')) + '</div></div>' +
+        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.musicVolume')) + '</div>' +
+        '    <input type="range" id="rngMusic" min="0" max="100" value="' + mvol + '"></div>' +
+        '  <div class="set-row"><div class="set-lab">' + esc(t('settings.muteAll')) + '</div>' +
+        '    <button class="btn' + (muted ? ' danger' : '') + '" id="btnMute" style="margin-inline-start:auto">' +
+        esc(muted ? t('settings.unmute') : t('settings.mute')) + '</button></div>' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('settings.soundTest')) + '</div>' +
+        '    <div class="chip-row" id="testRow" style="margin-top:10px;margin-bottom:0">' +
+        TEST_FX.map(function (k) {
+              return '<button class="chip" data-fx="' + k + '">' + esc(t('sfx.' + k)) + '</button>';
+            }).join('') +
+        '    </div>' +
+        '    <div class="set-hint">' + esc(t('settings.soundTestHint')) + '</div></div>' +
+        '  <div class="set-row"><div class="set-lab">' + esc(t('set.haptics')) + '</div>' +
+        '    <label class="switch"><input type="checkbox" id="chkHaptics" ' + (haptics ? 'checked' : '') + '><span></span></label></div>' +
         '  <div class="set-row"><div class="set-lab">' + esc(t('settings.coords')) + '</div>' +
         '    <label class="switch"><input type="checkbox" id="chkCoords" ' + (Store.get('coords') ? 'checked' : '') + '><span></span></label></div>' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('set.themeMode')) + '</div>' +
+        '    <div class="chip-row" id="modeRow" style="margin-top:10px;margin-bottom:0">' +
+        '      <button class="chip' + (themeMode !== 'auto' && effTheme === 'light' ? ' on' : '') + '" data-mode="light">' + esc(t('settings.light')) + '</button>' +
+        '      <button class="chip' + (themeMode !== 'auto' && effTheme === 'dark' ? ' on' : '') + '" data-mode="dark">' + esc(t('settings.dark')) + '</button>' +
+        '      <button class="chip' + (themeMode === 'auto' ? ' on' : '') + '" data-mode="auto">' + esc(t('set.modeAuto')) + '</button>' +
+        '    </div>' +
+        '    <div class="set-hint">' + esc(t('set.modeHint')) + '</div></div>' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('set.randomTheme')) + '</div>' +
+        '    <div class="chip-row" id="randRow" style="margin-top:10px;margin-bottom:0">' +
+        RAND.map(function (r) {
+              return '<button class="chip' + (randMode === r[0] ? ' on' : '') + '" data-rand="' + r[0] + '">' + esc(t(r[1])) + '</button>';
+            }).join('') +
+        '    </div>' +
+        '    <div class="set-hint">' + esc(t('set.randomThemeHint')) + '</div></div>' +
+        App.themeBlock('site', t('set.siteTheme'), App.siteThemes, Store.get('theme') || 'dark', App.themeSitePreview(Store.get('theme') || 'dark')) +
+        App.themeBlock('board', t('set.boardStyle'), App.themes, Store.get('boardStyle') || 'classic', App.themePreviewBoard(Store.get('boardStyle') || 'classic', 'board')) +
+        App.themeBlock('pieces', t('set.pieceStyle'), App.themes, Store.get('pieceStyle') || 'classic', App.themePreviewBoard(Store.get('pieceStyle') || 'classic', 'pieces')) +
         '</div>' +
         '<div class="set-group">' +
         '  <div class="set-row col"><div class="set-lab">' + esc(t('settings.defaultLevel')) + '</div>' +
@@ -384,6 +722,18 @@
         '  <div class="set-row"><div class="set-lab">' + esc(t('settings.about')) + '</div><div class="set-val">' + esc(t('settings.version')) + '</div></div>' +
         '  <p class="about-body">' + esc(t('settings.aboutBody')) + '</p>' +
         '  <p class="about-credits">' + esc(t('settings.credits')) + '</p>' +
+        '</div>' +
+        '<div class="set-group">' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('keys.title')) + '</div>' +
+        '    <div class="set-hint" style="margin-top:6px">' + esc(t('keys.hint')) + '</div>' +
+        '    <div style="display:grid;gap:9px;margin-top:12px">' +
+        [['← →', t('keys.nav')], ['U', t('keys.undo')], ['F', t('keys.flip')], ['N', t('keys.newGame')], ['Esc', t('keys.esc')]]
+          .map(function (r) {
+            return '<div style="display:flex;align-items:center;gap:10px;justify-content:space-between">' +
+              '<span style="font-size:13.5px;color:var(--muted)">' + esc(r[1]) + '</span>' +
+              '<kbd style="font:inherit;font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--panel-2);white-space:nowrap">' + esc(r[0]) + '</kbd></div>';
+          }).join('') +
+        '    </div></div>' +
         '</div>' +
         '<div class="set-group danger">' +
         '  <button class="btn danger" id="btnReset">' + esc(t('settings.resetProgress')) + '</button>' +
@@ -398,6 +748,15 @@
           App.render();
         });
       });
+      var nameInput = wrap.querySelector('#inpName');
+      if (nameInput) {
+        nameInput.addEventListener('input', function () { Store.set('playerName', this.value); });
+        nameInput.addEventListener('change', function () {
+          this.value = this.value.trim();
+          Store.set('playerName', this.value);
+          App.toast(t('common.saved'));
+        });
+      }
       wrap.querySelectorAll('#segTheme button').forEach(function (b) {
         b.addEventListener('click', function () {
           Store.set('theme', b.dataset.theme);
@@ -406,16 +765,101 @@
         });
       });
       wrap.querySelector('#chkSound').addEventListener('change', function () {
-        Store.set('sound', this.checked);
+        Sound.setSfx(this.checked);
         Sound.click();
       });
       wrap.querySelector('#rngVol').addEventListener('input', function () {
         Sound.setVolume(this.value / 100);
+        Sound.click();
+      });
+      var musicChips = wrap.querySelectorAll('#musicRow .chip');
+      musicChips.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.dataset.music;
+          if (k === 'off') { Store.set('music', false); Sound.refresh(); }
+          else { Sound.setMusicTrack(k); Sound.refresh(); }
+          musicChips.forEach(function (x) {
+            var on = (k === 'off') ? (x.dataset.music === 'off') : (x.dataset.music === k);
+            x.classList.toggle('on', on);
+          });
+        });
+      });
+      wrap.querySelector('#rngMusic').addEventListener('input', function () {
+        Sound.setMusicVolume(this.value / 100);
+      });
+      var muteBtn = wrap.querySelector('#btnMute');
+      muteBtn.addEventListener('click', function () {
+        var next = !(Store.get('muted') === true);
+        Sound.setMuted(next);
+        muteBtn.textContent = next ? t('settings.unmute') : t('settings.mute');
+        muteBtn.classList.toggle('danger', next);
+      });
+      wrap.querySelectorAll('#testRow .chip').forEach(function (b) {
+        b.addEventListener('click', function () { Sound.preview(b.dataset.fx); });
+      });
+      wrap.querySelector('#chkHaptics').addEventListener('change', function () {
+        Sound.setHaptics(this.checked);
+        if (this.checked) Sound.haptic('move');
+        else if (navigator.vibrate) { try { navigator.vibrate(0); } catch (e) {} }
+      });
+      wrap.querySelectorAll('#modeRow .chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          Sound.click();
+          var m = b.dataset.mode;
+          if (m === 'auto') Store.set('themeMode', 'auto');
+          else { Store.set('themeMode', m); Store.set('theme', m); }
+          App.applyTheme();
+          wrap.querySelectorAll('#modeRow .chip').forEach(function (x) {
+            x.classList.toggle('on', m === 'auto' ? x.dataset.mode === 'auto' : x.dataset.mode === m);
+          });
+          wrap.querySelectorAll('#siteRow .th-opt').forEach(function (x) {
+            x.classList.toggle('on', x.dataset.k === (Store.get('theme') || 'dark'));
+          });
+        });
+      });
+      wrap.querySelectorAll('#randRow .chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          Sound.click();
+          Store.set('themeRandom', b.dataset.rand);
+          Store.set('themeMatchCount', 0);
+          App.startThemeRotation();
+          wrap.querySelectorAll('#randRow .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+        });
       });
       wrap.querySelector('#chkCoords').addEventListener('change', function () {
         Store.set('coords', this.checked);
         var g = App.currentGame();
         if (g && g.board) g.board.drawCoords();
+      });
+      var ATTR = { site: 'data-theme', board: 'data-board', pieces: 'data-pieces' };
+      var KEY = { site: 'theme', board: 'boardStyle', pieces: 'pieceStyle' };
+      App._pendingTheme = {
+        site: Store.get('theme') || 'dark',
+        board: Store.get('boardStyle') || 'classic',
+        pieces: Store.get('pieceStyle') || 'classic'
+      };
+      ['site', 'board', 'pieces'].forEach(function (kind) {
+        var saveBtn = wrap.querySelector('#' + kind + 'Save');
+        var pv = wrap.querySelector('#' + kind + 'Preview');
+        if (!saveBtn) return;
+        var row = wrap.querySelectorAll('#' + kind + 'Row .th-opt');
+        function pick(k) {
+          App._pendingTheme[kind] = k;
+          document.documentElement.setAttribute(ATTR[kind], k);
+          if (pv) pv.setAttribute(ATTR[kind], k);
+          row.forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
+          saveBtn.disabled = (k === (Store.get(KEY[kind]) || App._pendingTheme[kind]));
+        }
+        row.forEach(function (b) {
+          b.addEventListener('click', function () { Sound.click(); pick(b.dataset.k); });
+        });
+        saveBtn.addEventListener('click', function () {
+          Sound.click();
+          Store.set(KEY[kind], App._pendingTheme[kind]);
+          if (kind === 'site') Store.set('themeMode', 'manual');
+          saveBtn.disabled = true;
+          App.toast(t('common.saved'));
+        });
       });
       wrap.querySelectorAll('#lvlRow .chip').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -439,15 +883,124 @@
       });
     },
 
+    /* ---------- stats ---------- */
+    renderStats: function () {
+      var s = window.History.stats();
+      function tile(num, lab) {
+        return '<div class="stat"><span class="stat-num">' + esc(num) + '</span><span class="stat-lab">' + esc(lab) + '</span></div>';
+      }
+      function row(lab, val) {
+        return '<div class="set-row"><div class="set-lab">' + esc(lab) + '</div><div class="set-val">' + esc(val) + '</div></div>';
+      }
+      var wrap = h('<div class="page">' +
+        '<div class="page-head"><h2 class="page-title">' + esc(t('stats.title')) + '</h2>' +
+        '<p class="page-sub">' + esc(t('stats.subtitle')) + '</p></div>' +
+        (s.games ? '' : '<div class="hist-empty">' + esc(t('stats.empty')) + '</div>') +
+        '<div class="stat-strip">' +
+        tile(s.winRate + '%', t('stats.winRate')) +
+        tile(String(s.streak), t('stats.streak')) +
+        tile(String(s.avgMoves), t('stats.avgLength')) +
+        '</div>' +
+        (s.opening ? '<div class="set-group"><div class="set-row col">' +
+          '<div class="set-lab">' + esc(t('stats.opening')) + '</div>' +
+          '<div style="font-size:19px;font-weight:700;margin-top:10px;direction:ltr;text-align:start">' + esc(s.opening) + '</div>' +
+          '<div class="set-hint">' + esc(s.openingCount + ' ×') + '</div></div></div>' : '') +
+        '<div class="set-group">' +
+        row(t('stats.white'), s.whiteWins + ' / ' + s.whiteGames + ' · ' + s.whiteRate + '%') +
+        row(t('stats.black'), s.blackWins + ' / ' + s.blackGames + ' · ' + s.blackRate + '%') +
+        row(t('stats.games'), String(s.games)) +
+        '</div>' +
+        '</div>');
+      view.appendChild(wrap);
+    },
+
+    /* ---------- the daily exercise ---------- */
+    renderDaily: function () {
+      view.innerHTML = '<div class="page"><div class="loading-inline">' + esc(t('common.loading')) + '</div></div>';
+      Training.load().then(function () {
+        var p = Daily.pick();
+        if (!p) { App.go('#/home'); return; }
+        view.innerHTML = '';
+        window.Play.renderPuzzle(p.section, p.index, { daily: true });
+      }).catch(function () { App.go('#/home'); });
+    },
+    dailyComplete: function () {
+      var before = Daily.state();
+      var after = Daily.complete();
+      if ((after.streak || 0) > (before.streak || 0) || !before.solved) App.toast(t('daily.solvedToast'));
+      return after;
+    },
+
+    /* ---------- keyboard ---------- */
+    closeTop: function () {
+      if (window.Play && Play.previewExit && Play.previewExit()) return true;
+      var ovs = document.querySelectorAll('.overlay');
+      if (ovs.length) { App.closeModal(ovs[ovs.length - 1]); return true; }
+      return false;
+    },
+    newGameKey: function () {
+      var g = App.currentGame();
+      var live = g && !g.over && g.chess && g.chess.history().length > 0;
+      if (!live) { App.go('#/play'); return; }
+      App.modal({
+        title: t('keys.newGame'),
+        html: '<p>' + esc(t('keys.newConfirm')) + '</p>',
+        actions: [
+          { label: t('common.cancel'), kind: 'ghost' },
+          { label: t('common.yes'), kind: 'primary', onClick: function () {
+            if (App.currentGame()) App.currentGame().save();
+            App.go('#/play');
+          } }
+        ]
+      });
+    },
+    bindKeys: function () {
+      if (App._keysBound) return;
+      App._keysBound = true;
+      document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        var el = e.target || {};
+        var tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable) return;
+        if (e.key === 'Escape') { if (App.closeTop()) e.preventDefault(); return; }
+        if (!document.querySelector('.game-page')) return;
+        var k = String(e.key || '').toLowerCase();
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          if (window.Play && Play.previewStep(1)) e.preventDefault();
+          return;
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          if (window.Play && Play.previewStep(-1)) e.preventDefault();
+          return;
+        }
+        if (k === 'u') {
+          var ub = document.getElementById('btnUndo');
+          if (ub && !ub.disabled) { e.preventDefault(); ub.click(); }
+          return;
+        }
+        if (k === 'f') {
+          var fb = document.getElementById('btnFlip');
+          if (fb && !fb.disabled) { e.preventDefault(); fb.click(); }
+          return;
+        }
+        if (k === 'n') { e.preventDefault(); App.newGameKey(); }
+      });
+    },
+
     /* ---------- first run ---------- */
     firstRun: function () {
       var overlay = h('<div class="overlay in first-run"><div class="modal wide">' +
         '<h3 class="modal-title">' + esc(t('first.welcome')) + '</h3>' +
         '<p class="modal-sub">' + esc(t('first.subtitle')) + '</p>' +
-        '<div class="lang-grid">' +
-        '  <button data-l="ar"><b>عربي فصحى</b><span>Modern Standard Arabic</span></button>' +
-        '  <button data-l="en"><b>English</b><span>English</span></button>' +
-        '  <button data-l="eg"><b>مصري</b><span>Egyptian Arabic</span></button>' +
+        '<div class="lang-grid" id="langGrid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:54vh;overflow-y:auto;padding:2px">' +
+        I18N.langs.map(function (l) {
+          return '<button type="button" data-l="' + l + '" style="flex-direction:row;align-items:center;gap:8px;padding:9px 10px;min-width:0">' +
+            I18N.flag(l) + '<span style="min-width:0;overflow:hidden;font-size:13px;line-height:1.18;font-weight:650;color:var(--text)">' + esc(I18N.nameOf(l)) + '</span></button>';
+        }).join('') + '</div>' +
+        '<div style="margin-top:14px">' +
+        '  <div id="nameLab" style="font-size:13.5px;font-weight:650;margin-bottom:8px">' + esc(t('name.ask')) + '</div>' +
+        '  <input id="nameInput" type="text" maxlength="40" autocomplete="off" placeholder="' + esc(t('name.placeholder')) + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:14px">' +
+        '  <div id="nameHint" style="font-size:11.5px;color:var(--muted);margin-top:6px">' + esc(t('name.askSub')) + '</div>' +
         '</div>' +
         '<div class="modal-actions"><button class="btn primary big" id="go" disabled>' + esc(t('first.go')) + '</button></div>' +
         '</div></div>');
@@ -463,10 +1016,17 @@
           overlay.querySelector('.modal-title').textContent = t('first.welcome');
           overlay.querySelector('.modal-sub').textContent = t('first.subtitle');
           overlay.querySelector('#go').textContent = t('first.go');
+          overlay.querySelector('#nameLab').textContent = t('name.ask');
+          overlay.querySelector('#nameHint').textContent = t('name.askSub');
+          overlay.querySelector('#nameInput').placeholder = t('name.placeholder');
         });
       });
       overlay.querySelector('#go').addEventListener('click', function () {
-        Store.patch({ lang: chosen || 'ar', seenIntro: true });
+        Store.patch({
+          lang: chosen || 'ar',
+          seenIntro: true,
+          playerName: (overlay.querySelector('#nameInput').value || '').trim()
+        });
         overlay.classList.remove('in');
         setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 200);
         App.render();
@@ -499,10 +1059,19 @@
   App.logoSVG = logoSVG;
 
   window.App = App;
+  window.Daily = Daily;
 
   window.addEventListener('hashchange', function () { App.render(); });
   document.addEventListener('DOMContentLoaded', function () {
     App.applyTheme();
+    App.bindKeys();
+    App.startThemeRotation();
+    try {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var onSys = function () { if ((Store.get('themeMode') || '') === 'auto') App.applyTheme(); };
+      if (mq.addEventListener) mq.addEventListener('change', onSys);
+      else if (mq.addListener) mq.addListener(onSys);
+    } catch (e) {}
     if (!Store.get('seenIntro') || !Store.get('lang')) App.firstRun();
     else { App.applyLang(); App.render(); }
     document.querySelectorAll('[data-nav]').forEach(function (b) {

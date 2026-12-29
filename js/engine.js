@@ -76,6 +76,12 @@
 
   function send(cmd) { if (worker) worker.postMessage(cmd); }
 
+  function settle(job, result) {
+    if (job.timer) { clearTimeout(job.timer); job.timer = null; }
+    if (job.stopper) { clearTimeout(job.stopper); job.stopper = null; }
+    job.resolve(result);
+  }
+
   function onLine(line) {
     if (!current) {
       for (var i = 0; i < listeners.length; i++) listeners[i](line);
@@ -91,9 +97,26 @@
       for (var j = c.lines.length - 1; j >= 0; j--) {
         if (c.lines[j].indexOf('bestmove') === 0) { best = c.lines[j].split(/\s+/)[1]; break; }
       }
-      c.resolve({ lines: c.lines, best: best === '(none)' ? null : best });
+      settle(c, { lines: c.lines, best: best === '(none)' ? null : best });
       drain();
     }
+  }
+
+  /* A watchdog keeps one bad search from freezing the board forever:
+     ask the engine to stop, then hand back whatever it already reported. */
+  function armWatchdog(job) {
+    if (!job.timeout) return;
+    job.timer = setTimeout(function () {
+      send('stop');
+      job.stopper = setTimeout(function () {
+        if (current !== job) return;
+        var lines = job.lines.slice();
+        current = null;
+        busy = false;
+        settle(job, { lines: lines, best: null });
+        drain();
+      }, 1200);
+    }, job.timeout);
   }
 
   function drain() {
@@ -102,12 +125,19 @@
     busy = true;
     current = job;
     job.lines = [];
-    job.run();
+    try { job.run(); } catch (e) {
+      current = null;
+      busy = false;
+      job.reject(e);
+      drain();
+      return;
+    }
+    armWatchdog(job);
   }
 
-  function request(fn, until) {
+  function request(fn, until, timeout) {
     return new Promise(function (resolve, reject) {
-      queue.push({ resolve: resolve, reject: reject, run: fn, until: until });
+      queue.push({ resolve: resolve, reject: reject, run: fn, until: until, timeout: timeout || 20000 });
       drain();
     });
   }
@@ -171,7 +201,7 @@
           worker = spawn();
           return request(function () {
             send('uci');
-          }, function (l) { return l === 'uciok'; }).then(function () {
+          }, function (l) { return l === 'uciok'; }, 30000).then(function () {
             send('setoption name Threads value 1');
             send('setoption name Hash value 16');
             send('isready');
@@ -179,7 +209,11 @@
         })
         .catch(function (err) {
           loading = null;
+          if (worker) { try { worker.terminate(); } catch (e) {} }
           worker = null;
+          busy = false;
+          current = null;
+          queue.length = 0;
           throw err;
         });
       return loading;
@@ -211,7 +245,9 @@
           if (cfg.movetime || opts.movetime) go = 'go movetime ' + Math.max(60, Math.round(cfg.movetime || opts.movetime));
           else go = 'go depth ' + cfg.depth;
           send(go);
-        }, function (l) { return l.indexOf('bestmove') === 0; }).then(function (res) {
+        }, function (l) { return l.indexOf('bestmove') === 0; },
+          (cfg.movetime || opts.movetime ? Math.max(60, cfg.movetime || opts.movetime) : 800 * cfg.depth) + 12000
+        ).then(function (res) {
           var rows = bestIteration(parseInfos(res.lines));
           var pick = null;
 
@@ -250,7 +286,7 @@
           send('setoption name Skill Level value 20');
           send('position fen ' + fen);
           send('go depth ' + (depth || 12));
-        }, function (l) { return l.indexOf('bestmove') === 0; }).then(function (res) {
+        }, function (l) { return l.indexOf('bestmove') === 0; }, 800 * (depth || 12) + 12000).then(function (res) {
           var rows = bestIteration(parseInfos(res.lines));
           var score = rows.length ? rows[0] : null;
           return {

@@ -38,7 +38,9 @@
     themeName: function (key) {
       var n = THEME_NAMES[key];
       if (!n) return key;
-      return n[I18N.getLang()] || n.ar;
+      var l = I18N.getLang();
+      // openings are only named in ar/en/eg; other languages read the English name
+      return n[l] || (I18N.dirOf(l) === 'rtl' ? n.ar : (n.en || n.ar));
     },
     chapterOf: function (id) { return Math.ceil(id / CHAPTER); },
     chapterRange: function (ch) {

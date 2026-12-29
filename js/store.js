@@ -3,10 +3,19 @@
   var KEY = 'shab7maser_chess_v1';
 
   var defaults = {
-    lang: null,            // 'ar' | 'en' | 'eg'  (null = ask on first open)
+    lang: null,            // language code, null = ask on first open
+    playerName: '',        // the name the player typed ('' = no name)
     theme: 'dark',         // 'dark' | 'light'
-    sound: true,
-    volume: 0.6,
+    sound: true,           // sound effects on/off
+    volume: 0.6,           // sound effects level
+    music: true,           // background music on/off
+    musicTrack: 'calm',    // 'calm' | 'focus' | 'epic' | 'oriental'
+    musicVolume: 0.4,      // music level
+    muted: false,          // full mute, independent of the two levels
+    haptics: true,         // vibration on the phone, own switch
+    themeMode: 'dark',     // 'dark' | 'light' | 'auto' (auto = follow the device)
+    themeRandom: 'off',    // 'off' | '2m' | '3m' | 'match' | '2match'
+    daily: null,           // today's exercise: {day, key, solved, streak, lastDone}
     botLevel: 3,           // default level for open mode (1..6)
     coords: true,
     currentStage: 1,       // where the player got to
@@ -14,6 +23,12 @@
     puzzles: {},           // puzzleId -> true
     savedGame: null,       // unfinished game snapshot
     stats: { wins: 0, losses: 0, draws: 0 },
+    history: [],           // finished games, newest first
+    pieceStyle: 'classic',
+    boardStyle: 'classic',
+    stageClock: 'stage',
+    openClock: 10,
+    friendClock: 10,
     seenIntro: false
   };
 
@@ -31,6 +46,7 @@
         if (!data.stats) data.stats = clone(defaults.stats);
         if (!data.progress) data.progress = {};
         if (!data.puzzles) data.puzzles = {};
+        if (!Array.isArray(data.history)) data.history = [];
       }
     } catch (e) { /* private mode / bad data: start fresh */ }
   }

@@ -5,9 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شطرنج — إعداد Shab7maser</title>
 <meta name="description" content="موقع شطرنج: العب ضد بوتات بستة مستويات، مراحل متدرجة، تدريب، ولعب مع صاحبك.">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#0f9d6e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230f1720'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%2334d399'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شطرنج">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/learn.css">
+<link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/tutorial.css">
+<link rel="stylesheet" href="css/report.css">
+<link rel="stylesheet" href="css/onboard.css">
 </head>
 <body>
 <div class="bg-deco" aria-hidden="true"></div>
@@ -25,10 +36,15 @@
       <button data-nav="home"></button>
       <button data-nav="stages"></button>
       <button data-nav="training"></button>
+      <button data-nav="learn"></button>
+      <button data-nav="history"></button>
       <button data-nav="settings"></button>
     </nav>
     <button class="theme-btn" id="themeToggle" title="theme" aria-label="theme">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+    </button>
+    <button class="icon-btn" id="fsToggle" title="fullscreen" aria-label="fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>
 </header>
@@ -47,13 +63,24 @@
 <script src="js/engine.js"></script>
 <script src="js/game.js"></script>
 <script src="js/stages.js"></script>
+<script src="js/history.js"></script>
 <script src="js/training.js"></script>
 <script src="js/app.js"></script>
+<script src="js/report.js"></script>
+<script src="js/analysis.js"></script>
 <script src="js/play.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/feedback.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/onboard.js"></script>
+<script src="js/pwa.js" defer></script>
 <script>
   document.getElementById('brandLogo').innerHTML = window.App.logoSVG(40);
   document.getElementById('themeToggle').addEventListener('click', function () {
-    Store.set('theme', Store.get('theme') === 'dark' ? 'light' : 'dark');
+    // the quick button wins over any pinned mode, so light/dark always switch here
+    var cur = window.App.resolveTheme();
+    Store.patch({ theme: cur === 'dark' ? 'light' : 'dark', themeMode: 'manual' });
     window.App.applyTheme();
     Sound.click();
   });

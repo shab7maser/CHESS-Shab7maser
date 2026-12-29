@@ -1,19 +1,22 @@
 /* One game: rules, clock, bot moves, takebacks, goals, saving. */
 (function () {
   var t = function (k, p) { return window.I18N.t(k, p); };
+  var STANDARD_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
   function Game(opts) {
     this.host = opts.host;
     this.cfg = opts.cfg || {};
     this.onUpdate = opts.onUpdate || function () {};
+    this.onTick = opts.onTick || null;           // clock-only repaint (cheap)
     this.onEnd = opts.onEnd || function () {};
     this.onPromotion = opts.onPromotion || null;
     this.onHint = opts.onHint || function () {};
+    this.onNet = opts.onNet || null;             // online transport hook
 
-    this.mode = this.cfg.mode || 'open';         // open | stage | local
+    this.mode = this.cfg.mode || 'open';         // open | stage | local | online
     this.level = this.cfg.level || 3;
     this.playerColor = this.cfg.playerColor || 'w';
-    this.startFen = this.cfg.startFen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    this.startFen = this.cfg.startFen || STANDARD_FEN;
     this.stageId = this.cfg.stageId || null;
     this.goal = this.cfg.goal || 'win';
     this.goalValue = this.cfg.goalValue || 0;
@@ -21,7 +24,7 @@
     this.takebacksLeft = this.cfg.takebacks != null ? this.cfg.takebacks : 3;
 
     this.chess = new Chess();
-    this.chess.load(this.startFen);
+    try { this.chess.load(this.startFen); } catch (e) { this.chess.load(STANDARD_FEN); }
     this.takebacksUsed = 0;
     this.playerMoves = 0;
     this.over = false;
@@ -41,7 +44,6 @@
       onMove: function (from, to, meta) { self.handleUserMove(from, to, meta); }
     });
     this.board.setPosition(this.chess);
-    if (this.clockCfg) this.board.setOrientation(this.playerColor === 'b' ? 'b' : 'w');
     this.startClock();
     this.maybeBotMove(true);
   }
@@ -58,12 +60,37 @@
     return this.chess.turn() !== this.playerColor;
   };
 
+  /* send a message to the friend (online only) */
+  Game.prototype.netSend = function (type, data) {
+    if (this.mode !== 'online' || !this.onNet) return;
+    try { this.onNet(type, data || {}); } catch (e) {}
+  };
+
   /* a move arrived from the friend over the network */
-  Game.prototype.remoteMove = function (from, to, promotion) {
+  Game.prototype.remoteMove = function (from, to, promotion, clocks) {
     if (this.over || this.mode !== 'online') return;
     if (this.chess.turn() === this.playerColor) return;
     this.doMove(from, to, promotion, false);
-    if (!this.over) this.board.setInteractive(this.chess.turn() === this.playerColor);
+    if (clocks) this.setClocks(clocks);
+    if (!this.over) {
+      this.board.setInteractive(this.chess.turn() === this.playerColor);
+      this.onUpdate(this);
+    }
+  };
+
+  /* the friend resigned or flagged: we win */
+  Game.prototype.remoteEnd = function (reason, outcome) {
+    if (this.over) return;
+    this.finish({ outcome: outcome === 'draw' ? 'draw' : 'win', reason: reason || 'resign' });
+  };
+
+  /* adopt a clock snapshot from the friend so both sides stay together */
+  Game.prototype.setClocks = function (clocks) {
+    if (!this.clocks || !clocks) return;
+    if (typeof clocks.w !== 'number' || typeof clocks.b !== 'number') return;
+    this.clocks.w = Math.max(0, clocks.w);
+    this.clocks.b = Math.max(0, clocks.b);
+    this.lastTick = Date.now();
   };
 
   /* ---------- clocks ---------- */
@@ -72,30 +99,44 @@
     var self = this;
     this.lastTick = Date.now();
     this.timer = setInterval(function () {
-      if (self.over || self.thinking && false) { self.lastTick = Date.now(); return; }
+      if (self.over) { self.lastTick = Date.now(); return; }
       var now = Date.now();
       var dt = now - self.lastTick;
       self.lastTick = now;
       var side = self.chess.turn();
       self.clocks[side] -= dt;
+      self.clockCues(side);
       if (self.clocks[side] <= 0) {
         self.clocks[side] = 0;
         self.flag(side);
         return;
       }
-      self.onUpdate(self);
-    }, 200);
+      // repaint only the two clock labels: the move list is not rebuilt 5x a second
+      if (self.onTick) self.onTick(self);
+      else self.onUpdate(self);
+    }, 250);
+  };
+
+  /* a warning at 30 seconds and a tick for each of the last ten */
+  Game.prototype.clockCues = function (side) {
+    if (!this.clocks || this.over) return;
+    var ms = this.clocks[side];
+    if (!(ms > 0)) return;
+    if (!this._cue) this._cue = { w: null, b: null };
+    var sec = Math.ceil(ms / 1000);
+    if (this._cue[side] === sec) return;
+    this._cue[side] = sec;
+    if (sec === 30) Sound.clockWarn();
+    else if (sec <= 10) Sound.clockTick(sec);
   };
 
   Game.prototype.flag = function (side) {
     if (this.over) return;
-    var playerIsWhite = this.playerColor === 'w';
-    var loserIsPlayer = (side === this.playerColor);
     if (this.mode === 'local') {
       this.finish({ outcome: side === 'w' ? 'black' : 'white', reason: 'timeout' });
       return;
     }
-    this.finish({ outcome: loserIsPlayer ? 'loss' : 'win', reason: 'timeout' });
+    this.finish({ outcome: side === this.playerColor ? 'loss' : 'win', reason: 'timeout' });
   };
 
   Game.prototype.addIncrement = function (side) {
@@ -115,8 +156,9 @@
     }
     var needsPromotion = moves.some(function (m) { return !!m.promotion; });
     if (needsPromotion && this.onPromotion) {
+      var mover = this.chess.turn();
       this.board.setInteractive(false);
-      this.onPromotion(this.playerColor, function (piece) {
+      this.onPromotion(mover, function (piece) {
         self.board.setInteractive(!self.over && (self.mode === 'local' || self.chess.turn() === self.playerColor));
         if (!piece) { self.board.setPosition(self.chess); return; }
         self.doMove(from, to, piece, false);
@@ -127,6 +169,7 @@
   };
 
   Game.prototype.doMove = function (from, to, promotion, byBot) {
+    if (window.Play && Play.previewExit) Play.previewExit();   // a real move ends the move-list preview
     var mv;
     try {
       mv = this.chess.move({ from: from, to: to, promotion: promotion || 'q' });
@@ -153,8 +196,11 @@
 
     if (mv.color === this.playerColor) this.playerMoves++;
 
-    if (this.mode === 'online' && mv.color === this.playerColor && this.onMoveSent) {
-      this.onMoveSent({ from: mv.from, to: mv.to, promotion: mv.promotion || null });
+    if (this.mode === 'online' && mv.color === this.playerColor) {
+      this.netSend('move', {
+        from: mv.from, to: mv.to, promotion: mv.promotion || null,
+        clocks: this.clocks ? { w: this.clocks.w, b: this.clocks.b } : null
+      });
       this.board.setInteractive(false);
     }
 
@@ -249,7 +295,6 @@
     if (this.chess.isInsufficientMaterial()) { this.finish({ outcome: 'draw', reason: 'insufficient' }); return true; }
     if (this.chess.isThreefoldRepetition()) { this.finish({ outcome: 'draw', reason: 'repetition' }); return true; }
     if (this.chess.isDrawByFiftyMoves && this.chess.isDrawByFiftyMoves()) { this.finish({ outcome: 'draw', reason: 'fifty' }); return true; }
-    if (this.chess.isDraw && this.chess.isDraw()) { this.finish({ outcome: 'draw', reason: 'fifty' }); return true; }
     return false;
   };
 
@@ -261,6 +306,8 @@
     this.board.setInteractive(false);
 
     var goalMet = false;
+    // the tutorial's first match is a demo: it must not touch the home stats or history
+    var tutorialMatch = !!(this.cfg && this.cfg.onboardFirst);
     if (this.mode === 'stage') {
       if (this.goal === 'draw') goalMet = (res.outcome === 'win' || res.outcome === 'draw');
       else goalMet = res.outcome === 'win';
@@ -269,18 +316,43 @@
     res.goal = this.goal;
     this.result = res;
 
-    if (res.outcome === 'win') Sound.win();
-    else if (res.outcome === 'loss') Sound.lose();
+    if (res.outcome === 'win' || res.outcome === 'white') Sound.win();
+    else if (res.outcome === 'loss' || res.outcome === 'black') Sound.lose();
     else Sound.draw();
 
     if (this.mode === 'stage' && goalMet) {
       var stars = this.takebacksUsed === 0 ? 3 : (this.takebacksUsed <= 2 ? 2 : 1);
       Store.setStageStars(this.stageId, stars);
       res.stars = stars;
-    } else if (this.mode === 'open' || this.mode === 'local') {
-      if (res.outcome === 'win' || res.outcome === 'loss' || res.outcome === 'draw') Store.recordResult(res.outcome);
+    } else if (this.mode === 'open' && !tutorialMatch) {
+      // bot games feed the home stats; local and online games do not
+      Store.recordResult(res.outcome);
     }
-    Store.set('savedGame', null);
+    if (this.mode !== 'online') Store.set('savedGame', null);
+
+    // every finished game goes to the local history list (stages keep their own record)
+    if (window.History && !tutorialMatch) {
+      res.recordId = History.add({
+        mode: this.mode,
+        level: this.level,
+        stageId: this.stageId,
+        playerColor: this.playerColor,
+        startFen: this.startFen,
+        clock: this.clockCfg,
+        outcome: res.outcome,
+        reason: res.reason,
+        playerName: (window.Store && (Store.get('playerName') || '').trim()) || '',
+        opponentName: (this.mode === 'online' && window.Play && Play.online && Play.online.oppName) || '',
+        moves: this.chess.history({ verbose: true }).map(function (m) {
+          return [m.from, m.to, m.promotion || ''];
+        }),
+        ts: Date.now()
+      }).id;
+    }
+
+    if (this.mode === 'online') this.netSend('end', { reason: res.reason, outcome: res.outcome });
+    if (window.App && App.themeAfterMatch) App.themeAfterMatch();
+
     this.onUpdate(this);
     this.onEnd(res);
   };
@@ -288,6 +360,7 @@
   /* ---------- player actions ---------- */
   Game.prototype.takeback = function () {
     if (this.over) return false;
+    if (this.mode === 'online') return false;      // would desync the two boards
     if (this.takebacksLeft <= 0) return false;
     var undone = 0;
     // undo the bot's reply first (if it moved last), then the player's move
@@ -302,7 +375,7 @@
     if (!undone) return false;
     this.takebacksLeft--;
     this.takebacksUsed++;
-    this.playerMoves = Math.max(0, this.playerMoves - 1);
+    this.playerMoves = this.countPlayerMoves();
     this.board.setPosition(this.chess);
     var h = this.chess.history({ verbose: true });
     if (h.length) this.board.highlightLast(h[h.length - 1].from, h[h.length - 1].to);
@@ -313,9 +386,21 @@
     return true;
   };
 
+  Game.prototype.countPlayerMoves = function () {
+    var hist = this.chess.history({ verbose: true });
+    var n = 0;
+    for (var i = 0; i < hist.length; i++) if (hist[i].color === this.playerColor) n++;
+    return n;
+  };
+
   Game.prototype.resign = function () {
     if (this.over) return;
-    this.finish({ outcome: this.mode === 'local' ? 'draw' : 'loss', reason: 'resign' });
+    if (this.mode === 'local') {
+      // whoever is to move gives the point to the other side
+      this.finish({ outcome: this.chess.turn() === 'w' ? 'black' : 'white', reason: 'resign' });
+      return;
+    }
+    this.finish({ outcome: 'loss', reason: 'resign' });
   };
 
   Game.prototype.hint = function () {
@@ -335,11 +420,13 @@
 
   Game.prototype.destroy = function () {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.board) this.board.destroy();
     this.destroyed = true;
   };
 
   /* ---------- persistence ---------- */
   Game.prototype.save = function () {
+    if (this.mode === 'online') return;            // a friend game cannot be resumed offline
     if (this.over) { Store.set('savedGame', null); return; }
     var moves = this.chess.history({ verbose: true }).map(function (m) {
       return [m.from, m.to, m.promotion || ''];
@@ -359,12 +446,6 @@
       moves: moves,
       ts: Date.now()
     });
-  };
-
-  Game.resumeSnapshot = function (snap) {
-    if (!snap) return null;
-    var g = Object.create(Game.prototype);
-    return snap;
   };
 
   /* ---------- move list ---------- */
