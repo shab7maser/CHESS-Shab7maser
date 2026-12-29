@@ -848,7 +848,10 @@
           document.documentElement.setAttribute(ATTR[kind], k);
           if (pv) pv.setAttribute(ATTR[kind], k);
           row.forEach(function (x) { x.classList.toggle('on', x.dataset.k === k); });
-          saveBtn.disabled = (k === (Store.get(KEY[kind]) || App._pendingTheme[kind]));
+          // choosing a look saves it right away: picking a board and leaving must not lose it
+          Store.set(KEY[kind], k);
+          if (kind === 'site') Store.set('themeMode', 'manual');
+          saveBtn.disabled = true;
         }
         row.forEach(function (b) {
           b.addEventListener('click', function () { Sound.click(); pick(b.dataset.k); });
