@@ -55,6 +55,7 @@
 <script src="js/chess.min.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/store.js"></script>
+<script src="js/logos.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/board.js"></script>
 <script src="js/engine.js"></script>
@@ -70,7 +71,7 @@
 <script src="js/chat.js"></script>
 
 <script>
-  document.getElementById('brandLogo').innerHTML = window.App.logoSVG(40);
+  window.App.applyLogo();
   document.getElementById('themeToggle').addEventListener('click', function () {
     Store.set('theme', Store.get('theme') === 'dark' ? 'light' : 'dark');
     window.App.applyTheme();

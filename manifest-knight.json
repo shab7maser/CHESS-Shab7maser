@@ -1,0 +1,63 @@
+{
+  "id": "./",
+  "name": "شطرنج — إعداد Shab7maser",
+  "short_name": "شطرنج",
+  "description": "موقع شطرنج: العب ضد بوتات بستة مستويات، مراحل متدرجة، تدريب، ولعب مع صاحبك — ويشتغل من غير إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0b0f14",
+  "theme_color": "#0f9d6e",
+  "categories": [
+    "games",
+    "education",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/logo-knight-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/logo-knight-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "لعب حر",
+      "short_name": "لعب حر",
+      "url": "./#/play",
+      "icons": [
+        {
+          "src": "icons/logo-knight-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "المراحل",
+      "short_name": "المراحل",
+      "url": "./#/stages",
+      "icons": [
+        {
+          "src": "icons/logo-knight-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
