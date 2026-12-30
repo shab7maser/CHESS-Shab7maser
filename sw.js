@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v92';
+  var VERSION = 'shab7maser-chess-v93';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
@@ -260,6 +260,9 @@
   }
 
   self.addEventListener('install', function (event) {
+    /* النسخة الجديدة تاخد مكان القديمة على طول، من غير ما نستنى
+       يقفل كل التابات — وإلا المتصفح يفضل يخدم ملفات قديمة مع HTML جديد */
+    try { self.skipWaiting(); } catch (e) {}
     event.waitUntil(
       caches.open(VERSION).then(function (cache) {
         return Promise.all(
