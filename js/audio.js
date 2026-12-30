@@ -822,6 +822,9 @@
   function musicBusGain(bus) { return bus ? bus.gain : null; }
 
   function startMusic(force) {
+    /* الموسيقى بقت في js/music.js (قسم «الموسيقى» اللي بيختار منه اللاعب)،
+       فمحرّك البروفايلات هنا مابيشتغلش خالص لما الملف ده موجود */
+    if (window.Music && window.Music.ownsMusic && window.Music.ownsMusic()) return;
     if (!force && !musicWanted()) return;
     if (!ctx) unlock();
     if (!ctx) return;
@@ -1106,6 +1109,18 @@
     var run = function () {
       try {
         if (!speechAllowed(kind)) return;
+        /* v97: الكلام كله بيمر على مالك واحد للطابور (SpeechBus في js/feedback.js)
+           عشان محرّكين ما يقفلوش على بعض؛ ولو مش موجود بنتكلم مباشرة من غير cancel. */
+        var bus = window.SpeechBus;
+        if (bus && bus.say) {
+          bus.say({
+            text: text, lang: loc, from: 'audio',
+            tag: kind === 'mate' ? 'mate' : (kind === 'check' ? 'check' : 'callout'),
+            volume: clamp(cfg().speechVol, 0, 1), rate: 1, pitch: 1
+          });
+          spokeCount++;
+          return;
+        }
         var u = new UTT(text);
         u.lang = loc;
         u.volume = clamp(cfg().speechVol, 0, 1);
@@ -1113,7 +1128,6 @@
         u.pitch = 1;
         var v = pickVoice(loc);
         if (v) u.voice = v;
-        try { if (SS.cancel) SS.cancel(); } catch (e) {}
         SS.speak(u);
         spokeCount++;
       } catch (e) {}
@@ -1127,6 +1141,8 @@
 
   function stopSpeech() {
     if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+    var bus = window.SpeechBus;
+    if (bus && bus.stop) { bus.stop('audio-off', ['check', 'mate', 'callout']); return; }
     try { if (SS && SS.cancel) SS.cancel(); } catch (e) {}
   }
 
@@ -1258,9 +1274,11 @@
 
   function stateLine() {
     var c = cfg();
-    var playing = MUS.on && musicWanted();
+    var mp = (window.Music && window.Music.status) ? window.Music.status() : null;
+    var playing = mp ? !!mp.playing : (MUS.on && musicWanted());
+    var nowName = mp ? mp.name : profileName();
     var txt = L('musicState') + ': ' + (playing ? L('on') : L('off')) +
-      ' · ' + L('themeNow') + ': ' + profileName() +
+      ' · ' + L('themeNow') + ': ' + nowName +
       ' · ' + L('voiceLang') + ': ' + localeChain(localeFor(siteLang()));
     return txt;
   }
@@ -1577,6 +1595,7 @@
     refresh: function () { if (!ctx) { wire(); return; } applySettings(); },
 
     musicPlaying: function () { return MUS.on; },
+    refreshSection: function () { try { refreshSection(); } catch (e) {} },
     musicName: function () { return MUS.name || profileName(); },
     tracks: function () { return Object.keys(PROFILES); },
     trackMood: function (t) { return PROFILES[t] ? PROFILES[t].ar : null; },
@@ -1607,12 +1626,23 @@
    *  التشغيل                                                            *
    * ------------------------------------------------------------------ */
 
+  /* الأدوات (app.js/play.js) بتتحمّل بعد الملف ده، فبنعيد المحاولة بدل ما نستسلم
+     من أول مرة — من غير ما نلف أي حاجة مرتين (كل الدوال ليها حارسها). */
+  function hookLate(tries) {
+    tries = tries || 0;
+    try { hookSettings(); } catch (e) {}
+    try { wrapEvents(); } catch (e) {}
+    var done = !!(window.App && App.__audioSettingsHooked && window.Play && Play.__audioShow);
+    if (!done && tries < 80) setTimeout(function () { hookLate(tries + 1); }, 150);
+  }
+
   function boot() {
     wire();
     hookSettings();
     wrapEvents();
     watchPremove();
     if (musicWanted() && !hidden) startMusic();
+    hookLate(0);
   }
 
   if (document.readyState === 'loading') {

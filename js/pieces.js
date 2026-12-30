@@ -79,7 +79,7 @@
           if (n.tagName === 'svg' || (n.querySelector && n.querySelector('svg'))) sweep(n);
         }
       }
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-pieces'] });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-pieces'] });
   }
 
   /* ---------------------------------------------------------------

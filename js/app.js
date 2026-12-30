@@ -105,6 +105,178 @@
     return m[l] || m.en || '';
   }
 
+
+  /* ---------- top bar: a few tabs, the rest behind the ⋮ menu ----------
+     The nav is fed by many modules, so it grows on its own. We keep the bar to
+     one row: the first few tabs stay, the rest move into a menu button that is
+     only there when something is actually hidden. The active tab is never
+     hidden. */
+  var navAll = [];
+  var navStamp = 0;
+  var navBusy = false;
+  var navTimer = 0;
+  var navWired = false;
+
+  function navCap() {
+    var w = window.innerWidth || 1024;
+    if (w <= 620) return 4;
+    if (w <= 1024) return 5;
+    return 7;
+  }
+
+  function navLabel() {
+    var v = '';
+    try { v = t('nav.more'); } catch (e) {}
+    return (v && v !== 'nav.more') ? v : 'المزيد';
+  }
+
+  function navPopToggle(on) {
+    var pop = document.getElementById('navPop');
+    var more = document.getElementById('navMore');
+    if (!pop || !more) return;
+    if (on && !pop.children.length) on = false;
+    pop.hidden = !on;
+    more.classList.toggle('on', !!on);
+    more.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  function navParts() {
+    var nav = document.getElementById('mainNav');
+    if (!nav || !nav.parentNode) return null;
+    var host = nav.parentNode;
+    var more = document.getElementById('navMore');
+    if (!more) {
+      more = document.createElement('button');
+      more.id = 'navMore';
+      more.type = 'button';
+      more.className = 'nav-more';
+      more.hidden = true;
+      more.setAttribute('aria-haspopup', 'true');
+      more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-controls', 'navPop');
+      more.setAttribute('aria-label', navLabel());
+      more.title = navLabel();
+      more.innerHTML = '<span class="nav-more-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+      more.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var pop = document.getElementById('navPop');
+        navPopToggle(!pop || pop.hidden);
+      });
+      if (nav.nextSibling) host.insertBefore(more, nav.nextSibling);
+      else host.appendChild(more);
+    }
+    var pop = document.getElementById('navPop');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'navPop';
+      pop.className = 'nav-pop';
+      pop.hidden = true;
+      /* inside the nav on purpose: modules check nav.querySelector() for their
+         own tab and would add a second one if it moved somewhere else */
+      nav.appendChild(pop);
+      pop.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (b) navPopToggle(false);
+      });
+    }
+    return { nav: nav, more: more, pop: pop };
+  }
+
+  function layoutNav() {
+    var p = navParts();
+    if (!p || navBusy) return;
+    var nav = p.nav, pop = p.pop, more = p.more;
+    navBusy = true;
+    try {
+      var seen = [].slice.call(nav.children).concat([].slice.call(pop.children));
+      for (var i = 0; i < seen.length; i++) {
+        var b = seen[i];
+        if (b.tagName === 'BUTTON' && navAll.indexOf(b) < 0) navAll.push(b);
+      }
+      navAll = navAll.filter(function (x) { return x && x.parentNode; });
+      if (!navAll.length) return;
+
+      navAll.forEach(function (x) { nav.insertBefore(x, pop); });
+
+      var cap = navCap();
+      var active = null;
+      for (var j = 0; j < navAll.length; j++) {
+        if (navAll[j].classList.contains('active')) { active = navAll[j]; break; }
+      }
+      var keep = navAll.slice(0, cap);
+      if (active && keep.indexOf(active) < 0 && cap > 1) keep = navAll.slice(0, cap - 1).concat([active]);
+
+      var rest = navAll.filter(function (x) { return keep.indexOf(x) < 0; });
+      rest.forEach(function (x) { pop.appendChild(x); });
+
+      /* long labels in some languages: give tabs back until the row fits */
+      function overflows() {
+        var nr = nav.getBoundingClientRect();
+        for (var q = 0; q < keep.length; q++) {
+          var r = keep[q].getBoundingClientRect();
+          if (r.right > nr.right + 1 || r.left < nr.left - 1) return true;
+        }
+        return false;
+      }
+      var guard = 0;
+      while (overflows() && keep.length > 2 && guard++ < 40) {
+        var drop = null;
+        for (var k = keep.length - 1; k >= 0; k--) { if (keep[k] !== active) { drop = keep[k]; break; } }
+        if (!drop) break;
+        keep.splice(keep.indexOf(drop), 1);
+        rest.push(drop);
+      }
+      rest.sort(function (a, c) { return navAll.indexOf(a) - navAll.indexOf(c); });
+      rest.forEach(function (x) { pop.appendChild(x); });
+
+      more.hidden = !rest.length;
+      if (!rest.length) navPopToggle(false);
+      navStamp = Date.now();
+    } finally {
+      navBusy = false;
+    }
+  }
+
+  function wireNav() {
+    if (navWired) return;
+    navWired = true;
+    document.addEventListener('click', function (e) {
+      var pop = document.getElementById('navPop');
+      var more = document.getElementById('navMore');
+      if (!pop || pop.hidden) return;
+      if (pop.contains(e.target) || (more && more.contains(e.target))) return;
+      navPopToggle(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Esc') navPopToggle(false);
+    });
+    window.addEventListener('resize', function () {
+      clearTimeout(navTimer);
+      navTimer = setTimeout(layoutNav, 120);
+    });
+    window.addEventListener('hashchange', function () { navPopToggle(false); });
+    var nav = document.getElementById('mainNav');
+    if (nav && window.MutationObserver) {
+      new MutationObserver(function (muts) {
+        /* only a tab nobody has placed yet is worth a second pass */
+        for (var i = 0; i < muts.length; i++) {
+          var added = muts[i].addedNodes;
+          for (var k = 0; k < added.length; k++) {
+            var n = added[k];
+            if (n.nodeType === 1 && n.tagName === 'BUTTON' && navAll.indexOf(n) < 0) {
+              clearTimeout(navTimer);
+              navTimer = setTimeout(layoutNav, 40);
+              return;
+            }
+          }
+        }
+      }).observe(nav, { childList: true });
+    }
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      try { document.fonts.ready.then(function () { layoutNav(); }); } catch (e) {}
+    }
+  }
+
   var App = {
     currentGame: function () { return currentGame; },
     setGame: function (g) { currentGame = g; },
@@ -363,6 +535,8 @@
           '<a href="https://www.facebook.com/share/1Fahmi7zrr/" target="_blank" rel="noopener">' + icon('facebook') + '<span>Facebook</span></a>' +
           '</div>';
       }
+      wireNav();
+      layoutNav();
     },
 
     go: function (hash) {
@@ -1233,6 +1407,7 @@
   App.logoId = logoId;
   App.logoBlock = logoBlock;
 
+  App.layoutNav = layoutNav;
   window.App = App;
   window.Daily = Daily;
 

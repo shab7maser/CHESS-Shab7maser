@@ -256,3 +256,9 @@
 
 /* احترام إعداد تقليل الحركة */
 html[data-motion="off"] .ins-prog-bar i { transition: none; }
+
+/* الموبايل: التابات التلاتة تفضل كلها في الشاشة بدل ما التالت يتقطع */
+@media (max-width: 480px) {
+  .ins-tabs { gap: 4px; padding-bottom: 4px; }
+  .ins-tabs .ins-tab, .ins-tabs > * { padding-left: 9px; padding-right: 9px; font-size: 12.5px; }
+}

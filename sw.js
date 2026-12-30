@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v93';
+  var VERSION = 'shab7maser-chess-v98';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
@@ -67,9 +67,11 @@
     './css/anplus.css',
     './css/sitedesc.css',
     './css/responsive.css',
+    './css/topbar.css',
     './css/tutorial.css',
     './css/onboard.css',
     './css/audio.css',
+    './css/music.css',
     './css/cartoonpacks.css',
     './css/citypacks.css',
     './css/friendsuite.css',
@@ -183,6 +185,8 @@
   './js/anlevel.js',
   './js/dialects.js',
   './js/pwa.js',
+  './js/topstrips.js',
+  './js/boot.js',
   './js/endgames.js',
   './js/openings.js',
     './js/chat.js',

@@ -116,37 +116,57 @@
   /* the spoken verdict: its own words, same 16 languages */
   var VOICE_TEXTS = {
     ar: { voiceTitle: 'صوت التقييم', vOff: 'مغلق', vFemale: 'صوت أنثوي', vMale: 'صوت ذكوري', vMix: 'بالتناوب',
-      voiceHint: 'يقرأ نفس الكلمة بصوت من الجهاز، ويختار أفضل صوت عربي متاح (المصري أولًا). إن لم يكن في الجهاز صوت عربي فالكلمة تظهر على الشاشة بدون نطق.' },
+      voiceHint: 'يقرأ الكلمة بصوت من الجهاز، ويختار أفضل صوت عربي متاح (المصري أولًا). وإن لم يكن في الجهاز صوت للغة، يقرأها بصوت المتصفح الافتراضي بدل أن يسكت.' },
     eg: { voiceTitle: 'صوت التقييم', vOff: 'مقفول', vFemale: 'صوت بنت', vMale: 'صوت ولد', vMix: 'الاتنين',
-      voiceHint: 'بيقرا نفس الكلمة بصوت من الجهاز، وبيختار أحسن صوت عربي موجود (المصري الأول). لو الجهاز مش فيه صوت عربي، الكلمة بتظهر على الشاشة من غير نطق.' },
+      voiceHint: 'بيقرا الكلمة بصوت من الجهاز، وبيختار أحسن صوت عربي موجود (المصري الأول). ولو الجهاز مش فيه صوت للغة، بيقراها بصوت المتصفح الافتراضي بدل ما يسكت.' },
     'en-US': { voiceTitle: 'Verdict voice', vOff: 'Off', vFemale: 'Female', vMale: 'Male', vMix: 'Alternate',
-      voiceHint: 'Reads the same word out loud with the best voice on your device for the language. If the device has no voice for that language the word stays on screen only.' },
+      voiceHint: 'Reads the word out loud with the best voice on your device for the language. If the device has no voice for that language, the browser default voice reads it instead of staying silent.' },
     'en-GB': { voiceTitle: 'Verdict voice', vOff: 'Off', vFemale: 'Female', vMale: 'Male', vMix: 'Alternate',
-      voiceHint: 'Reads the same word out loud with the best voice on your device for the language. If the device has no voice for that language the word stays on screen only.' },
+      voiceHint: 'Reads the word out loud with the best voice on your device for the language. If the device has no voice for that language, the browser default voice reads it instead of staying silent.' },
     ru: { voiceTitle: 'Голос оценки', vOff: 'Выкл.', vFemale: 'Женский', vMale: 'Мужской', vMix: 'По очереди',
-      voiceHint: 'Озвучивает то же слово голосом устройства. Если голоса для языка нет, берётся ближайший.' },
+      voiceHint: 'Озвучивает слово лучшим голосом устройства для этого языка. Если голоса для языка нет, слово прочтёт голос браузера по умолчанию, а не останется без звука.' },
     tr: { voiceTitle: 'Değerlendirme sesi', vOff: 'Kapalı', vFemale: 'Kadın', vMale: 'Erkek', vMix: 'Dönüşümlü',
-      voiceHint: 'Aynı kelimeyi cihazın sesiyle okur. Dil için ses yoksa en yakın sesi kullanır.' },
+      voiceHint: 'Kelimeyi cihazın o dil için en iyi sesiyle okur. Dil için ses yoksa kelimeyi tarayıcının varsayılan sesi okur, sessiz kalmaz.' },
     ja: { voiceTitle: '評価の読み上げ', vOff: 'オフ', vFemale: '女性', vMale: '男性', vMix: '交互',
-      voiceHint: '画面と同じ言葉を端末の音声で読み上げます。言語の音声がない場合は近い音声を使います。' },
+      voiceHint: 'その言語に対応する端末の最良の音声で読み上げます。言語の音声がない場合は、無音にせずブラウザの既定の音声で読み上げます。' },
     zh: { voiceTitle: '评价语音', vOff: '关闭', vFemale: '女声', vMale: '男声', vMix: '交替',
-      voiceHint: '用设备语音把同一个词读出来。没有对应语言的语音时使用最接近的一个。' },
+      voiceHint: '用设备上该语言最好的语音朗读。设备没有该语言的语音时，用浏览器的默认语音朗读，而不是静音。' },
     ko: { voiceTitle: '평가 음성', vOff: '끔', vFemale: '여성', vMale: '남성', vMix: '번갈아',
-      voiceHint: '화면과 같은 단어를 기기 음성으로 읽어 줍니다. 해당 언어 음성이 없으면 가장 가까운 음성을 씁니다.' },
+      voiceHint: '그 언어에 맞는 기기 음성 중 가장 좋은 것으로 읽습니다. 해당 언어 음성이 없으면 조용히 넘어가지 않고 브라우저 기본 음성으로 읽습니다.' },
     es: { voiceTitle: 'Voz de la valoración', vOff: 'No', vFemale: 'Mujer', vMale: 'Hombre', vMix: 'Alternar',
-      voiceHint: 'Lee la misma palabra con una voz del dispositivo. Si no hay voz para el idioma, usa la más cercana.' },
+      voiceHint: 'Lee la palabra con la mejor voz del dispositivo para el idioma. Si no hay voz para ese idioma, la lee la voz predeterminada del navegador en vez de quedarse en silencio.' },
     de: { voiceTitle: 'Stimme zur Bewertung', vOff: 'Aus', vFemale: 'Weiblich', vMale: 'Männlich', vMix: 'Abwechselnd',
-      voiceHint: 'Liest dasselbe Wort mit einer Stimme des Geräts vor. Gibt es keine Stimme für die Sprache, wird die nächste genommen.' },
+      voiceHint: 'Liest das Wort mit der besten Stimme des Geräts für die Sprache vor. Gibt es keine Stimme für die Sprache, liest die Standardstimme des Browsers vor, statt stumm zu bleiben.' },
     fr: { voiceTitle: 'Voix de l’évaluation', vOff: 'Non', vFemale: 'Femme', vMale: 'Homme', vMix: 'Alterner',
-      voiceHint: 'Lit le même mot avec une voix de l’appareil. Sans voix pour la langue, la plus proche est utilisée.' },
+      voiceHint: 'Lit le mot avec la meilleure voix de l’appareil pour la langue. Sans voix pour cette langue, la voix par défaut du navigateur le lit au lieu de rester silencieux.' },
     it: { voiceTitle: 'Voce della valutazione', vOff: 'No', vFemale: 'Donna', vMale: 'Uomo', vMix: 'Alterna',
-      voiceHint: 'Legge la stessa parola con una voce del dispositivo. Se non c’è una voce per la lingua usa la più vicina.' },
+      voiceHint: 'Legge la parola con la migliore voce del dispositivo per la lingua. Se non c’è una voce per quella lingua, la legge la voce predefinita del browser invece di restare in silenzio.' },
     pt: { voiceTitle: 'Voz da avaliação', vOff: 'Não', vFemale: 'Feminina', vMale: 'Masculina', vMix: 'Alternar',
-      voiceHint: 'Lê a mesma palavra com uma voz do dispositivo. Se não houver voz para o idioma, usa a mais próxima.' },
+      voiceHint: 'Lê a palavra com a melhor voz do dispositivo para o idioma. Se não houver voz para esse idioma, a voz padrão do navegador lê em vez de ficar em silêncio.' },
     hi: { voiceTitle: 'आकलन की आवाज़', vOff: 'बंद', vFemale: 'स्त्री', vMale: 'पुरुष', vMix: 'बारी-बारी',
-      voiceHint: 'स्क्रीन वाला शब्द डिवाइस की आवाज़ में सुनाएं। भाषा की आवाज़ न हो तो सबसे नज़दीकी आवाज़ लेता है।' },
+      voiceHint: 'शब्द को उस भाषा के लिए डिवाइस की सबसे अच्छी आवाज़ में पढ़ता है। भाषा की आवाज़ न हो तो चुप रहने के बजाय ब्राउज़र की डिफ़ॉल्ट आवाज़ पढ़ती है।' },
     id: { voiceTitle: 'Suara penilaian', vOff: 'Mati', vFemale: 'Perempuan', vMale: 'Laki-laki', vMix: 'Bergantian',
-      voiceHint: 'Membacakan kata yang sama dengan suara dari perangkat. Kalau tidak ada suara untuk bahasanya, dipakai yang paling dekat.' }
+      voiceHint: 'Membacakan kata dengan suara terbaik di perangkat untuk bahasa itu. Kalau tidak ada suara untuk bahasa itu, suara bawaan browser yang membacakannya, bukan diam.' }
+  };
+
+  /* the «say a word now» control: [button, "voice:" prefix, no-voice-for-this-language note, browser cannot speak] */
+  var SPEAKTEST = {
+    ar: ['اسمع صوت الحكم', 'الصوت:', 'مفيش صوت للغة دي على الجهاز، هيتكلم بصوت المتصفح الافتراضي', 'المتصفح ده مش بيدعم الكلام'],
+    eg: ['اسمع صوت الحكم', 'الصوت:', 'مفيش صوت للغة دي على الجهاز، هيكلم بصوت المتصفح', 'المتصفح ده مش بيدعم الكلام'],
+    'en-US': ['Hear the verdict voice', 'Voice:', 'No voice for this language on this device, the browser default voice reads it', 'This browser cannot speak'],
+    'en-GB': ['Hear the verdict voice', 'Voice:', 'No voice for this language on this device, the browser default voice reads it', 'This browser cannot speak'],
+    ru: ['Послушать голос', 'Голос:', 'Для этого языка на устройстве нет голоса, прочитает голос браузера по умолчанию', 'Этот браузер не умеет говорить'],
+    tr: ['Sesi dinle', 'Ses:', 'Cihazda bu dil için ses yok, tarayıcının varsayılan sesi okuyacak', 'Bu tarayıcı konuşamıyor'],
+    ja: ['音声を聞く', '音声:', 'この言語の音声が端末にないため、ブラウザの既定の音声で読み上げます', 'このブラウザは読み上げに対応していません'],
+    zh: ['试听语音', '语音：', '设备上没有该语言的语音，将用浏览器默认语音朗读', '此浏览器不支持语音朗读'],
+    ko: ['음성 듣기', '음성:', '기기에 이 언어 음성이 없어 브라우저 기본 음성으로 읽습니다', '이 브라우저는 음성을 지원하지 않습니다'],
+    es: ['Escuchar la voz', 'Voz:', 'No hay voz para este idioma en el dispositivo, leerá la voz predeterminada del navegador', 'Este navegador no puede hablar'],
+    de: ['Stimme anhören', 'Stimme:', 'Keine Stimme für diese Sprache auf dem Gerät, es liest die Standardstimme des Browsers', 'Dieser Browser kann nicht sprechen'],
+    fr: ['Écouter la voix', 'Voix :', 'Aucune voix pour cette langue sur l’appareil, la voix par défaut du navigateur lira', 'Ce navigateur ne peut pas parler'],
+    it: ['Ascolta la voce', 'Voce:', 'Nessuna voce per questa lingua sul dispositivo, leggerà la voce predefinita del browser', 'Questo browser non può parlare'],
+    pt: ['Ouvir a voz', 'Voz:', 'Não há voz para este idioma no dispositivo, a voz padrão do navegador lê', 'Este navegador não fala'],
+    hi: ['आवाज़ सुनें', 'आवाज़:', 'इस भाषा की आवाज़ डिवाइस में नहीं है, ब्राउज़र की डिफ़ॉल्ट आवाज़ पढ़ेगी', 'यह ब्राउज़र बोल नहीं सकता'],
+    id: ['Dengar suaranya', 'Suara:', 'Tidak ada suara untuk bahasa ini di perangkat, suara bawaan browser yang membaca', 'Browser ini tidak bisa bicara']
   };
 
   /* ---------- tiny state ---------- */
@@ -375,9 +395,10 @@
 
   /* ---------- the verdict, said out loud (SpeechSynthesis) ----------
 
-     The rule here is simple: a word is only ever read by a voice that speaks its own
-     language. Arabic is never handed to an English voice (that is what made it sound
-     mangled); if the device has no voice for the language, the word stays on screen. */
+     One owner of the speech queue for the whole site. The verdict word below and the
+     check/mate callouts in js/audio.js both hand their text to SpeechBus, so the two
+     can never cancel each other again, and a device without a voice for the language
+     still says the word instead of going quiet. */
 
   /* which voices sound like a woman and which like a man: used only to honour the
      "female / male" choice, never to choose the language */
@@ -387,17 +408,298 @@
   var GOOD_VOICE = /natural|neural|premium|enhanced|siri|google|wavenet|studio|siri/i;
   var BAD_VOICE = /compact|espeak|novelty|whisper|zarvox|albert|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|wobble|bahh|deranged|hysterical|pipe organ|ralph|fred/i;
 
-  var voiceCache = [];
-  var savedVoice = state.voiceURI || null;   // remembered, so the same voice comes back after a refresh
-
   function normLang(l) { return String(l || '').toLowerCase().replace(/_/g, '-'); }
 
-  function refreshVoices() {
-    try {
-      var list = window.speechSynthesis ? window.speechSynthesis.getVoices() : null;
-      if (list && list.length) voiceCache = list;
-    } catch (e) {}
-  }
+  /* ====================================================================== *
+   *  SPEECH BUS (v97) — the one owner of speechSynthesis on the site       *
+   * ====================================================================== *
+     • one word at a time, in the order asked; a word already handed to the
+       platform is never cancelled by another word
+     • a word replaces its own tag in the queue, so a stale verdict never speaks
+       after a newer one, and a check/mate callout never waits behind a third word
+     • a missing voice for the language is not silence: the word goes to the
+       platform's own voice, and an utterance that errors is retried once without
+       a voice
+     • SpeechBus.log() in the console lists every hand-off, end, error and cancel,
+       so a phone that stays quiet can be diagnosed on the phone itself
+     ====================================================================== */
+  var SB = (function () {
+    var SS = window.speechSynthesis || null;
+    var UTT = window.SpeechSynthesisUtterance || null;
+    var T0 = Date.now();
+    var MAXLOG = 300;
+    var MAXQ = 8;
+    var log = [];
+    var queue = [];
+    var current = null;
+    var seq = 0;
+    var voices = [];
+    var lastVoiceFor = {};        // lang -> the voice used last time for it
+    var warmed = false;
+    var pollTimer = null, pollTries = 0;
+
+    function rec(ev, data) {
+      var row = { ms: Date.now() - T0, ev: ev }, k;
+      if (data) for (k in data) if (Object.prototype.hasOwnProperty.call(data, k)) row[k] = data[k];
+      log.push(row);
+      if (log.length > MAXLOG) log.shift();
+      return row;
+    }
+
+    function loadVoices() {
+      if (!SS || !SS.getVoices) return voices;
+      try { var l = SS.getVoices() || []; if (l.length) voices = l; } catch (e) {}
+      return voices;
+    }
+
+    /* Chrome fills the voice list a moment after load; keep asking for a few seconds */
+    function pollVoices() {
+      if (pollTimer || !SS) return;
+      pollTimer = setInterval(function () {
+        pollTries++;
+        loadVoices();
+        if (voices.length || pollTries > 24) { clearInterval(pollTimer); pollTimer = null; }
+      }, 250);
+    }
+
+    if (SS) {
+      try {
+        if (SS.addEventListener) SS.addEventListener('voiceschanged', function () {
+          loadVoices(); rec('voiceschanged', { n: voices.length });
+        });
+      } catch (e) {}
+      loadVoices();
+      if (!voices.length) pollVoices();
+    }
+
+    /* anything else on the site that clears the queue is written to the log too,
+       with the place it came from, so a cut-off word can be traced */
+    if (SS && SS.cancel && !SS.__sbWrapped) {
+      try {
+        var origCancel = SS.cancel;
+        SS.cancel = function () {
+          var st = '';
+          try { st = String((new Error().stack) || '').split('\n').slice(1, 3).join(' <- ').slice(0, 180); } catch (e) {}
+          rec('cancel-call', { from: st });
+          return origCancel.apply(SS, arguments);
+        };
+        SS.__sbWrapped = true;
+      } catch (e) {}
+    }
+
+    function voiceQuality(v) {
+      var n = String(v.name || '');
+      var q = 0;
+      if (GOOD_VOICE.test(n)) q += 4;
+      if (BAD_VOICE.test(n)) q -= 9;
+      if (v.localService) q += 2;
+      return q;
+    }
+
+    /* the best voice this device has for the language, in the gender asked for.
+       null means the device has none for this language: the platform picks its own
+       voice and the word is still spoken. */
+    function pick(lang, gender) {
+      var list = loadVoices();
+      if (!list.length) return null;
+      var want = normLang(lang) || 'en-us';
+      var base = want.split('-')[0];
+      var exact = [], same = [], i, v, vl;
+      for (i = 0; i < list.length; i++) {
+        v = list[i]; vl = normLang(v.lang);
+        if (!vl) continue;
+        if (vl === want) exact.push(v);
+        else if (vl.split('-')[0] === base) same.push(v);
+      }
+      var pool = exact.length ? exact : same;
+      if (!pool.length) return null;
+      var last = lastVoiceFor[want] || null;
+      var best = null, bestScore = -1e9;
+      for (i = 0; i < pool.length; i++) {
+        v = pool[i];
+        var fem = FEMALE_HINTS.test(v.name || '');
+        var mas = MALE_HINTS.test(v.name || '');
+        var gs = gender === 'female' ? (fem ? 1 : (mas ? -1 : 0)) : (mas ? 1 : (fem ? -1 : 0));
+        var s = gs * 100 + voiceQuality(v) * 10 + (normLang(v.lang) === want ? 40 : 0);
+        if (last && normLang(v.voiceURI) === normLang(last) && gs >= 0) s += 150;
+        if (s > bestScore) { bestScore = s; best = v; }
+      }
+      return best;
+    }
+
+    function vol(v) { v = Number(v); if (!isFinite(v)) return 1; return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+    function say(opts) {
+      opts = opts || {};
+      if (!SS || !UTT) return false;
+      var text = String(opts.text == null ? '' : opts.text).replace(/\s+/g, ' ').trim();
+      if (!text) return false;
+      warmed = true;
+      var item = {
+        id: ++seq,
+        text: text,
+        lang: opts.lang || 'en-US',
+        tag: opts.tag || 'say',
+        from: opts.from || '',
+        gender: opts.gender || 'male',
+        volume: vol(opts.volume == null ? 1 : opts.volume),
+        rate: opts.rate == null ? 1 : opts.rate,
+        pitch: opts.pitch == null ? 1 : opts.pitch,
+        forceDefault: false,
+        tries: 0
+      };
+      for (var i = 0; i < queue.length; i++) {
+        if (queue[i].tag === item.tag) {
+          rec('replace', { tag: item.tag, dropped: queue[i].text, with: text });
+          queue.splice(i, 1);
+          break;
+        }
+      }
+      if (queue.length >= MAXQ) {
+        var gone = queue.shift();
+        rec('drop-oldest', { tag: gone.tag, text: gone.text });
+      }
+      queue.push(item);
+      rec('queued', { id: item.id, tag: item.tag, from: item.from, text: text, lang: item.lang, q: queue.length });
+      pump();
+      return true;
+    }
+
+    function pump() {
+      if (current || !queue.length || !SS || !UTT) return;
+      start(queue.shift());
+    }
+
+    function start(item) {
+      var v = item.forceDefault ? null : pick(item.lang, item.gender);
+      var u;
+      try { u = new UTT(item.text); }
+      catch (e) { rec('utterance-failed', { id: item.id, err: String(e) }); setTimeout(pump, 20); return; }
+      if (v) {
+        u.voice = v;
+        u.lang = v.lang || item.lang;
+        if (v.voiceURI) lastVoiceFor[normLang(item.lang)] = v.voiceURI;
+      } else {
+        u.lang = item.lang;            /* platform voice: silence is never the answer */
+      }
+      u.rate = item.rate; u.pitch = item.pitch; u.volume = item.volume;
+
+      var entry = { item: item, u: u, done: false, guard: null, voice: v ? ((v.name || '?') + ' [' + v.lang + ']') : 'platform-default' };
+      current = entry;
+      u.onstart = function () {
+        rec('start', { id: item.id, tag: item.tag, text: item.text, lang: u.lang, voice: entry.voice, volume: u.volume });
+      };
+      u.onend = function () {
+        rec('end', { id: item.id, tag: item.tag, text: item.text });
+        finish(entry, false, '');
+      };
+      u.onerror = function (ev) {
+        var err = (ev && ev.error) || 'unknown';
+        rec('error', { id: item.id, tag: item.tag, text: item.text, err: err });
+        finish(entry, true, err);
+      };
+      var ms = Math.max(1800, Math.min(20000, (item.text.length * 140) / Math.max(0.5, item.rate) + 1500));
+      entry.guard = setTimeout(function () {
+        if (current === entry) {
+          rec('watchdog', { id: item.id, tag: item.tag, text: item.text });
+          finish(entry, true, 'no-end');
+        }
+      }, ms);
+
+      try { if (SS.paused && SS.resume) SS.resume(); } catch (e) {}
+      try {
+        SS.speak(u);
+        rec('handoff', { id: item.id, tag: item.tag, from: item.from, text: item.text, lang: u.lang, voice: entry.voice, volume: u.volume });
+      } catch (e) {
+        rec('speak-threw', { id: item.id, err: String(e) });
+        finish(entry, true, 'threw');
+      }
+    }
+
+    function finish(entry, failed, err) {
+      if (!entry || entry.done) return;
+      entry.done = true;
+      if (entry.guard) { clearTimeout(entry.guard); entry.guard = null; }
+      if (current === entry) current = null;
+      var item = entry.item;
+      /* a voice that is listed but cannot be used is common on phones: one more
+         try, this time with the platform's own voice. A cancelled word is not retried. */
+      if (failed && item.tries < 1 && err !== 'interrupted' && err !== 'canceled') {
+        item.tries++;
+        item.forceDefault = true;
+        queue.unshift(item);
+        rec('retry-default-voice', { id: item.id, text: item.text, lang: item.lang, why: err });
+      }
+      setTimeout(pump, 30);
+    }
+
+    function cancelCurrent(reason) {
+      var e = current;
+      if (!e) return;
+      current = null;
+      e.done = true;
+      if (e.guard) { clearTimeout(e.guard); e.guard = null; }
+      try { if (SS.cancel) SS.cancel(); } catch (err) {}
+      rec('cancel', { id: e.item.id, tag: e.item.tag, text: e.item.text, reason: reason });
+    }
+
+    /* stop(reason) stops everything; stop(reason, tag) only the words from one
+       engine, so switching one voice off never silences the other */
+    function stop(reason, tag) {
+      var tags = tag == null ? null : (Object.prototype.toString.call(tag) === '[object Array]' ? tag : [tag]);
+      if (tags) {
+        var keep = [], i;
+        for (i = 0; i < queue.length; i++) if (tags.indexOf(queue[i].tag) === -1) keep.push(queue[i]);
+        queue = keep;
+        if (current && tags.indexOf(current.item.tag) > -1) cancelCurrent(reason || 'stop');
+        rec('stop-tag', { reason: reason || 'stop', tags: tags.join(','), q: queue.length });
+      } else {
+        queue.length = 0;
+        if (current) cancelCurrent(reason || 'stop');
+        else {
+          try { if (SS && SS.cancel) SS.cancel(); } catch (e) {}
+          rec('clear', { reason: reason || 'stop' });
+        }
+      }
+      setTimeout(pump, 40);
+    }
+
+    /* Chrome on a phone only lets a page speak after a real touch: one silent word
+       on the first touch opens that door for every word after it */
+    function warm() {
+      if (warmed || !SS || !UTT) return;
+      warmed = true;
+      try {
+        var u = new UTT(' ');
+        u.volume = 0;
+        u.lang = wantLang();
+        SS.speak(u);
+        rec('warm', { lang: u.lang });
+      } catch (e) {}
+    }
+    if (window.addEventListener) {
+      ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+        window.addEventListener(ev, warm, { passive: true, capture: true });
+      });
+    }
+    if (document.addEventListener) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stop('hidden');
+      }, false);
+    }
+
+    return {
+      available: !!(SS && UTT),
+      say: say,
+      stop: stop,
+      voices: loadVoices,
+      pick: pick,
+      state: function () { return { speaking: !!current, queued: queue.length, voices: voices.length, lang: wantLang(), warmed: warmed }; },
+      log: function () { return log.slice(); },
+      clearLog: function () { log.length = 0; }
+    };
+  })();
+  window.SpeechBus = SB;
 
   /* the language the verdict is read in: Arabic stays Arabic, and Egyptian Arabic
      asks for ar-EG first, then ar-SA, then any Arabic voice */
@@ -408,54 +710,6 @@
     return normLang(l) || 'en-us';
   }
   function baseLang() { return wantLang().split('-')[0]; }
-
-  /* how well a voice fits: 0 means it would read another language, and is never used.
-     12 = exactly the language asked for, 11 = the same language in another region */
-  function langFit(v, want) {
-    var vl = normLang(v.lang);
-    if (!vl) return 0;
-    if (want.indexOf('ar') === 0) {
-      if (vl === want) return 12;
-      if (vl.indexOf('ar-eg') === 0) return 12;        /* المصري أولًا */
-      if (vl.indexOf('ar-') === 0 || vl === 'ar') return 11;
-      return 0;
-    }
-    var wb = want.split('-')[0];
-    if (vl === want) return 12;
-    if (vl.indexOf(wb + '-') === 0 || vl === wb) return 11;
-    return 0;
-  }
-
-  function voiceQuality(v) {
-    var n = String(v.name || '');
-    var q = 0;
-    if (GOOD_VOICE.test(n)) q += 4;
-    if (BAD_VOICE.test(n)) q -= 9;
-    if (v.localService) q += 2;
-    return q;
-  }
-
-  /* the best voice this device has for this language, in the gender asked for */
-  function pickVoice(gender) {
-    refreshVoices();
-    var list = voiceCache;
-    if (!list.length) return null;
-    var want = wantLang();
-    var best = null, bestScore = -1e9;
-    for (var i = 0; i < list.length; i++) {
-      var v = list[i];
-      var fit = langFit(v, want);
-      if (!fit) continue;                   // never a voice from another language
-      var fem = FEMALE_HINTS.test(v.name || '');
-      var mas = MALE_HINTS.test(v.name || '');
-      var gs = gender === 'female' ? (fem ? 1 : (mas ? -1 : 0)) : (mas ? 1 : (fem ? -1 : 0));
-      var s = fit * 100 + gs * 100 + voiceQuality(v) * 10;
-      /* the voice used last time comes back, unless it is the wrong gender now */
-      if (savedVoice && gs >= 0 && normLang(v.voiceURI) === normLang(savedVoice)) s += 150;
-      if (s > bestScore) { bestScore = s; best = v; }
-    }
-    return best;
-  }
 
   var mixNext = 'male';   // flips to female on the first mixed verdict
   var VOL_DEFAULT = 0.7;
@@ -496,80 +750,73 @@
     };
   }
 
-  var spoken = null;
-  var speakTimer = null;
   var lastSay = { text: '', at: 0 };
 
+  /* the verdict word, through the bus. Everything about the queue, the voice and
+     the fallback lives in SpeechBus above; this only decides which word and how. */
   function speak(text) {
     if (!enabled()) return;
     var mode = voiceMode();
     if (mode === 'off') return;
-    var synth = window.speechSynthesis;
-    if (!synth || !window.SpeechSynthesisUtterance || !text) return;
+    if (!SB.available) return;
 
     var clean = String(text).replace(/[!！.。?？]/g, '').trim();
     if (!clean) return;
+
+    var nowMs = Date.now();
+    if (clean === lastSay.text && nowMs - lastSay.at < 1800) return;   // the same word twice in a row
+    lastSay = { text: clean, at: nowMs };
 
     var gender = mode;
     if (mode === 'mix') {
       mixNext = (mixNext === 'female') ? 'male' : 'female';
       gender = mixNext;
     }
-
-    var v = pickVoice(gender);
-    if (!v) { refreshVoices(); v = pickVoice(gender); }
-    /* the device listed its voices and none of them speaks this language: say nothing
-       rather than read it in a foreign voice. An empty list means they are not loaded
-       yet, so the utterance carries the language and the platform picks its own voice. */
-    if (!v && voiceCache.length) return;
-
-    var nowMs = Date.now();
-    var busy = false;
-    try { busy = !!synth.speaking || !!synth.pending; } catch (e) {}
-    if (busy && nowMs - lastSay.at < 1100) return;                    // still reading the last one
-    if (clean === lastSay.text && nowMs - lastSay.at < 2500) return;  // the same word twice in a row
-    lastSay = { text: clean, at: nowMs };
-
     var prof = voiceProfile(gender);
-    try {
-      var u = new SpeechSynthesisUtterance(clean);
-      if (v) {
-        u.voice = v;
-        u.lang = v.lang;
-        if (v.voiceURI && v.voiceURI !== savedVoice) {
-          savedVoice = v.voiceURI;
-          state.voiceURI = savedVoice;
-          save();
-        }
-      } else {
-        u.lang = wantLang();
-      }
-      u.rate = prof.rate;
-      u.pitch = prof.pitch;
-      u.volume = voiceVol();
-      /* clear the queue first, then speak a beat later: the old word is not cut in
-         the middle of a syllable and the new one does not queue behind it */
-      try { synth.cancel(); } catch (e) {}
-      if (speakTimer) clearTimeout(speakTimer);
-      speakTimer = setTimeout(function () {
-        speakTimer = null;
-        try { synth.speak(u); spoken = u; } catch (e) {}
-      }, 60);
-    } catch (e) {}
+    SB.say({
+      text: clean, lang: wantLang(), tag: 'verdict', from: 'feedback',
+      gender: gender, volume: voiceVol(), rate: prof.rate, pitch: prof.pitch
+    });
   }
 
   function stopSpeaking() {
-    if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
-    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-    spoken = null;
+    SB.stop('verdict-off', 'verdict');
   }
 
-  try {
-    if (window.speechSynthesis) {
-      refreshVoices();
-      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+  /* the «say a word now» button in settings: the verdict word and then the check
+     callout, so both engines' words are heard without playing a game */
+  var sayStateEl = null;
+  function sayStatus() {
+    var st = SPEAKTEST[lang()] || SPEAKTEST.eg;
+    if (!SB.available) return st[3];
+    var v = SB.pick(wantLang(), voiceMode() === 'female' ? 'female' : 'male');
+    if (v) {
+      /* the language code is the useful part: ar-EG here means a real Arabic voice
+         was found, and the note below means the browser voice is doing the reading */
+      if (sayStateEl) sayStateEl.title = (v.name || '') + ' [' + v.lang + ']';
+      return st[1] + ' ' + (v.lang || wantLang());
     }
-  } catch (e) {}
+    if (sayStateEl) sayStateEl.title = '';
+    return st[2];
+  }
+  function paintSay() { if (sayStateEl) sayStateEl.textContent = sayStatus(); }
+
+  function sayTest() {
+    var w = words();
+    var gender = voiceMode() === 'female' ? 'female' : 'male';
+    var prof = voiceProfile(gender);
+    var said = SB.say({
+      text: String(w.excellent || 'Excellent').replace(/[!！.。?？]/g, '').trim(),
+      lang: wantLang(), tag: 'test', from: 'settings',
+      gender: gender, volume: voiceVol(), rate: prof.rate, pitch: prof.pitch
+    });
+    paintSay();
+    setTimeout(function () {
+      try { if (window.Sound && Sound.say) Sound.say('check'); } catch (e) {}
+      paintSay();
+    }, 1100);
+    return said;
+  }
 
   /* ---------- draw the pop ---------- */
   var alive = [];
@@ -801,6 +1048,7 @@
     if (!page || page.querySelector('#fbSetGroup')) return;
     var w = words();
     var vt = VOICE_TEXTS[lang()] || VOICE_TEXTS.eg;
+    var st = SPEAKTEST[lang()] || SPEAKTEST.eg;
     var chips = [['off', vt.vOff], ['female', vt.vFemale], ['male', vt.vMale], ['mix', vt.vMix]].map(function (o) {
       return '<button class="chip' + (o[0] === voiceMode() ? ' on' : '') + '" data-v="' + o[0] + '">' + o[1] + '</button>';
     }).join('');
@@ -815,6 +1063,10 @@
       '    <span style="flex:1;font-size:13px;color:var(--muted)">' + (window.I18N ? I18N.t('settings.voiceVolume') : 'Verdict volume') + '</span>' +
       '    <input type="range" id="fbVol" min="0" max="100" step="5" value="' + Math.round(voiceVol() * 100) + '">' +
       '  </div>' +
+      '  <div style="margin:0 0 10px">' +
+      '    <button class="btn" id="fbSay" type="button">🔊 ' + st[0] + '</button>' +
+      '    <div id="fbSayState" style="margin-top:6px;font-size:12px;line-height:1.45;color:var(--muted)"></div>' +
+      '  </div>' +
       '  <div class="set-hint">' + vt.voiceHint + '</div></div>' +
       '<div class="set-row col"><div class="set-hint" style="margin-top:0">' + w.setHint + '</div></div>';
     var danger = page.querySelector('.set-group.danger');
@@ -825,6 +1077,7 @@
       state.on = !!chk.checked;
       save();
       if (!state.on) clearAll();
+      paintSay();
       try { if (window.Sound) Sound.click(); } catch (e) {}
       try {
         if (window.App && App.toast) App.toast(window.I18N ? I18N.t('common.saved') : '✓');
@@ -836,9 +1089,19 @@
         try { Store.set('voiceVolume', Math.max(0, Math.min(1, Number(vrange.value) / 100))); } catch (e) {}
       });
       vrange.addEventListener('change', function () {
+        paintSay();
         if (voiceMode() !== 'off') speak(words().excellent);
       });
     }
+    var sayBtn = group.querySelector('#fbSay');
+    sayStateEl = group.querySelector('#fbSayState');
+    if (sayBtn) sayBtn.addEventListener('click', function () {
+      try { if (window.Sound) Sound.click(); } catch (e) {}
+      sayTest();
+    });
+    paintSay();
+    setTimeout(paintSay, 1500);   // the voice list often arrives after the page
+
     var vrow = group.querySelector('#fbVoiceRow');
     if (vrow) {
       vrow.querySelectorAll('.chip').forEach(function (b) {
@@ -849,6 +1112,7 @@
           try { if (window.Sound) Sound.click(); } catch (e) {}
           if (state.voice === 'off') stopSpeaking();
           else speak(words().excellent);   // a quick preview of the chosen voice
+          paintSay();
         });
       });
     }
@@ -881,6 +1145,8 @@
     set: function (v) { state.on = !!v; save(); if (!state.on) { clearAll(); stopSpeaking(); } },
     voice: voiceMode,
     setVoice: function (v) { state.voice = VOICES.indexOf(v) > -1 ? v : 'female'; save(); },
+    sayTest: sayTest,
+    bus: function () { return window.SpeechBus; },
     clear: clearAll
   };
 
