@@ -5716,11 +5716,265 @@
     var m = META[lang];
     document.documentElement.lang = lang;
     document.documentElement.dir = (m && m.dir) || 'ltr';
+    PHRASES = null;
+    builtFor = null;
+    PATS = null;
+    patsFor = null;
+    if (!ARABIC_LANGS[lang]) {
+      ensurePhrases(codeOf(lang), function () {
+        PHRASES = null;
+        builtFor = null;
+        PATS = null;
+        patsFor = null;
+        if (document.body) localize(document.body);
+        if (document.readyState !== 'loading') watch();
+        else document.addEventListener('DOMContentLoaded', function () { localize(document.body); watch(); });
+      });
+    }
+  }
+
+
+  /* ---------- source-text tables: the whole page switches language ----------
+     js/i18n-phrases.<lang>.js carries one table per language, keyed by the Arabic
+     text a feature prints (anything variable turned into {0}, {1} ... placeholders),
+     and is fetched only when that language is picked. localize()
+     swaps those strings in place, so text that a feature builds on its own
+     switches with the rest of the site instead of staying Arabic. */
+  var PHRASES = null, builtFor = null;
+  var ARABIC_LANGS = { ar: 1, eg: 1, fl: 1, sd: 1, lb: 1, sy: 1, ma: 1, sa: 1, kw: 1, jo: 1 };
+  var AR_TEXT = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  var PROPER = { 'عربي فصحى': 1, 'مصري': 1, 'لبناني': 1, 'سوري': 1, 'مغربي': 1, 'سعودي': 1, 'كويتي': 1, 'أردني': 1, 'فلاحي': 1, 'صعيدي': 1 };
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, SVG: 1 };
+  var ATTRS = ['title', 'aria-label', 'placeholder', 'alt', 'value'];
+
+  function codeOf(l) {
+    return (l === 'en-US' || l === 'en-GB') ? 'en' : l;
+  }
+
+  function phraseTable() {
+    if (builtFor === lang && PHRASES) return PHRASES;
+    PHRASES = {};
+    builtFor = lang;
+    var raw = window.I18N_PHRASES && window.I18N_PHRASES[codeOf(lang)];
+    if (!raw || !raw.k || !raw.v) return PHRASES;
+    for (var i = 0; i < raw.k.length; i++) {
+      if (raw.v[i] != null) PHRASES[raw.k[i]] = raw.v[i];
+    }
+    return PHRASES;
+  }
+
+  /* one small file per language, fetched the first time that language is picked;
+     Arabic is the source text and never fetches anything */
+  var LOADING = {};
+
+  function scriptBase() {
+    var el = document.querySelector('script[src*="js/i18n.js"]');
+    var src = el ? el.getAttribute('src') : 'js/i18n.js';
+    return src.replace(/i18n\.js.*$/, '');
+  }
+
+  function ensurePhrases(code, done) {
+    if (ARABIC_LANGS[code]) { if (done) done(); return; }
+    if (window.I18N_PHRASES && window.I18N_PHRASES[code]) { if (done) done(); return; }
+    if (LOADING[code]) { if (done) LOADING[code].push(done); return; }
+    LOADING[code] = done ? [done] : [];
+    var el = document.createElement('script');
+    el.src = scriptBase() + 'i18n-phrases.' + code + '.js';
+    el.async = true;
+    el.onload = el.onerror = function () {
+      var list = LOADING[code] || [];
+      LOADING[code] = null;
+      for (var i = 0; i < list.length; i++) { try { list[i](); } catch (e) {} }
+    };
+    document.head.appendChild(el);
+  }
+
+  function hasTable() {
+    var t = phraseTable();
+    for (var k in t) { if (Object.prototype.hasOwnProperty.call(t, k)) return true; }
+    return false;
+  }
+
+  function plain(t) { return t.replace(/\s+/g, ' ').trim(); }
+
+  /* arabic-indic digits read as ordinary digits, so "٧ أيام" and "7 أيام" are one key */
+  function digits(s) {
+    return s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+            .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+  }
+
+  /* the text with every number replaced by a placeholder, plus the numbers themselves */
+  function shape(t) {
+    var nums = [];
+    var key = digits(t).replace(/\d+(?:[.,:\/]\d+)*/g, function (m) {
+      nums.push(m);
+      return '{' + (nums.length - 1) + '}';
+    });
+    return { key: key, nums: nums };
+  }
+
+  /* patterns carry {0}, {1} ... where a feature prints something of its own;
+     they are bucketed by first letter so a page full of text stays cheap */
+  var PATS = null, patsFor = null;
+
+  function patterns() {
+    if (patsFor === lang && PATS) return PATS;
+    patsFor = lang;
+    PATS = {};
+    var tab = phraseTable();
+    for (var k in tab) {
+      if (k.indexOf('{') < 0) continue;
+      var parts = k.split(/\{\d+\}/);
+      var re = '';
+      for (var i = 0; i < parts.length; i++) {
+        if (i) re += '(.+?)';
+        re += parts[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+      var bucket = PATS[k.charAt(0)] || (PATS[k.charAt(0)] = []);
+      try { bucket.push([new RegExp('^' + re + '$'), tab[k]]); } catch (e) {}
+    }
+    return PATS;
+  }
+
+  function fill(tpl, groups) {
+    return tpl.replace(/\{(\d+)\}/g, function (m, i) {
+      var g = groups[+i];
+      return g != null ? g : m;
+    });
+  }
+
+  function say(t) {
+    var tab = phraseTable();
+    if (tab[t] != null) return tab[t];
+    var sh = shape(t);
+    if (sh.key !== t) {
+      var out = tab[sh.key];
+      if (out != null) return fill(out, sh.nums);
+    }
+    var bucket = patterns()[t.charAt(0)];
+    if (!bucket) return null;
+    for (var i = 0; i < bucket.length; i++) {
+      var m = bucket[i][0].exec(t);
+      if (!m) continue;
+      return fill(bucket[i][1], Array.prototype.slice.call(m, 1));
+    }
+    return null;
+  }
+
+  function skipEl(el) {
+    for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+      var tag = (e.tagName || '').toUpperCase();
+      if (SKIP_TAGS[tag]) return true;
+      if (e.namespaceURI === 'http://www.w3.org/2000/svg') return true;
+      if (e.hasAttribute('data-i18n-skip')) return true;
+      if (e.classList && e.classList.contains('lang-grid')) return true;
+      if (e.hasAttribute('data-lang')) return true;
+    }
+    return false;
+  }
+
+  function localizeNode(node) {
+    var s = node.nodeValue;
+    if (!s) return;
+    var lead = /^\s*/.exec(s)[0], trail = /\s*$/.exec(s)[0];
+    var t = plain(s);
+    if (!t || PROPER[t]) return;
+    var out = say(t);
+    if (out == null) {
+      /* no phrase: still show numbers in the language's own numerals */
+      if (/[\u0660-\u0669\u06F0-\u06F9]/.test(t)) out = digits(t);
+      else return;
+    }
+    if (out !== t) node.nodeValue = lead + out + trail;
+  }
+
+  function localize(root) {
+    if (!root || ARABIC_LANGS[lang] || !hasTable()) return;
+    if (root.nodeType === 3) { localizeNode(root); return; }
+    if (root.nodeType !== 1 && root.nodeType !== 9) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var n, nodes = [];
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && AR_TEXT.test(n.nodeValue) && !skipEl(n.parentElement)) nodes.push(n);
+    }
+    for (var i = 0; i < nodes.length; i++) localizeNode(nodes[i]);
+    var els = root.querySelectorAll ? root.querySelectorAll('[title],[aria-label],[placeholder],[alt],[value]') : [];
+    if (root.nodeType === 1) els = [root].concat(Array.prototype.slice.call(els));
+    for (var j = 0; j < els.length; j++) {
+      var el = els[j];
+      if (skipEl(el)) continue;
+      for (var a = 0; a < ATTRS.length; a++) {
+        var v = el.getAttribute(ATTRS[a]);
+        if (!v || !AR_TEXT.test(v)) continue;
+        var t = plain(v);
+        if (PROPER[t]) continue;
+        var out = say(t);
+        if (out != null) el.setAttribute(ATTRS[a], out);
+      }
+    }
+    var title = document.title;
+    if (title && AR_TEXT.test(title)) {
+      var tt = plain(title), to = PROPER[tt] ? null : say(tt);
+      if (to != null) document.title = to;
+    }
+  }
+
+  var watcher = null, pending = [], flushing = false;
+
+  function flush() {
+    flushing = false;
+    var list = pending;
+    pending = [];
+    for (var i = 0; i < list.length; i++) localize(list[i]);
+  }
+
+  function queue(root) {
+    if (!root) return;
+    pending.push(root);
+    if (flushing) return;
+    flushing = true;
+    /* a microtask, not requestAnimationFrame: a background tab or a headless
+       run can leave rAF pending, and then the swap never happens */
+    if (window.Promise) Promise.resolve().then(flush);
+    else setTimeout(flush, 0);
+  }
+
+  /* a page that is drawn after the observer missed it still gets swept on a route change */
+  if (window.addEventListener) {
+    window.addEventListener('hashchange', function () {
+      setTimeout(function () { if (!ARABIC_LANGS[lang]) localize(document.body); }, 60);
+    });
+    window.addEventListener('load', function () { if (!ARABIC_LANGS[lang]) localize(document.body); });
+  }
+
+  /* anything a feature draws later (toasts, dialogs, live counters) goes through here */
+  function watch() {
+    if (watcher || ARABIC_LANGS[lang] || !window.MutationObserver || !document.body) return;
+    watcher = new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        if (r.type === 'attributes') { queue(r.target); continue; }
+        if (r.type === 'characterData') {
+          if (r.target && r.target.nodeValue && AR_TEXT.test(r.target.nodeValue)) queue(r.target.parentElement || r.target);
+          continue;
+        }
+        for (var j = 0; j < r.addedNodes.length; j++) {
+          var a = r.addedNodes[j];
+          if (a.nodeType === 1) queue(a);
+          else if (a.nodeType === 3 && a.nodeValue && AR_TEXT.test(a.nodeValue)) queue(a.parentElement || a);
+        }
+      }
+    });
+    watcher.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
   window.I18N = {
     t: t,
     setLang: setLang,
+    say: say,
+    ensurePhrases: ensurePhrases,
+    localize: localize,
+    watch: watch,
     getLang: function () { return lang; },
     langs: LANGS.map(function (l) { return l.code; }),
     list: LANGS,

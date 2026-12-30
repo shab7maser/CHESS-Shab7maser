@@ -169,6 +169,27 @@
     id: ['Dengar suaranya', 'Suara:', 'Tidak ada suara untuk bahasa ini di perangkat, suara bawaan browser yang membaca', 'Browser ini tidak bisa bicara']
   };
 
+  /* the device voice picker: [group label, automatic, listen, looking-for-voices,
+     no voices on this device, browser default voice, note under the list] */
+  var PICKER = {
+    ar: ['صوت الجهاز', 'تلقائي', 'اسمع الصوت', 'بندور على أصوات الجهاز…', 'الجهاز مش بيقول للمتصفح أي صوت، فمفيش صوت تختاره.', 'صوت المتصفح الافتراضي', 'الصوت اللي تختاره هنا هو اللي يقرا كلمة الحكم، واختيار صوت بنت/ولد بيشتغل مع «تلقائي» بس. اختيارك محفوظ.'],
+    eg: ['صوت الجهاز', 'تلقائي', 'اسمع الصوت', 'بندور على أصوات الجهاز…', 'الجهاز مش بيقول للمتصفح أصوات، فمفيش صوت تختاره.', 'صوت المتصفح', 'الصوت اللي تختاره هنا هو اللي بيقرا كلمة الحكم، واختيار صوت بنت/ولد بيشتغل مع «تلقائي» بس. واختيارك محفوظ.'],
+    'en-US': ['Device voice', 'Automatic', 'Listen to this voice', 'Looking for the voices on this device…', 'This device lists no voices for the browser, so there is nothing to pick.', 'Browser default voice', 'The voice you pick here reads the verdict word; the female/male choice applies to Automatic only. Your pick is saved.'],
+    'en-GB': ['Device voice', 'Automatic', 'Listen to this voice', 'Looking for the voices on this device…', 'This device lists no voices for the browser, so there is nothing to pick.', 'Browser default voice', 'The voice you pick here reads the verdict word; the female/male choice applies to Automatic only. Your pick is saved.'],
+    ru: ['Голос устройства', 'Автоматически', 'Послушать голос', 'Ищем голоса на этом устройстве…', 'Устройство не передаёт браузеру голоса, выбирать нечего.', 'Голос браузера по умолчанию', 'Выбранный здесь голос читает слово оценки; выбор женского или мужского голоса действует только в режиме «Автоматически». Выбор сохраняется.'],
+    tr: ['Cihaz sesi', 'Otomatik', 'Sesi dinle', 'Cihazdaki sesler aranıyor…', 'Cihaz tarayıcıya hiç ses bildirmiyor, seçilecek bir ses yok.', 'Tarayıcının varsayılan sesi', 'Burada seçtiğin ses değerlendirme kelimesini okur; kadın/erkek seçimi yalnızca Otomatik için geçerli. Seçimin kaydedilir.'],
+    ja: ['端末の音声', '自動', 'この音声を聞く', '端末の音声を探しています…', 'この端末はブラウザに音声を知らせないため、選べる音声がありません。', 'ブラウザの既定の音声', 'ここで選んだ音声が評価の言葉を読み上げます。女性／男性の選択は「自動」のときだけ効きます。選択は保存されます。'],
+    zh: ['设备语音', '自动', '试听这个语音', '正在查找设备上的语音…', '设备没有向浏览器提供任何语音，没有可选的语音。', '浏览器默认语音', '这里选中的语音会朗读评价词；女声／男声只在「自动」时生效。选择会被保存。'],
+    ko: ['기기 음성', '자동', '이 음성 듣기', '기기의 음성을 찾는 중…', '이 기기는 브라우저에 음성을 제공하지 않아 선택할 음성이 없습니다.', '브라우저 기본 음성', '여기서 고른 음성이 평가 단어를 읽습니다. 여성/남성 선택은 자동일 때만 적용됩니다. 선택은 저장됩니다.'],
+    es: ['Voz del dispositivo', 'Automática', 'Escuchar esta voz', 'Buscando las voces de este dispositivo…', 'Este dispositivo no ofrece voces al navegador, no hay ninguna que elegir.', 'Voz predeterminada del navegador', 'La voz que elijas aquí lee la palabra de la valoración; la opción mujer/hombre solo se aplica a Automática. Tu elección se guarda.'],
+    de: ['Gerätestimme', 'Automatisch', 'Stimme anhören', 'Stimmen des Geräts werden gesucht…', 'Dieses Gerät meldet dem Browser keine Stimmen, es gibt nichts auszuwählen.', 'Standardstimme des Browsers', 'Die hier gewählte Stimme liest das Bewertungswort vor; die Auswahl Weiblich/Männlich gilt nur bei Automatisch. Deine Wahl wird gespeichert.'],
+    fr: ['Voix de l’appareil', 'Automatique', 'Écouter cette voix', 'Recherche des voix de l’appareil…', 'Cet appareil ne fournit aucune voix au navigateur, il n’y a rien à choisir.', 'Voix par défaut du navigateur', 'La voix choisie ici lit le mot de l’évaluation ; le choix femme/homme ne s’applique qu’en Automatique. Ton choix est enregistré.'],
+    it: ['Voce del dispositivo', 'Automatica', 'Ascolta questa voce', 'Cerco le voci di questo dispositivo…', 'Questo dispositivo non fornisce voci al browser, non c’è niente da scegliere.', 'Voce predefinita del browser', 'La voce scelta qui legge la parola della valutazione; la scelta donna/uomo vale solo con Automatica. La scelta viene salvata.'],
+    pt: ['Voz do dispositivo', 'Automática', 'Ouvir esta voz', 'Procurando as vozes deste dispositivo…', 'Este dispositivo não informa vozes ao navegador, não há nenhuma para escolher.', 'Voz padrão do navegador', 'A voz escolhida aqui lê a palavra da avaliação; a opção feminina/masculina só vale em Automática. A escolha fica salva.'],
+    hi: ['डिवाइस की आवाज़', 'स्वचालित', 'यह आवाज़ सुनें', 'डिवाइस की आवाज़ें खोजी जा रही हैं…', 'यह डिवाइस ब्राउज़र को कोई आवाज़ नहीं देता, चुनने के लिए कुछ नहीं है।', 'ब्राउज़र की डिफ़ॉल्ट आवाज़', 'यहाँ चुनी आवाज़ आकलन का शब्द पढ़ती है; स्त्री/पुरुष विकल्प सिर्फ़ स्वचालित पर लागू होता है। आपकी पसंद सहेजी जाती है।'],
+    id: ['Suara perangkat', 'Otomatis', 'Dengar suara ini', 'Mencari suara di perangkat ini…', 'Perangkat ini tidak memberi tahu suara apa pun ke browser, jadi tidak ada yang bisa dipilih.', 'Suara bawaan browser', 'Suara yang dipilih di sini yang membacakan kata penilaian; pilihan perempuan/laki-laki hanya berlaku untuk Otomatis. Pilihanmu disimpan.']
+  };
+
   /* ---------- tiny state ---------- */
   var VOICES = ['off', 'female', 'male', 'mix'];
   function voiceMode() { return VOICES.indexOf(state.voice) > -1 ? state.voice : 'female'; }
@@ -301,7 +322,29 @@
     '.fb-out{animation:fbOut .26s ease-in forwards}',
     '@media (prefers-reduced-motion: reduce){',
     '  .fb-rays,.fb-ring,.fb-spark,.fb-heart,.fb-smoke,.fb-cracks,.fb-flash{display:none}',
-    '  .fb-badge{animation:fbFlash .2s ease-out both}}'
+    '  .fb-badge{animation:fbFlash .2s ease-out both}}',
+    /* the device voice picker in settings: one row per voice, nothing wider than the box */
+    '.fb-vlist{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;max-height:44vh;overflow-y:auto;',
+    '  overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+    '.fb-vrow{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-width:0;',
+    '  min-height:52px;padding:6px 8px;border:1px solid var(--line-2);border-radius:12px;',
+    '  background:var(--panel);color:var(--text);cursor:pointer;text-align:start}',
+    '.fb-vrow.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel));',
+    '  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}',
+    '.fb-vmeta{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}',
+    '.fb-vname{font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
+    '  unicode-bidi:plaintext}',
+    '.fb-vlang{font-size:11.5px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;',
+    '  white-space:nowrap;unicode-bidi:plaintext}',
+    '.fb-vplay{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;',
+    '  width:44px;height:44px;padding:0;border-radius:12px;border:1px solid var(--line-2);',
+    '  background:var(--panel-3);color:var(--text);font-size:17px;line-height:1;cursor:pointer}',
+    '.fb-vplay:hover,.fb-vplay:focus-visible{border-color:var(--accent);color:var(--accent)}',
+    'html[dir="rtl"] .fb-vname,html[dir="rtl"] .fb-vlang{text-align:right}',
+    'html[dir="ltr"] .fb-vname,html[dir="ltr"] .fb-vlang{text-align:left}',
+    '.fb-vempty{font-size:12.5px;line-height:1.5;color:var(--muted);padding:6px 2px}',
+    '.fb-vhint{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 12px}',
+    '@media (max-width:430px){.fb-vrow{min-height:54px}.fb-vlist{max-height:50vh}}'
   ].join('\n');
 
   function ensureStyle() {
@@ -410,6 +453,15 @@
 
   function normLang(l) { return String(l || '').toLowerCase().replace(/_/g, '-'); }
 
+  /* how one voice is named across runs: the browser's voiceURI, and for the
+     browsers that leave it empty the name plus the language */
+  function vkey(v) {
+    if (!v) return '';
+    var u = String(v.voiceURI || '');
+    if (u) return u;
+    return String(v.name || '') + '|' + String(v.lang || '');
+  }
+
   /* ====================================================================== *
    *  SPEECH BUS (v97) — the one owner of speechSynthesis on the site       *
    * ====================================================================== *
@@ -437,6 +489,14 @@
     var lastVoiceFor = {};        // lang -> the voice used last time for it
     var warmed = false;
     var pollTimer = null, pollTries = 0;
+    var voiceSubs = [];           // the settings list redraws when the device answers
+    var voiceCount = -1;
+
+    function notifyVoices() {
+      for (var i = 0; i < voiceSubs.length; i++) {
+        try { voiceSubs[i](voices); } catch (e) {}
+      }
+    }
 
     function rec(ev, data) {
       var row = { ms: Date.now() - T0, ev: ev }, k;
@@ -449,7 +509,23 @@
     function loadVoices() {
       if (!SS || !SS.getVoices) return voices;
       try { var l = SS.getVoices() || []; if (l.length) voices = l; } catch (e) {}
+      /* Chrome on Android answers with an empty list until voiceschanged fires, so
+         the settings list waits on this instead of drawing an empty box once */
+      if (voices.length !== voiceCount) { voiceCount = voices.length; notifyVoices(); }
       return voices;
+    }
+
+    /* the voice the player picked, found again in the list the device gives now */
+    function byKey(key) {
+      if (!key) return null;
+      var list = loadVoices();
+      for (var i = 0; i < list.length; i++) if (vkey(list[i]) === key) return list[i];
+      return null;
+    }
+
+    function onVoices(fn) {
+      if (typeof fn !== 'function') return;
+      if (voiceSubs.indexOf(fn) === -1) voiceSubs.push(fn);
     }
 
     /* Chrome fills the voice list a moment after load; keep asking for a few seconds */
@@ -542,6 +618,7 @@
         tag: opts.tag || 'say',
         from: opts.from || '',
         gender: opts.gender || 'male',
+        voiceURI: opts.voiceURI ? String(opts.voiceURI) : null,
         volume: vol(opts.volume == null ? 1 : opts.volume),
         rate: opts.rate == null ? 1 : opts.rate,
         pitch: opts.pitch == null ? 1 : opts.pitch,
@@ -571,7 +648,11 @@
     }
 
     function start(item) {
-      var v = item.forceDefault ? null : pick(item.lang, item.gender);
+      var v = null;
+      if (!item.forceDefault) {
+        if (item.voiceURI) v = byKey(item.voiceURI);   // the voice the player picked
+        if (!v) v = pick(item.lang, item.gender);      // automatic: best voice for the language
+      }
       var u;
       try { u = new UTT(item.text); }
       catch (e) { rec('utterance-failed', { id: item.id, err: String(e) }); setTimeout(pump, 20); return; }
@@ -694,6 +775,10 @@
       stop: stop,
       voices: loadVoices,
       pick: pick,
+      byKey: byKey,
+      /* true while the bus is still waiting for the device to answer with its list */
+      polling: function () { return !!pollTimer; },
+      onVoices: onVoices,
       state: function () { return { speaking: !!current, queued: queue.length, voices: voices.length, lang: wantLang(), warmed: warmed }; },
       log: function () { return log.slice(); },
       clearLog: function () { log.length = 0; }
@@ -740,14 +825,49 @@
     hi: { rate: 0.92, pitch: 1.00 },
     id: { rate: 0.96, pitch: 1.00 }
   };
+  function profileFor(code) {
+    var b = String(code || '').split('-')[0].toLowerCase();
+    return PROFILE[b] || PROFILE.en;
+  }
   function voiceProfile(gender) {
-    var p = PROFILE[baseLang()] || PROFILE.en;
+    var p = profileFor(baseLang());
     var rate = p.rate + (gender === 'female' ? 0.02 : -0.02);
     var pitch = p.pitch + (gender === 'female' ? 0.16 : -0.14);
     return {
       rate: Math.max(0.6, Math.min(1.3, rate)),
       pitch: Math.max(0.4, Math.min(1.8, pitch))
     };
+  }
+
+  /* the voice picked in settings, if the device still has it. A voice that has
+     gone away is dropped quietly, so the site falls back to «تلقائي» instead of
+     going quiet on a phone whose voices changed. */
+  function chosenVoice() {
+    if (!state.voiceURI) return null;
+    var list = null;
+    try { list = SB.voices() || []; } catch (e) {}
+    if (!list || !list.length) return null;      // the list has not arrived yet: keep the choice
+    var v = null;
+    try { v = SB.byKey(state.voiceURI); } catch (e) {}
+    if (v) return v;
+    state.voiceURI = null;
+    save();
+    return null;
+  }
+
+  /* how a word is read: the picked voice when there is one, otherwise the
+     automatic pick for the language and the gender asked for. A picked voice is
+     used as it sounds, so the gender pitch shift is left out of it. */
+  function speechOpts(gender) {
+    var v = chosenVoice();
+    if (v) {
+      return {
+        voiceURI: vkey(v), gender: gender, volume: voiceVol(),
+        rate: profileFor(v.lang).rate, pitch: 1, lang: v.lang || wantLang()
+      };
+    }
+    var p = voiceProfile(gender);
+    return { voiceURI: null, gender: gender, volume: voiceVol(), rate: p.rate, pitch: p.pitch, lang: wantLang() };
   }
 
   var lastSay = { text: '', at: 0 };
@@ -772,10 +892,10 @@
       mixNext = (mixNext === 'female') ? 'male' : 'female';
       gender = mixNext;
     }
-    var prof = voiceProfile(gender);
+    var o = speechOpts(gender);
     SB.say({
-      text: clean, lang: wantLang(), tag: 'verdict', from: 'feedback',
-      gender: gender, volume: voiceVol(), rate: prof.rate, pitch: prof.pitch
+      text: clean, lang: o.lang, tag: 'verdict', from: 'feedback', voiceURI: o.voiceURI,
+      gender: o.gender, volume: o.volume, rate: o.rate, pitch: o.pitch
     });
   }
 
@@ -789,12 +909,13 @@
   function sayStatus() {
     var st = SPEAKTEST[lang()] || SPEAKTEST.eg;
     if (!SB.available) return st[3];
-    var v = SB.pick(wantLang(), voiceMode() === 'female' ? 'female' : 'male');
+    var picked = chosenVoice();
+    var v = picked || SB.pick(wantLang(), voiceMode() === 'female' ? 'female' : 'male');
     if (v) {
       /* the language code is the useful part: ar-EG here means a real Arabic voice
          was found, and the note below means the browser voice is doing the reading */
       if (sayStateEl) sayStateEl.title = (v.name || '') + ' [' + v.lang + ']';
-      return st[1] + ' ' + (v.lang || wantLang());
+      return st[1] + ' ' + (picked && v.name ? v.name + ' · ' : '') + (v.lang || wantLang());
     }
     if (sayStateEl) sayStateEl.title = '';
     return st[2];
@@ -804,11 +925,11 @@
   function sayTest() {
     var w = words();
     var gender = voiceMode() === 'female' ? 'female' : 'male';
-    var prof = voiceProfile(gender);
+    var o = speechOpts(gender);
     var said = SB.say({
       text: String(w.excellent || 'Excellent').replace(/[!！.。?？]/g, '').trim(),
-      lang: wantLang(), tag: 'test', from: 'settings',
-      gender: gender, volume: voiceVol(), rate: prof.rate, pitch: prof.pitch
+      lang: o.lang, tag: 'test', from: 'settings', voiceURI: o.voiceURI,
+      gender: o.gender, volume: o.volume, rate: o.rate, pitch: o.pitch
     });
     paintSay();
     setTimeout(function () {
@@ -816,6 +937,133 @@
       paintSay();
     }, 1100);
     return said;
+  }
+
+  /* ---------- the device voices, listed in settings ----------
+     One row per voice the device reports, Arabic first, each with its own listen
+     button. The row is the choice and the button only plays, so picking a voice
+     never depends on hearing it first. Every preview goes through SpeechBus with
+     its own tag, so it queues behind a word already being said and never cuts one
+     off. */
+  var vlistEl = null, vwaitTimer = null, vwaitFrom = 0, vrendering = false;
+
+  function pickerText() { return PICKER[lang()] || PICKER.eg; }
+
+  /* the device list, Arabic first, then the rest by language and name. Voices that
+     only differ in an id but look the same to a person are shown once. */
+  function voiceRows() {
+    var list = [];
+    try { list = SB.voices() || []; } catch (e) { list = []; }
+    var seen = {}, out = [], i, v, k;
+    for (i = 0; i < list.length; i++) {
+      v = list[i];
+      if (!v || !v.name) continue;
+      k = normLang(v.name) + '|' + normLang(v.lang);
+      if (seen[k]) continue;
+      seen[k] = 1;
+      out.push(v);
+    }
+    function isAr(x) { return /^ar(\b|-)/.test(normLang(x.lang)); }
+    out.sort(function (a, b) {
+      var aa = isAr(a) ? 0 : 1, bb = isAr(b) ? 0 : 1;
+      if (aa !== bb) return aa - bb;
+      var al = normLang(a.lang), bl = normLang(b.lang);
+      if (al !== bl) return al < bl ? -1 : 1;
+      var an = String(a.name), bn = String(b.name);
+      return an < bn ? -1 : (an > bn ? 1 : 0);
+    });
+    return out;
+  }
+
+  function rowHtml(key, name, sub, on) {
+    return '<div class="fb-vrow' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') +
+      '" tabindex="0" data-vk="' + escAttr(key) + '">' +
+      '<span class="fb-vmeta"><span class="fb-vname">' + escHtml(name) + '</span>' +
+      (sub ? '<span class="fb-vlang">' + escHtml(sub) + '</span>' : '') + '</span>' +
+      '<button class="fb-vplay" type="button" data-play="1" aria-label="' + escAttr(pickerText()[2]) + '">🔊</button>' +
+      '</div>';
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function escAttr(s) { return escHtml(s); }
+
+  function renderVoiceList() {
+    var box = vlistEl;
+    if (!box || !document.contains(box) || vrendering) return;
+    vrendering = true;
+    try {
+      var pk = pickerText();
+      var st = SPEAKTEST[lang()] || SPEAKTEST.eg;
+      var rows = voiceRows();
+      var auto = SB.pick(wantLang(), voiceMode() === 'female' ? 'female' : 'male');
+      var autoSub = auto ? ((auto.name || '') + ' · ' + (auto.lang || '')) : pk[5];
+      var html = rowHtml('', pk[1], autoSub, !state.voiceURI);
+      for (var i = 0; i < rows.length; i++) {
+        var v = rows[i];
+        var k = vkey(v);
+        html += rowHtml(k, v.name, v.lang || '', !!state.voiceURI && k === state.voiceURI);
+      }
+      if (rows.length) vwaitFrom = 0;
+      else {
+        var msg;
+        if (!SB.available) msg = st[3];
+        else {
+          /* a phone answers with its voices within a moment; give it a few seconds
+             of «looking» before saying the device lists none, and keep looking
+             after that too, so a late answer still fills the list */
+          if (!vwaitFrom) vwaitFrom = Date.now();
+          msg = (Date.now() - vwaitFrom < 4000) ? pk[3] : pk[4];
+          scheduleEmptyCheck();
+        }
+        html += '<div class="fb-vempty">' + escHtml(msg) + '</div>';
+      }
+      box.innerHTML = html;
+    } finally {
+      vrendering = false;
+    }
+  }
+
+  /* the phone fills the list a moment after the page: look again shortly while the
+     list is empty, so the box never stays empty and a late answer is still used */
+  function scheduleEmptyCheck() {
+    if (vwaitTimer) return;
+    vwaitTimer = setTimeout(function () { vwaitTimer = null; renderVoiceList(); }, 700);
+  }
+
+  /* a preview of one voice: the verdict word, in that voice, through the bus */
+  function previewVoice(v) {
+    if (!SB.available) { paintSay(); return false; }
+    var w = words();
+    var text = String(w.excellent || 'Excellent').replace(/[!！.。?？]/g, '').trim();
+    var langCode = (v && v.lang) || wantLang();
+    var gender = 'male';
+    if (v) {
+      var n = String(v.name || '');
+      if (FEMALE_HINTS.test(n)) gender = 'female';
+      else if (MALE_HINTS.test(n)) gender = 'male';
+    } else if (voiceMode() === 'female') gender = 'female';
+    return SB.say({
+      text: text, lang: langCode, tag: 'preview', from: 'settings',
+      voiceURI: v ? vkey(v) : null, gender: gender, volume: voiceVol(),
+      rate: profileFor(langCode).rate, pitch: 1
+    });
+  }
+
+  /* picking a voice: saved at once, and it turns the verdict voice back on if it
+     was off, because a voice is only worth picking to hear it in the game */
+  function selectVoice(key) {
+    state.voiceURI = key || null;
+    if (state.voiceURI && voiceMode() === 'off') state.voice = 'female';
+    save();
+    syncVoiceChips();
+    renderVoiceList();
+    paintSay();
+    try { if (window.Sound) Sound.click(); } catch (e) {}
+    try { if (window.App && App.toast && window.I18N) App.toast(I18N.t('common.saved')); } catch (e) {}
   }
 
   /* ---------- draw the pop ---------- */
@@ -1059,6 +1307,9 @@
       '<label class="switch"><input type="checkbox" id="fbChk"' + (enabled() ? ' checked' : '') + '><span></span></label></div>' +
       '<div class="set-row col"><div class="set-lab">' + vt.voiceTitle + '</div>' +
       '  <div class="chip-row" id="fbVoiceRow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 10px">' + chips + '</div>' +
+      '  <div class="set-lab" style="margin:0 0 6px">' + escHtml(pickerText()[0]) + '</div>' +
+      '  <div class="fb-vlist" id="fbVoiceList" role="radiogroup" aria-label="' + escAttr(pickerText()[0]) + '"></div>' +
+      '  <div class="fb-vhint" id="fbVoiceHint">' + escHtml(pickerText()[6]) + '</div>' +
       '  <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px">' +
       '    <span style="flex:1;font-size:13px;color:var(--muted)">' + (window.I18N ? I18N.t('settings.voiceVolume') : 'Verdict volume') + '</span>' +
       '    <input type="range" id="fbVol" min="0" max="100" step="5" value="' + Math.round(voiceVol() * 100) + '">' +
@@ -1107,8 +1358,12 @@
       vrow.querySelectorAll('.chip').forEach(function (b) {
         b.addEventListener('click', function () {
           state.voice = VOICES.indexOf(b.dataset.v) > -1 ? b.dataset.v : 'female';
+          /* a voice picked by name belongs to the automatic choice: asking for a
+             female or male voice again puts the choice back in the browser's hands */
+          state.voiceURI = null;
           save();
           vrow.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+          renderVoiceList();
           try { if (window.Sound) Sound.click(); } catch (e) {}
           if (state.voice === 'off') stopSpeaking();
           else speak(words().excellent);   // a quick preview of the chosen voice
@@ -1116,6 +1371,41 @@
         });
       });
     }
+
+    vlistEl = group.querySelector('#fbVoiceList');
+    vwaitFrom = 0;
+    if (vlistEl) {
+      vlistEl.addEventListener('click', function (e) {
+        var row = e.target && e.target.closest ? e.target.closest('.fb-vrow') : null;
+        if (!row || !vlistEl.contains(row)) return;
+        var play = e.target.closest('.fb-vplay');
+        if (play) {
+          e.preventDefault();
+          e.stopPropagation();
+          previewVoice(SB.byKey(row.dataset.vk || '') || null);
+          return;
+        }
+        selectVoice(row.dataset.vk || '');
+      });
+      vlistEl.addEventListener('keydown', function (e) {
+        var row = e.target && e.target.closest ? e.target.closest('.fb-vrow') : null;
+        if (!row) return;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          selectVoice(row.dataset.vk || '');
+        }
+      });
+      renderVoiceList();
+    }
+  }
+
+  /* the four chips above the list, kept in step with the saved choice */
+  function syncVoiceChips() {
+    var row = document.getElementById('fbVoiceRow');
+    if (!row) return;
+    row.querySelectorAll('.chip').forEach(function (x) {
+      x.classList.toggle('on', x.dataset.v === voiceMode());
+    });
   }
 
   function hookSettings() {
@@ -1132,6 +1422,9 @@
 
   function init() {
     try { ensureStyle(); } catch (e) {}
+    /* the device answers with its voice list a moment after the page, and again
+       when it changes: the settings list and the voice note follow it */
+    try { SB.onVoices(function () { renderVoiceList(); paintSay(); }); } catch (e) {}
     try { hookGame(); } catch (e) {}
     try { hookSettings(); } catch (e) {}
     try { injectSettings(); } catch (e) {}
@@ -1145,6 +1438,11 @@
     set: function (v) { state.on = !!v; save(); if (!state.on) { clearAll(); stopSpeaking(); } },
     voice: voiceMode,
     setVoice: function (v) { state.voice = VOICES.indexOf(v) > -1 ? v : 'female'; save(); },
+    voiceURI: function () { return state.voiceURI || ''; },
+    setVoiceURI: function (k) { state.voiceURI = k ? String(k) : null; save(); },
+    chosenVoice: chosenVoice,
+    previewVoice: previewVoice,
+    speakWord: speak,
     sayTest: sayTest,
     bus: function () { return window.SpeechBus; },
     clear: clearAll
