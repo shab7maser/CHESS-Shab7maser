@@ -224,7 +224,7 @@
     if (window.Points) Points.add(q.r);
     if (window.QuestXp) QuestXp.claim(q, dayKey());   /* XP كمان، من js/questsxp.js */
     click();
-    toast('خدت +' + q.r + ' نقطة');
+    toast((window.PHRASE ? PHRASE('خدت +') : 'خدت +') + q.r + (window.PHRASE ? PHRASE(' نقطة') : ' نقطة'));
     rerender();
   }
   function claimBonus() {

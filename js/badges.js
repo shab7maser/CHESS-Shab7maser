@@ -490,7 +490,7 @@
       title: b.title,
       html: html,
       actions: [
-        { label: b.goLabel || 'روح', kind: 'primary', onClick: function () { go(b.go); } },
+        { label: b.goLabel || PHRASE('روح'), kind: 'primary', onClick: function () { go(b.go); } },
         { label: 'تمام', kind: 'ghost' }
       ]
     });

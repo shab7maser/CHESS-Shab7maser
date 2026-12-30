@@ -139,7 +139,7 @@
     btn.type = 'button';
     btn.setAttribute('aria-expanded', 'false');
 
-    var initial = String(g.name || '؟').replace(/\s+/g, '').charAt(0) || '؟';
+    var initial = String(g.name || PHRASE('؟')).replace(/\s+/g, '').charAt(0) || PHRASE('؟');
     btn.innerHTML =
       '<span class="rv-av" aria-hidden="true">' + esc(initial) + '</span>' +
       '<span class="rv-mid">' +

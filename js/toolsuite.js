@@ -663,9 +663,9 @@
     var flags = String(mv.flags || '');
     if (flags.indexOf('k') > -1) return 'تبييت قصير';
     if (flags.indexOf('q') > -1) return 'تبييت طويل';
-    var name = PIECE_AR[mv.piece] || 'القطعة';
+    var name = PIECE_AR[mv.piece] || PHRASE('القطعة');
     var out = name + (mv.captured ? ' يأخذ على ' : ' إلى ') + mv.to;
-    if (mv.promotion) out += ' وترقية إلى ' + (PIECE_AR[mv.promotion] || 'وزير');
+    if (mv.promotion) out += ' وترقية إلى ' + (PIECE_AR[mv.promotion] || PHRASE('وزير'));
     var mate = false, chk = false;
     try {
       mate = !!(chess && chess.isCheckmate && chess.isCheckmate());

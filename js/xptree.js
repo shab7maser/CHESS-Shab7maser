@@ -271,7 +271,7 @@
       var keys = Object.keys(S.medals).sort();
       while (keys.length > 26) delete S.medals[keys.shift()];
       save();
-      setTimeout(function () { toast('وسام أسبوعي: ' + added.join('، ')); }, 500);
+      setTimeout(function () { toast((window.PHRASE ? PHRASE('وسام أسبوعي: ') : 'وسام أسبوعي: ') + added.join('، ')); }, 500);
     }
     return got;
   }
@@ -653,7 +653,7 @@
       '<div class="xp-cert-brand">شطرنج — إعداد Shab7maser</div>' +
       '<h2>شهادة إنجاز</h2>' +
       '<div class="xp-cert-line">بتشهد إن</div>' +
-      '<div class="xp-cert-name">' + esc(name || 'لاعب شطرنج') + '</div>' +
+      '<div class="xp-cert-name">' + esc(name || PHRASE('لاعب شطرنج')) + '</div>' +
       '<div class="xp-cert-line">كمّل رحلته على الموقع ووصل للمستوى ' + n.level + ' بـ ' + n.xp + ' نقطة خبرة</div>' +
       '<div class="xp-cert-grid">' + cells + '</div>' +
       '<div class="xp-cert-line" style="margin-top:6px">الفروع</div>' +

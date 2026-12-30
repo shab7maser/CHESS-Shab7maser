@@ -34,6 +34,20 @@
     d.innerHTML = String(html).trim();
     return d.firstElementChild;
   }
+  /* كل نص ظاهر بيعدي من هنا: العربي زي ما هو، والإنجليزي من خريطة P في i18n.js.
+     PHRASE بتطابق النص بالحرف من غير متغيرات، فالأرقام بتتحط بره الجملة. */
+  function P(s) {
+    try { return window.PHRASE ? window.PHRASE(s) : s; } catch (e) { return s; }
+  }
+  /* «يوم» في العربي زي ما هي دايمًا، وفي الإنجليزي بتبقى day لما العدد 1 */
+  function dayWord(n) {
+    var w = P('يوم');
+    if (n === 1 && w !== 'يوم') {
+      var one = P('يوم واحد');
+      if (one && one !== 'يوم واحد') return one;
+    }
+    return w;
+  }
   function storeGet(k, d) { try { var v = window.Store ? Store.get(k) : null; return v == null ? d : v; } catch (e) { return d; } }
   function obj(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
   function routeName() { return (location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'home'; }
@@ -110,7 +124,7 @@
       if (cur < m.n) return;
       var k = String(m.n);
       if (st.awarded[k]) return;
-      var got = xpAdd(m.xp, 'sk:' + k, 'سلسلة ' + m.n + ' يوم');
+      var got = xpAdd(m.xp, 'sk:' + k, P('سلسلة الأيام'));
       if (got) { st.awarded[k] = Date.now(); changed = true; }
     });
     if (cur > st.best) { st.best = cur; changed = true; }
@@ -122,13 +136,14 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.1c3.7 3.7 6.3 6.3 6.3 10.2A6.3 6.3 0 0 1 12 21.9a6.3 6.3 0 0 1-6.3-9.6c.7 1.7 1.9 2.6 3.4 2.9-.8-3.1-.4-6.1 2.9-13.1z"/></svg>';
   }
   var WD = ['حد', 'اتن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+  function wdName(i) { return P(WD[i] || ''); }
 
   function weekRow() {
     var set = playedDays(), out = '';
     for (var i = 6; i >= 0; i--) {
       var d = back(i), k = ymd(d), on = !!set[k];
       out += '<div class="sk-day' + (on ? ' on' : '') + (i === 0 ? ' today' : '') + '" title="' + esc(k) + '">' +
-        '<span class="sk-wd">' + WD[d.getDay()] + '</span>' +
+        '<span class="sk-wd">' + wdName(d.getDay()) + '</span>' +
         '<span class="sk-mark">' + (on ? '●' : '') + '</span></div>';
     }
     return out;
@@ -142,33 +157,33 @@
     var playedToday = !!playedDays()[dayKey()];
     var pct = next ? Math.min(100, Math.round(cur * 100 / next.n)) : 100;
     var stateLine = playedToday
-      ? 'النهاردة محسوبة ✓ السلسلة ماشية'
-      : (cur ? 'لسه محتاج تلعب النهاردة عشان السلسلة تكمّل' : 'ابدأ سلسلتك: العب ماتش أو حل لغز النهاردة');
+      ? P('النهاردة محسوبة ✓ السلسلة ماشية')
+      : (cur ? P('لسه محتاج تلعب النهاردة عشان السلسلة تكمّل') : P('ابدأ سلسلتك: العب ماتش أو حل لغز النهاردة'));
     var miles = MILESTONES.map(function (m) {
       var got = !!st.awarded[String(m.n)];
       var reach = cur >= m.n;
       return '<span class="sk-mile' + (got ? ' got' : (reach ? ' reach' : '')) + '">' +
-        '<b>' + m.n + '</b> يوم<i>+' + m.xp + ' XP</i></span>';
+        '<b>' + m.n + '</b> ' + esc(dayWord(m.n)) + '<i>+' + m.xp + ' XP</i></span>';
     }).join('');
     return '<section class="set-group pr-sec sk-sec" id="prPlayStreak">' +
-      '<div class="pr-head"><h3>سلسلة الأيام</h3>' +
-      '<p>كل يوم تلعب فيه بيكبّر السلسلة، ولو غبت يوم بترجع من الأول. كل محطة بتديك XP زيادة.</p></div>' +
+      '<div class="pr-head"><h3>' + esc(P('سلسلة الأيام')) + '</h3>' +
+      '<p>' + esc(P('كل يوم تلعب فيه بيكبّر السلسلة، ولو غبت يوم بترجع من الأول. كل محطة بتديك XP زيادة.')) + '</p></div>' +
       '<div class="sk-top">' +
       '  <div class="sk-flame"><span class="sk-ico">' + flameSvg() + '</span>' +
-      '    <b>' + cur + '</b><span class="sk-lab">يوم ورا بعض</span></div>' +
+      '    <b>' + cur + '</b><span class="sk-lab">' + esc(P('يوم ورا بعض')) + '</span></div>' +
       '  <div class="sk-side">' +
       '    <span class="sk-state' + (playedToday ? ' ok' : '') + '">' + esc(stateLine) + '</span>' +
-      '    <span class="sk-best">أطول سلسلة: <b>' + best + '</b> يوم</span>' +
+      '    <span class="sk-best">' + esc(P('أطول سلسلة:')) + ' <b>' + best + '</b> ' + esc(dayWord(best)) + '</span>' +
       '  </div>' +
       '</div>' +
-      '<div class="sk-week-lab">آخر ٧ أيام</div>' +
+      '<div class="sk-week-lab">' + esc(P('آخر ٧ أيام')) + '</div>' +
       '<div class="sk-week">' + weekRow() + '</div>' +
       (next
         ? '<div class="sk-next">' +
-          '<div class="sk-next-top"><span>المحطة الجاية: ' + next.n + ' يوم</span><b>+' + next.xp + ' XP</b></div>' +
+          '<div class="sk-next-top"><span>' + esc(P('المحطة الجاية:')) + ' ' + next.n + ' ' + esc(dayWord(next.n)) + '</span><b>+' + next.xp + ' XP</b></div>' +
           '<div class="sk-bar"><i style="width:' + pct + '%"></i></div>' +
-          '<div class="sk-next-note">ناقصك ' + (next.n - cur) + ' يوم</div></div>'
-        : '<div class="sk-next done"><div class="sk-next-top"><span>وصلت آخر محطة في السلسلة 👑</span></div></div>') +
+          '<div class="sk-next-note">' + esc(P('ناقصك')) + ' ' + (next.n - cur) + ' ' + esc(dayWord(next.n - cur)) + '</div></div>'
+        : '<div class="sk-next done"><div class="sk-next-top"><span>' + esc(P('وصلت آخر محطة في السلسلة 👑')) + '</span></div></div>') +
       '<div class="sk-miles">' + miles + '</div>' +
       '</section>';
   }

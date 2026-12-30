@@ -93,7 +93,7 @@
       '<div class="page-head"><h2 class="page-title">أدوات</h2>' +
       '<p class="page-sub">حاجات صغيرة بتخلي التعلم أسرع — كلها شغالة على الجهاز من غير نت.</p></div>' +
       '<section class="modes ex-modes">' +
-      card('❖', 'قاموس المصطلحات', (G.terms.length || '٩٠') + ' مصطلح شطرنج بالعربي والإنجليزي مع شرح مبسط', '#/glossary') +
+      card('❖', 'قاموس المصطلحات', (G.terms.length || PHRASE('٩٠')) + ' مصطلح شطرنج بالعربي والإنجليزي مع شرح مبسط', '#/glossary') +
       card('⌕', 'المعمل', 'حلّل أي وضع بالبوت، أو العب منه زي ما تحب', '#/lab') +
       card('✎', 'أخطائي', mistakes ? mistakes + ' غلطة من مبارياتك محفوظة' : 'غلطاتك من تحليل مبارياتك في مكان واحد', '#/mistakes') +
       card('⤓', 'نسخة احتياطية', 'احفظ تقدمك في ملف واسترجعه على أي جهاز', '#/backup') +
@@ -1090,7 +1090,7 @@
       r.onload = function () {
         wrap.querySelector('#bkText').value = String(r.result || '');
         var nm = wrap.querySelector('#bkName');
-        if (nm) nm.textContent = f.name || 'ملف';
+        if (nm) nm.textContent = f.name || PHRASE('ملف');
         msg.textContent = 'اتقرأ الملف — اضغط «استرجع النسخة»';
       };
       r.onerror = function () { msg.textContent = 'مقدرتش أقرأ الملف'; };

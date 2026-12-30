@@ -289,7 +289,7 @@
     if (s.status === 'champion') {
       line = '<p class="ko-res-win">🏆 كسبت بطولة الأسبوع! ومكسبك ' + REWARD + ' نقطة.</p>';
     } else if (s.status === 'out') {
-      line = '<p class="ko-res-out">خرجت من البطولة — ' + esc(s.champion || 'حد تاني') + ' كسبها.</p>';
+      line = '<p class="ko-res-out">خرجت من البطولة — ' + esc(s.champion || PHRASE('حد تاني')) + ' كسبها.</p>';
     } else {
       var nxt = playerMatchIdx(s);
       var oppName = '';
@@ -298,7 +298,7 @@
         oppName = (os != null && s.slots[os]) ? s.slots[os].name : '';
       }
       line = '<p class="ko-res-next">عدّيت ' + esc(ROUNDS[s.matches[mi].r]) + '.' +
-        (oppName ? ' الجاي: ' + esc(ROUNDS[s.matches[mi].r + 1] || 'النهائي') + ' ضد ' + esc(oppName) + '.' : '') + '</p>';
+        (oppName ? ' الجاي: ' + esc(ROUNDS[s.matches[mi].r + 1] || PHRASE('النهائي')) + ' ضد ' + esc(oppName) + '.' : '') + '</p>';
     }
     if (parts.body) parts.body.insertAdjacentHTML('beforeend', line);
     addBtn(parts.acts, s.status === 'champion' ? 'شوف الكأس' : 'شوف البطولة', 'primary', function () { go('#/tournament'); });
@@ -362,7 +362,7 @@
       return '<section class="ko-card ko-lost">' +
         '<div class="ko-big">♟</div>' +
         '<div class="ko-card-t">خرجت من البطولة</div>' +
-        '<p class="ko-card-s">' + esc(s.champion || 'حد تاني') + ' كسب بطولة الأسبوع دي. جرّب تاني بجدول جديد.</p>' +
+        '<p class="ko-card-s">' + esc(s.champion || PHRASE('حد تاني')) + ' كسب بطولة الأسبوع دي. جرّب تاني بجدول جديد.</p>' +
         '<div class="ko-acts"><button class="btn primary" id="koNew">بطولة جديدة</button></div>' +
         '</section>';
     }

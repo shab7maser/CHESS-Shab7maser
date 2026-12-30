@@ -84,7 +84,7 @@
       btn.setAttribute('data-ts-toggle', '1');
       btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
       btn.innerHTML = '<span class="ts-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-        '<span>' + (expanded ? (t('ts.less') || 'أقل') : (t('ts.more') || 'باقي العلامات') + ' (' + rest + ')') + '</span>';
+        '<span>' + (expanded ? (t('ts.less') || PHRASE('أقل')) : (t('ts.more') || PHRASE('باقي العلامات')) + ' (' + rest + ')') + '</span>';
 
       /* right after the last badge that is showing, in page order */
       var last = null;

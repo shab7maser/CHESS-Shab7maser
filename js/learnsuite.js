@@ -241,7 +241,7 @@
     lose: 'كانت قطعة هتضيع'
   };
   function reasonText(key, params) {
-    var base = REASON[key] || 'كان فيه بديل أحسن';
+    var base = REASON[key] || PHRASE('كان فيه بديل أحسن');
     var p = params && params.p ? (PIECE_AR[params.p] || '') : '';
     if (p && (key === 'win' || key === 'save' || key === 'protect' || key === 'develop' || key === 'center' || key === 'block')) {
       return base.replace('قطعة', p);
@@ -582,7 +582,7 @@
     wrap.querySelector('#lsHint').addEventListener('click', function () {
       click();
       var s = L.steps[step];
-      say('تلميح: ' + (s.hint || 'بص على خانات هروب الشاه.'), 'hint');
+      say('تلميح: ' + (s.hint || PHRASE('بص على خانات هروب الشاه.')), 'hint');
     });
     wrap.querySelector('#lsReset').addEventListener('click', function () {
       click();
@@ -648,7 +648,7 @@
   function sheetText(rows) {
     var out = ['ورقة أخطائي — Shab7maser', 'أكبر ' + rows.length + ' خطأ من مبارياتي المحللة', ''];
     rows.forEach(function (m, i) {
-      out.push((i + 1) + ') النقلة ' + m.num + ' — لعبت ' + m.played + ' (' + (KIND_AR[m.kind] || 'غلط') + ')');
+      out.push((i + 1) + ') النقلة ' + m.num + ' — لعبت ' + m.played + ' (' + (KIND_AR[m.kind] || PHRASE('غلط')) + ')');
       out.push('   الأحسن كان: ' + (m.best || '—') + ' | الوضع قبلها: ' + m.fen);
       out.push('   السبب: ' + m.why + ' | ضيّعت ' + m.drop + '% من فرص الفوز' + (m.opp ? ' | ضد: ' + m.opp : '') + (m.when ? ' | ' + stamp(m.when) : ''));
       out.push('');
@@ -677,7 +677,7 @@
       rows.forEach(function (m, i) {
         var el = h('<article class="ls-err ' + m.kind + '">' +
           '<div class="ls-err-head"><span class="ls-err-num">' + (i + 1) + '</span>' +
-          '<span class="ls-err-kind">' + esc(KIND_AR[m.kind] || 'غلط') + '</span>' +
+          '<span class="ls-err-kind">' + esc(KIND_AR[m.kind] || PHRASE('غلط')) + '</span>' +
           '<span class="ls-err-meta">' + esc('النقلة ' + m.num + ' · ضيّعت ' + m.drop + '%' + (m.opp ? ' · ' + m.opp : '')) + '</span></div>' +
           '<div class="ls-err-body">' +
           '  <div class="ls-err-board"><div class="ls-miniboard" data-fen="' + esc(m.fen) + '"></div></div>' +

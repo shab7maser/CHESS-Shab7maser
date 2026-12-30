@@ -268,7 +268,7 @@
     /* لكل خصم على حدة: بس اللي ليه MIN_GROUP مباريات */
     var byName = {}, order = [];
     for (var j = 0; j < list.length; j++) {
-      var nm = oppName(list[j]) || 'خصم';
+      var nm = oppName(list[j]) || PHRASE('خصم');
       if (!byName[nm]) { byName[nm] = []; order.push(nm); }
       byName[nm].push(list[j]);
     }

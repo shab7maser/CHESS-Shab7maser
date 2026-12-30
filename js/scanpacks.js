@@ -1584,7 +1584,7 @@
     var g = rush.el.side && rush.el.side.querySelector('#rsGoal');
     if (!g) return;
     if (!rush.cur) { g.textContent = '—'; return; }
-    g.textContent = GOAL_NAME[rush.cur.sec] || 'لغز';
+    g.textContent = GOAL_NAME[rush.cur.sec] || PHRASE('لغز');
   }
 
   function rushStart(minutes) {
@@ -1644,7 +1644,7 @@
       rush.board.setMarks({});
     }
     rushPaintGoal();
-    rushMsg('الدور: ' + (rush.game.turn() === 'w' ? 'الأبيض' : 'الأسود') + ' — ' + (GOAL_NAME[p.sec] || 'لغز'), 'note');
+    rushMsg('الدور: ' + (rush.game.turn() === 'w' ? 'الأبيض' : 'الأسود') + ' — ' + (GOAL_NAME[p.sec] || PHRASE('لغز')), 'note');
     rushPaint();
   }
 

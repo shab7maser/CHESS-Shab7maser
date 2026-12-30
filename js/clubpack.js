@@ -727,7 +727,7 @@
     /* 1) خطأ واضح: الخصم عنده أكل مجاني كبير، أو مات في نقلة */
     var cap = bestCapture(oppFen);
     if (cap && cap.net >= 3) {
-      return { kind: 'blunder', text: pickLine('blunder', persona, { p: PIECE_NAME[cap.piece] || 'قطعة' }) };
+      return { kind: 'blunder', text: pickLine('blunder', persona, { p: PIECE_NAME[cap.piece] || PHRASE('قطعة') }) };
     }
     if (mateInOne(oppFen)) {
       return { kind: 'blundermate', text: pickLine('blundermate', persona) };

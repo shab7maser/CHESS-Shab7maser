@@ -459,7 +459,7 @@
     ctx.fillText(nm, 540, 372);
 
     /* شيب اللقب */
-    var titleText = (d.title && d.title.ar) || 'لاعب';
+    var titleText = (d.title && d.title.ar) || PHRASE('لاعب');
     ctx.font = font(28, 700);
     var tw = ctx.measureText(titleText).width;
     var chipW = Math.min(CW - 120, tw + 64);

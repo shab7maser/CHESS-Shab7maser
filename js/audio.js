@@ -34,7 +34,7 @@
     master: true,        // المفتاح الرئيسي
     sfx: true,           // المؤثرات
     sfxVol: 0.6,         // مستوى المؤثرات
-    music: false,        // الموسيقى (مقفولة في الأول)
+    music: true,         // الموسيقى شغالة من الأول (كانت مقفولة)
     musicVol: 0.45,      // مستوى الموسيقى
     speech: true,        // الكلام
     speechVol: 0.9,      // مستوى الكلام
@@ -691,7 +691,7 @@
 
   function profileName() {
     var p = currentProfile();
-    return (PROFILES[p] && PROFILES[p].ar) || 'كلاسيك';
+    return (PROFILES[p] && PROFILES[p].ar) || (window.PHRASE ? PHRASE('كلاسيك') : 'كلاسيك');
   }
 
   function timbre() {
@@ -1272,6 +1272,13 @@
       '</div>';
   }
 
+  /* اسم اللغة بالحروف، مش كود زي ar-EG */
+  function voiceLangLabel() {
+    var l = siteLang();
+    try { if (window.I18N && I18N.nameOf) return I18N.nameOf(l); } catch (e) {}
+    return l;
+  }
+
   function stateLine() {
     var c = cfg();
     var mp = (window.Music && window.Music.status) ? window.Music.status() : null;
@@ -1279,7 +1286,7 @@
     var nowName = mp ? mp.name : profileName();
     var txt = L('musicState') + ': ' + (playing ? L('on') : L('off')) +
       ' · ' + L('themeNow') + ': ' + nowName +
-      ' · ' + L('voiceLang') + ': ' + localeChain(localeFor(siteLang()));
+      ' · ' + L('voiceLang') + ': ' + voiceLangLabel();
     return txt;
   }
 

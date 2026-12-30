@@ -68,12 +68,12 @@
 
   function oppName(rec) {
     if (!rec) return 'الخصم';
-    if (rec.mode === 'online') return String(rec.opponentName || '').trim() || 'صاحبك';
+    if (rec.mode === 'online') return String(rec.opponentName || '').trim() || PHRASE('صاحبك');
     if (rec.mode === 'local') return 'صاحبك';
     if (rec.mode === 'stage') return 'المرحلة ' + (rec.stageId || 1);
     if (rec.mode === 'imported') {
-      var w = String(rec.whiteName || '').trim() || 'الأبيض';
-      var b = String(rec.blackName || '').trim() || 'الأسود';
+      var w = String(rec.whiteName || '').trim() || PHRASE('الأبيض');
+      var b = String(rec.blackName || '').trim() || PHRASE('الأسود');
       return rec.playerColor === 'b' ? w : b;
     }
     try {
@@ -126,8 +126,8 @@
     var plies = rec && Array.isArray(rec.moves) ? rec.moves.length : 0;
     /* ملف مستورد من غير اسمه: مفيش «أنا» في المباراة، فالاسمين هما الأبيض والأسود */
     var unknown = !!(rec.imported && !rec.me);
-    var me = unknown ? (String(rec.whiteName || '').trim() || 'الأبيض') : myName(rec);
-    var opp = unknown ? (String(rec.blackName || '').trim() || 'الأسود') : oppName(rec);
+    var me = unknown ? (String(rec.whiteName || '').trim() || PHRASE('الأبيض')) : myName(rec);
+    var opp = unknown ? (String(rec.blackName || '').trim() || PHRASE('الأسود')) : oppName(rec);
     return {
       id: rec.id || '',
       unknown: unknown,

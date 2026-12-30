@@ -121,7 +121,7 @@
     var r = el('div', 'fb-row');
     var av = el('span', 'fb-av');
     av.setAttribute('aria-hidden', 'true');
-    av.textContent = String(g.name).replace(/\s+/g, '').charAt(0) || '؟';
+    av.textContent = String(g.name).replace(/\s+/g, '').charAt(0) || PHRASE('؟');
 
     var mid = el('span', 'fb-mid');
     var nm = el('span', 'fb-name');
@@ -205,7 +205,7 @@
   function playerName() {
     var n = window.Store ? Store.get('playerName') : '';
     n = n ? String(n).trim() : '';
-    return n || 'صاحبك';
+    return n || PHRASE('صاحبك');
   }
 
   function removeChal(panel) {

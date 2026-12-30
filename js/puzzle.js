@@ -203,7 +203,7 @@
     body.appendChild(diag);
 
     var info = h('<div class="pz-info">' +
-      '<div class="pz-name">' + esc(GOAL[p.goal] || 'لغز') + '</div>' +
+      '<div class="pz-name">' + esc(GOAL[p.goal] || PHRASE('لغز')) + '</div>' +
       '<div class="pz-meta">' +
       '<span class="pz-chip">' + esc(p.diff) + '</span>' +
       '<span class="pz-turn">الدور: الأبيض</span>' +
@@ -258,7 +258,7 @@
       '</div>' +
       '<div class="pz-mmeta">' +
       '  <span class="pz-chip">' + esc(p.diff) + '</span>' +
-      '  <span class="pz-mgoal">' + esc(GOAL[p.goal] || 'لغز') + '</span>' +
+      '  <span class="pz-mgoal">' + esc(GOAL[p.goal] || PHRASE('لغز')) + '</span>' +
       '  <span class="pz-turn">الدور: الأبيض</span>' +
       '</div>' +
       '<div class="pz-board" id="pzBoard"></div>' +

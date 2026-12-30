@@ -44,7 +44,7 @@
   }
   function meName() {
     var n = String(S('playerName', '') || '').trim();
-    return n || 'أنا';
+    return n || PHRASE('أنا');
   }
   function pct(n, d) { return d ? Math.round(n * 100 / d) : 0; }
   /* فوز-تعادل-خسارة: معزولين LTR عشان الأرقام ما تتقلبش في صفحة RTL */
@@ -52,7 +52,7 @@
   function copyText(text, okMsg) {
     text = String(text || '');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast(okMsg || 'اتنسخ'); },
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg || PHRASE('اتنسخ')); },
         function () { toast(text); });
     } else toast(text);
   }
@@ -883,7 +883,7 @@
   function hsNames() {
     return {
       w: String(S('hsWhite', '') || '').trim() || meName(),
-      b: String(S('hsBlack', '') || '').trim() || 'صاحبك'
+      b: String(S('hsBlack', '') || '').trim() || PHRASE('صاحبك')
     };
   }
   function viewHot(host) {

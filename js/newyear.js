@@ -233,8 +233,8 @@
     out.best = best;
     if (best) {
       var who = best.rec.mode === 'stage'
-        ? ('مرحلة ' + (best.rec.stageId || '؟') + (best.level ? ' · مستوى ' + best.level : ''))
-        : ('بوت مستوى ' + (best.level || '؟'));
+        ? ('مرحلة ' + (best.rec.stageId || PHRASE('؟')) + (best.level ? ' · مستوى ' + best.level : ''))
+        : ('بوت مستوى ' + (best.level || PHRASE('؟')));
       out.bestText = who + (best.plies ? ' · ' + fmt(Math.ceil(best.plies / 2)) + ' نقلة' : '');
     }
     return out;
@@ -351,7 +351,7 @@
         cellHtml('عدد المباريات', fmt(r.games), ' gold') +
         cellHtml('نسبة فوزك', r.winRate + '%') +
         cellHtml('أكتر افتتاحية', r.opening ? r.opening : 'لسه مش واضحة', r.opening ? ' ltr' : '') +
-        cellHtml('أفضل فوز', r.bestText || 'لسه مفيش فوز') +
+        cellHtml('أفضل فوز', r.bestText || PHRASE('لسه مفيش فوز')) +
         cellHtml('أكتر قطعة بتلعب بيها', r.piece ? (r.pieceGlyph + ' ' + r.piece) : 'لسه مش واضحة') +
         cellHtml('أطول مباراة', r.longest ? (fmt(Math.ceil(r.longest / 2)) + ' نقلة') : '—');
     }
@@ -847,8 +847,8 @@
     var rows = r.games ? [
       ['عدد المباريات', fmt(r.games)],
       ['نسبة فوزك', r.winRate + '%'],
-      ['أكتر افتتاحية', r.opening || 'لسه مش واضحة'],
-      ['أفضل فوز', r.bestText || 'لسه مفيش فوز'],
+      ['أكتر افتتاحية', r.opening || PHRASE('لسه مش واضحة')],
+      ['أفضل فوز', r.bestText || PHRASE('لسه مفيش فوز')],
       ['أكتر قطعة بتلعب بيها', r.piece ? (r.piece + ' ' + r.pieceGlyph) : 'لسه مش واضحة'],
       ['أطول مباراة', r.longest ? (fmt(Math.ceil(r.longest / 2)) + ' نقلة') : '—']
     ] : [['عدد المباريات', '0'], ['نسبة فوزك', '0%'], ['أكتر افتتاحية', '—'],

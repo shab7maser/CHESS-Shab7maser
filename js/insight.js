@@ -390,7 +390,7 @@
         '<span class="ins-pmeta">' + num(p.n) + ' نقلة' + (p.bad ? ' · ' + num(p.bad) + ' غلطة' : '') + '</span>' +
         '</div>';
     });
-    return rows || '<p class="ins-note">لسه مفيش نقلات محللة كفاية.</p>';
+    return rows || PHRASE('<p class="ins-note">لسه مفيش نقلات محللة كفاية.</p>');
   }
 
   function gameWord(n) {
@@ -679,7 +679,7 @@
     for (var j = 0; j < items.length; j++) if (items[j].id === openId) opened = items[j];
     if (opened && opened.kind === 'fen') {
       html += '<div class="ins-card ins-viewer" id="noteViewer">' +
-        '<div class="ins-card-head"><b>' + esc(opened.title || 'وضع محفوظ') + '</b>' +
+        '<div class="ins-card-head"><b>' + esc(opened.title || PHRASE('وضع محفوظ')) + '</b>' +
         '<button type="button" class="btn ghost" id="viewerClose">اقفل</button></div>' +
         '<div class="ins-boardwrap"><div id="noteBoard" class="board-host ins-board"></div></div>' +
         '<div class="ins-viewer-bar">' +
@@ -707,7 +707,7 @@
         return '<div class="ins-note' + (n.id === openId ? ' on' : '') + '">' +
           '<div class="ins-note-top">' +
           '<span class="ins-badge ' + n.kind + '">' + esc(KIND_AR[n.kind] || '') + '</span>' +
-          '<b class="ins-note-title">' + esc(n.title || 'بدون عنوان') + '</b>' +
+          '<b class="ins-note-title">' + esc(n.title || PHRASE('بدون عنوان')) + '</b>' +
           '<span class="ins-note-date">' + esc(meta) + '</span>' +
           '</div>' +
           (n.note ? '<p class="ins-note-body">' + esc(n.note) + '</p>' : '') +
@@ -822,7 +822,7 @@
         }
         if (note.kind === 'idea' && window.App && App.modal) {
           App.modal({
-            title: note.title || 'ملاحظة',
+            title: note.title || PHRASE('ملاحظة'),
             html: '<p style="line-height:1.9;margin:0;white-space:pre-wrap">' + esc(note.note || '') + '</p>',
             actions: [{ label: 'اقفل', kind: 'ghost' }]
           });
@@ -1387,7 +1387,7 @@
         var tryLine = lineOf(sel, tryKeys).join(' ');
         html += '<div class="ins-card ins-try" id="tryCard">' +
           '<div class="ins-card-head"><div><b>جرّب الفرع</b>' +
-          '<span class="ins-card-sub" dir="ltr">' + esc(tryLine || 'من البداية') + '</span></div>' +
+          '<span class="ins-card-sub" dir="ltr">' + esc(tryLine || PHRASE('من البداية')) + '</span></div>' +
           '<button type="button" class="btn ghost" id="tryClose">اقفل</button></div>' +
           '<div class="ins-boardwrap"><div id="tryBoard" class="board-host ins-board"></div></div>' +
           '<div class="ins-try-bar"><span class="ins-try-say" id="trySay">دورك — العب زي الفرع</span>' +
