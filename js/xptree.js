@@ -142,7 +142,8 @@
   load();
 
   /* ---------------- المستويات ---------------- */
-  function xpForLevel(l) { return 100 * (l - 1) + 30 * (l - 1) * (l - 2); }
+  /* a level is 100 XP, so levels advance every 100 XP */
+  function xpForLevel(l) { return 100 * (l - 1); }
   function levelOf(xp) {
     var l = 1;
     while (l < 99 && xp >= xpForLevel(l + 1)) l++;
@@ -326,12 +327,14 @@
     sessionStep: 10   // كل خطوة جوه الجلسة
   };
 
+  /* one finished game is worth 50–70 XP: fast enough that the first look opens
+     after the first game and a level lands every game or two */
   function gameXp(rec) {
     var win = rec.outcome === 'win' || rec.outcome === 'white';
     var draw = rec.outcome === 'draw';
-    if (rec.mode === 'stage') return { b: 'tactics', n: win ? 30 : (draw ? 12 : 6) };
-    if (rec.mode === 'open') return { b: 'speed', n: win ? 20 : (draw ? 8 : 5) };
-    return { b: 'speed', n: win ? 15 : (draw ? 8 : 4) };
+    if (rec.mode === 'stage') return { b: 'tactics', n: win ? 65 : (draw ? 58 : 52) };
+    if (rec.mode === 'open') return { b: 'speed', n: win ? 60 : (draw ? 55 : 52) };
+    return { b: 'speed', n: win ? 58 : (draw ? 54 : 50) };
   }
 
   /* ---------------- الربط وقت التشغيل ---------------- */

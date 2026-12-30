@@ -12,6 +12,11 @@
    الملف ده بيشتغل لوحده: بياخد على عاتقه تشغيل الموسيقى كلها، وبيوقف محرّك
    الموسيقى القديم اللي في js/audio.js (اللي كان بيتبع الثيم) من غير ما يلمس
    المؤثرات ولا الكلام ولا باقي الملفات.
+
+   التراكات الجديدة (عشرة، بأسماء ووصف عربي) في data/music-tracks.js — الملف ده
+   بيقراها وبيضيفها على السبعة اللي تحت، فزيادة تراك = سطر في ملف البيانات بس.
+   كل تراك جديد بياخد نفس المسار: نفس الناقلة، نفس مفتاح الموسيقى، نفس «كتم
+   الكل»، ونفس زرار «اسمع» (معاينة قصيرة بتقف لوحدها بعد لفة واحدة).
    ============================================================================ */
 (function () {
   'use strict';
@@ -46,7 +51,10 @@
     minor: [0, 2, 3, 5, 7, 8, 10],
     dorian: [0, 2, 3, 5, 7, 9, 10],
     hijaz: [0, 1, 4, 5, 7, 8, 10],
-    penta: [0, 2, 4, 7, 9]
+    penta: [0, 2, 4, 7, 9],
+    bayati: [0, 1, 3, 5, 7, 8, 10],
+    locrian: [0, 1, 3, 5, 6, 8, 10],
+    whole: [0, 2, 4, 6, 8, 10]
   };
 
   /* فواصل الكورد من جذره */
@@ -184,9 +192,54 @@
     }
   ];
 
+  /* ------------------------------------------------------------------ *
+   *  التراكات الجديدة: data/music-tracks.js                               *
+   *                                                                     *
+   *  الملف ده بيوصّل window.MUSIC_TRACKS_V2 = { tracks: [...] } بنفس شكل  *
+   *  التراكات اللي فوق، بس المقام مكتوب بالاسم (scale: 'bayati') مش       *
+   *  بالفواصل. أي تراك id بتاعه مكرر بيتخطى، فمفيش ازدواج.               *
+   * ------------------------------------------------------------------ */
+
+  function normTrack(src) {
+    var tr = {}, k;
+    for (k in src) {
+      if (Object.prototype.hasOwnProperty.call(src, k)) tr[k] = src[k];
+    }
+    tr.scale = SCALE[src.scale] || SCALE.minor;
+    if (!(tr.bpm > 0)) tr.bpm = 90;
+    if (!(tr.bars > 0)) tr.bars = 4;
+    return tr;
+  }
+
+  function addExtraTracks() {
+    var pack = window.MUSIC_TRACKS_V2;
+    var list = (pack && pack.tracks) || [];
+    var have = {}, i;
+    for (i = 0; i < TRACKS.length; i++) have[TRACKS[i].id] = 1;
+    for (i = 0; i < list.length; i++) {
+      var src = list[i];
+      if (!src || !src.id || have[src.id]) continue;
+      var tr = normTrack(src);
+      have[tr.id] = 1;
+      TRACKS.push(tr);
+    }
+  }
+  addExtraTracks();
+
   var BY_ID = {};
   for (var ti = 0; ti < TRACKS.length; ti++) BY_ID[TRACKS[ti].id] = TRACKS[ti];
   var DEFAULT_ID = 'calm';
+
+  /* اسم/وصف التراك: التراكات القديمة مفاتيح i18n، والجديدة {ar, en} */
+  var AR_LANGS = { ar: 1, eg: 1, fl: 1, sd: 1, lb: 1, sy: 1, ma: 1, sa: 1, kw: 1, jo: 1 };
+  function label(v) {
+    if (v == null) return '';
+    if (typeof v === 'string') return T(v);
+    var l = 'ar';
+    try { if (window.I18N && I18N.getLang) l = I18N.getLang() || 'ar'; } catch (e) {}
+    var ar = AR_LANGS[l] === 1;
+    return (ar ? (v.ar || v.en) : (v.en || v.ar)) || '';
+  }
 
   /* ------------------------------------------------------------------ *
    *  الرسمة: context + ناقلة الموسيقى + صدى خفيف                        *
@@ -458,23 +511,32 @@
     live++; at([o, g]);
   }
 
+  /* طبول الجلد: نفس الفكرة (ساين بيهبط) بأرقام مختلفة لكل واحد */
+  var MEMBRANE = {
+    kick: { f0: 130, f1: 52, glide: 0.16, dec: 0.24, nz: 320, nzG: 0.4, nzDec: 0.06 },
+    doum: { f0: 110, f1: 48, glide: 0.16, dec: 0.34, nz: 320, nzG: 0.4, nzDec: 0.06 },
+    taiko: { f0: 96, f1: 42, glide: 0.3, dec: 0.6, nz: 220, nzG: 0.55, nzDec: 0.12 },
+    tom: { f0: 178, f1: 96, glide: 0.18, dec: 0.3, nz: 480, nzG: 0.28, nzDec: 0.05 }
+  };
+
   function hit(kind, t, gain, dest) {
     var n, f, g, o;
-    if (kind === 'kick' || kind === 'doum') {
+    var mem = MEMBRANE[kind];
+    if (mem) {
       o = ctx.createOscillator(); g = ctx.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(kind === 'doum' ? 110 : 130, t);
-      o.frequency.exponentialRampToValueAtTime(kind === 'doum' ? 48 : 52, t + 0.16);
+      o.frequency.setValueAtTime(mem.f0, t);
+      o.frequency.exponentialRampToValueAtTime(mem.f1, t + mem.glide);
       g.gain.setValueAtTime(gain, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'doum' ? 0.34 : 0.24));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + mem.dec);
       o.connect(g); g.connect(dest);
-      o.start(t); o.stop(t + 0.36);
+      o.start(t); o.stop(t + mem.dec + 0.06);
       n = noiseSrc(); f = ctx.createBiquadFilter(); var ng = ctx.createGain();
-      f.type = 'lowpass'; f.frequency.value = 320;
-      ng.gain.setValueAtTime(gain * 0.4, t);
-      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      f.type = 'lowpass'; f.frequency.value = mem.nz;
+      ng.gain.setValueAtTime(gain * mem.nzG, t);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + mem.nzDec);
       n.connect(f); f.connect(ng); ng.connect(dest);
-      n.start(t); n.stop(t + 0.08);
+      n.start(t); n.stop(t + mem.nzDec + 0.02);
       live++; at([o, g, n, f, ng]);
       return;
     }
@@ -501,6 +563,10 @@
       og2.gain.setValueAtTime(gain * 0.25, t);
       og2.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(og2); og2.connect(dest); o.start(t); o.stop(t + 0.06);
+    } else if (kind === 'clap') {
+      f.type = 'bandpass'; f.frequency.value = 1150; f.Q.value = 1.1;
+      g.gain.setValueAtTime(gain * 0.55, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
     } else { /* tek */
       f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 3.4;
       g.gain.setValueAtTime(gain * 0.7, t);
@@ -525,9 +591,101 @@
     return degMidi(tr, deg, oct) + iv;
   }
 
+  /* نَفَس: فلوت — ساين ناعم + هواء + فيبراتو خفيف */
+  function flute(freq, t, dur, gain, dest) {
+    var tail = Math.max(0.25, dur * 1.15);
+    var o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(6000, freq * 6); lp.Q.value = 0.5;
+    var a = Math.min(0.12, tail * 0.25);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + a);
+    g.gain.setValueAtTime(gain, t + Math.max(a + 0.02, tail * 0.6));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+    var lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.type = 'sine'; lfo.frequency.value = 5.0; lg.gain.value = freq * 0.007;
+    lfo.connect(lg); lg.connect(o.frequency);
+    var n = noiseSrc(), nf = ctx.createBiquadFilter(), ng = ctx.createGain();
+    nf.type = 'bandpass'; nf.frequency.value = Math.min(7000, freq * 3.2); nf.Q.value = 0.9;
+    var nb = Math.min(0.3, tail * 0.5);
+    ng.gain.setValueAtTime(gain * 0.14, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + nb);
+    o.connect(lp); lp.connect(g); g.connect(dest);
+    n.connect(nf); nf.connect(ng); ng.connect(dest);
+    o.start(t); lfo.start(t); n.start(t);
+    o.stop(t + tail + 0.05); lfo.stop(t + tail + 0.05); n.stop(t + nb + 0.02);
+    live++; at([o, lp, g, lfo, lg, n, nf, ng]);
+  }
+
+  /* كورس: تلات مناشير مضبوطة بالعرض، هجوم بطيء ونَفَس واسع */
+  function choir(freq, t, dur, gain, dest) {
+    var det = [-0.006, 0, 0.007], out = [];
+    var lp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(2600, freq * 5); lp.Q.value = 0.7;
+    bp.type = 'bandpass'; bp.frequency.value = 780; bp.Q.value = 0.8;
+    var bpg = ctx.createGain(); bpg.gain.value = 0.35;
+    var a = Math.min(0.55, dur * 0.35);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + a);
+    g.gain.setValueAtTime(gain, t + Math.max(a + 0.05, dur * 0.72));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    lp.connect(g); bp.connect(bpg); bpg.connect(g); g.connect(dest);
+    for (var i = 0; i < det.length; i++) {
+      var o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = freq * (1 + det[i]);
+      o.connect(lp); o.connect(bp);
+      o.start(t); o.stop(t + dur + 0.05);
+      out.push(o);
+    }
+    out.push(lp, bp, bpg, g);
+    live++; at(out);
+  }
+
+  /* ماريمبا: مثلث قصير + لمعة أوكتاف فوق، ديكاي سريع */
+  function marimba(freq, t, dur, gain, dest) {
+    var tail = Math.max(0.14, dur * 0.8);
+    var o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    var g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    o2.type = 'sine'; o2.frequency.value = freq * 4;
+    g2.gain.value = 0.12;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+    g2.gain.setValueAtTime(gain * 0.12, t);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + tail * 0.4);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(dest);
+    o.start(t); o2.start(t);
+    o.stop(t + tail + 0.04); o2.stop(t + tail + 0.04);
+    live++; at([o, o2, g, g2]);
+  }
+
+  /* ليد إلكتروني: منشارين + فلتر برنين، الظرف بيفتح ويقفل */
+  function synth(freq, t, dur, gain, dest) {
+    var tail = Math.max(0.18, dur * 1.0);
+    var o = ctx.createOscillator(), o2 = ctx.createOscillator();
+    var lp = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = freq;
+    o2.type = 'sawtooth'; o2.frequency.value = freq * 1.008;
+    g2.gain.value = 0.5;
+    lp.type = 'lowpass'; lp.Q.value = 6;
+    lp.frequency.setValueAtTime(Math.min(7000, freq * 9), t);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 2.4), t + tail);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+    o.connect(lp); o2.connect(g2); g2.connect(lp);
+    lp.connect(g); g.connect(dest);
+    o.start(t); o2.start(t);
+    o.stop(t + tail + 0.04); o2.stop(t + tail + 0.04);
+    live++; at([o, o2, g2, lp, g]);
+  }
+
   var VOICE = {
     piano: piano, epiano: epiano, bell: bell, pluck: pluck, oud: oud,
-    chip: chip, warm: warm, strings: strings, brass: brass, sub: sub
+    chip: chip, warm: warm, strings: strings, brass: brass, sub: sub,
+    flute: flute, choir: choir, marimba: marimba, synth: synth
   };
 
   function playVoice(name, midi, tm, dur, gain, dest) {
@@ -540,7 +698,7 @@
    *  التشغيل: خطوة خطوة (١٦ خانة في الشريط)                            *
    * ------------------------------------------------------------------ */
 
-  var P = { id: null, preview: false, step: 0, next: 0, timer: null };
+  var P = { id: null, preview: false, step: 0, next: 0, timer: null, ptimer: null };
 
   function selectedId() {
     var id = storeGet('musicTrack', DEFAULT_ID);
@@ -665,12 +823,22 @@
       } catch (e) {}
     }
     if (!P.timer) P.timer = setInterval(tick, 40);
+    /* معاينة قصيرة: بتقف لوحدها بعد لفة واحدة (٧–١٣ ثانية حسب السرعة) */
+    if (P.ptimer) { clearTimeout(P.ptimer); P.ptimer = null; }
+    if (P.preview) {
+      var loop = tr.bars * 16 * (60 / tr.bpm / 4);
+      P.ptimer = setTimeout(function () {
+        P.ptimer = null;
+        if (P.preview && P.id === id) endPreview();
+      }, Math.round(clamp(loop * 1.1, 7, 13) * 1000));
+    }
     refreshUI();
     return true;
   }
 
   function stopEngine(secs) {
     if (P.timer) { clearInterval(P.timer); P.timer = null; }
+    if (P.ptimer) { clearTimeout(P.ptimer); P.ptimer = null; }
     P.id = null;
     P.step = 0;
     P.next = 0;
@@ -747,7 +915,7 @@
       volume: volume()
     };
   }
-  function nameOf(id) { var tr = BY_ID[id]; return tr ? T(tr.name) : ''; }
+  function nameOf(id) { var tr = BY_ID[id]; return tr ? label(tr.name) : ''; }
 
   /* ------------------------------------------------------------------ *
    *  قسم الإعدادات                                                      *
@@ -764,8 +932,8 @@
       '<button class="mg-pick" type="button" data-pick="' + tr.id + '">' +
         '<span class="mg-dot" aria-hidden="true"></span>' +
         '<span class="mg-info">' +
-          '<span class="mg-name">' + esc(T(tr.name)) + '</span>' +
-          '<span class="mg-mood">' + esc(T(tr.mood)) + '</span>' +
+          '<span class="mg-name">' + esc(label(tr.name)) + '</span>' +
+          '<span class="mg-mood">' + esc(label(tr.mood)) + '</span>' +
         '</span>' +
       '</button>' +
       '<button class="mg-listen" type="button" data-listen="' + tr.id + '">' +
@@ -955,7 +1123,7 @@
     ownsMusic: function () { return true; },
     tracks: function () {
       return TRACKS.map(function (tr) {
-        return { id: tr.id, name: T(tr.name), mood: T(tr.mood), bpm: tr.bpm };
+        return { id: tr.id, name: label(tr.name), mood: label(tr.mood), bpm: tr.bpm };
       });
     },
     selected: selectedId,

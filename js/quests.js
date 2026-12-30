@@ -17,7 +17,9 @@
     { id: 'stage1', m: 'stages',  n: 1,  r: 15, txt: 'خلّص مرحلة جديدة',               sub: 'المراحل بتفتح اللي بعدها' },
     { id: 'pts30',  m: 'points',  n: 30, r: 20, txt: 'اجمع 30 نقطة',                   sub: 'الانتصارات بتزود النقط' },
     { id: 'daily1', m: 'daily',   n: 1,  r: 20, txt: 'حل تحدي اليوم',                  sub: 'لغز اليوم في الرئيسية' },
-    { id: 'eg1',    m: 'endgames',n: 1,  r: 20, txt: 'خلّص وضع من نهايات اللعب',      sub: 'كش مات لحد الآخر' }
+    { id: 'eg1',    m: 'endgames',n: 1,  r: 20, txt: 'خلّص وضع من نهايات اللعب',      sub: 'كش مات لحد الآخر' },
+    { id: 'min10',  m: 'minutes', n: 10, r: 20, txt: 'العب 10 دقايق',                 sub: 'أي ماتش أو تدريب — الوقت بيتحسب وأنا بلعب' },
+    { id: 'clean1', m: 'clean',   n: 1,  r: 25, txt: 'اعمل ماتش من غير غلطة كبيرة',   sub: 'ماتش يتحلل ومفيش فيه بلاندر' }
   ];
   var BONUS = 30;   // مكافأة لو خلّص التلاتة
 
@@ -76,7 +78,10 @@
       stages: (window.Store && Store.stagesDone) ? Store.stagesDone() : 0,
       points: (window.Points ? Points.get() : 1000),
       daily: daily,
-      endgames: eg
+      endgames: eg,
+      /* الحاجتين دول من js/questsxp.js: دقايق اللعب النهاردة، وماتشات نضيفة */
+      minutes: (window.QuestXp && QuestXp.minutesToday) ? QuestXp.minutesToday() : 0,
+      clean: (window.QuestXp && QuestXp.cleanGamesToday) ? QuestXp.cleanGamesToday() : 0
     };
   }
 
@@ -140,6 +145,8 @@
     if (typeof base !== 'number') base = 0;
     var val = (cur[q.m] || 0) - base;
     if (q.m === 'daily') val = cur.daily ? 1 : 0;
+    /* الدقايق والماتشات النضيفة بيتقاسوا على اليوم كله، مش من لحظة فتح الصفحة */
+    if (q.m === 'minutes' || q.m === 'clean') val = cur[q.m] || 0;
     if (val < 0) val = 0;
     return Math.min(val, q.n);
   }
@@ -215,6 +222,7 @@
     s.claimed = (s.claimed || []).concat([id]);
     save(s);
     if (window.Points) Points.add(q.r);
+    if (window.QuestXp) QuestXp.claim(q, dayKey());   /* XP كمان، من js/questsxp.js */
     click();
     toast('خدت +' + q.r + ' نقطة');
     rerender();
@@ -227,6 +235,7 @@
     s.bonus = true;
     save(s);
     if (window.Points) Points.add(BONUS);
+    if (window.QuestXp) QuestXp.bonus(BONUS, dayKey());
     click();
     toast('مهام اليوم كاملة! +' + BONUS + ' نقطة');
     rerender();

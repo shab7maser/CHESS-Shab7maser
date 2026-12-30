@@ -1,0 +1,31 @@
+/* «شارة المستوى» — جنب الاسم في البروفايل */
+
+.lv-namerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.lv-badge {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 16%, var(--panel-2)), var(--panel));
+  border-radius: 999px; padding: 4px 12px 5px 5px;
+  flex: 0 0 auto;
+}
+.lv-shield { position: relative; display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; }
+.lv-shield svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: color-mix(in srgb, var(--accent) 70%, transparent); }
+.lv-shield b {
+  position: relative; font-size: 11px; font-weight: 800; color: var(--accent-ink);
+  line-height: 1; font-variant-numeric: tabular-nums;
+}
+.lv-lab { font-size: 11.5px; font-weight: 800; color: var(--accent); line-height: 1; }
+.lv-bar {
+  position: absolute; inset-inline: 0; bottom: 0; height: 3px;
+  background: color-mix(in srgb, var(--fg, #fff) 12%, transparent);
+}
+.lv-bar u { display: block; height: 100%; background: var(--accent); transition: width .35s var(--ease); }
+
+html[data-motion="off"] .lv-bar u { transition: none; }
+
+@media (max-width: 430px) {
+  .lv-badge { padding: 3px 10px 5px 4px; }
+  .lv-shield { width: 21px; height: 21px; }
+}

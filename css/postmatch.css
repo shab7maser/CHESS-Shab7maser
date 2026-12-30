@@ -1,0 +1,44 @@
+/* «تحليل بعد الماتش» — الكارت اللي بيدخل جوه نافذة نتيجة الماتش */
+
+.pm-card {
+  margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  padding: 12px 13px; display: flex; flex-direction: column; gap: 9px;
+  text-align: right;
+}
+.pm-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.pm-head b { font-weight: 800; }
+.pm-ico { color: var(--accent); font-size: 15px; }
+.pm-acc { margin-inline-start: auto; font-size: 11.5px; color: var(--muted); }
+
+.pm-wait { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.pm-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--accent);
+  animation: pm-pulse 1s ease-in-out infinite;
+}
+@keyframes pm-pulse { 0%, 100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+.pm-note { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+.pm-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px;
+  background: var(--panel-3);
+}
+.pm-row.is-best { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.pm-row.is-worst { border-color: color-mix(in srgb, #f87171 45%, transparent); }
+.pm-row.is-clean { border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.pm-tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+.pm-row.is-best .pm-tag { color: var(--accent); }
+.pm-row.is-worst .pm-tag { color: #f87171; }
+.pm-move { font-size: 14px; font-weight: 800; letter-spacing: .2px; }
+.pm-say { font-size: 11.5px; color: var(--muted); line-height: 1.55; flex: 1 1 100%; }
+.pm-say b { color: var(--text); }
+.pm-actions { display: flex; justify-content: flex-start; }
+.pm-open { padding: 6px 12px; font-size: 12px; }
+
+html[data-motion="off"] .pm-dot { animation: none; }
+
+@media (max-width: 430px) {
+  .pm-card { padding: 11px; }
+  .pm-move { font-size: 13px; }
+}

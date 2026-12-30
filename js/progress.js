@@ -166,6 +166,28 @@
       'sh.styles': 'الأشكال',
       'sh.rate': 'النقطة = ٠٫١ نجمة',
 
+      'rw.title': 'المكافآت',
+      'rw.sub': 'كل مباراة بتلعبها بتديك XP. الـ XP بيفتح الأشكال خطوة خطوة: أول شكل عند ٥٠ XP، وآخر خطوة عند ٥٠٠ XP.',
+      'rw.xpNow': 'الـ XP',
+      'rw.openNow': 'مفتوح',
+      'rw.nextXp': 'الخطوة الجاية',
+      'rw.done': 'اتفتح',
+      'rw.left': 'فاضل {n} XP',
+      'rw.xpNeed': 'بيتفتح عند {n} XP',
+      'rw.haveXp': 'عندك {n} XP',
+      'rw.nextLab': 'بعد كده',
+      'rw.nextLine': '{n} XP · فاضل {d}',
+      'rw.allOpen': 'كل الأشكال مفتوحة',
+      'rw.steps': 'خطوات الـ XP',
+      'rw.styles': 'الأشكال',
+      'rw.levelN': 'المستوى {n}',
+      'rw.levelNext': 'فاضل {n} XP للمستوى {l}',
+      'rw.lockedHint': 'الشكل ده بيتفتح بالـ XP، مش بالفلوس.',
+      'rw.go': 'روح للمكافآت',
+      'rw.owned': 'المملوك',
+      'rw.ownedN': 'المملوك ({n})',
+      'rw.lockedN': 'لسه مقفول ({n})',
+
       'home.streak': 'ستريك {n} {d}',
       'home.streakOne': 'ستريك يوم واحد',
       'home.streakNone': 'ابدأ ستريك التمرين',
@@ -332,6 +354,28 @@
       'sh.openShop': 'Go to the shop',
       'sh.styles': 'Styles',
       'sh.rate': '1 point = 0.1 star',
+
+      'rw.title': 'Rewards',
+      'rw.sub': 'Every game you play gives you XP. XP opens the looks one step at a time: the first at 50 XP, the last step at 500 XP.',
+      'rw.xpNow': 'XP',
+      'rw.openNow': 'Unlocked',
+      'rw.nextXp': 'Next step',
+      'rw.done': 'Unlocked',
+      'rw.left': '{n} XP to go',
+      'rw.xpNeed': 'Opens at {n} XP',
+      'rw.haveXp': 'You have {n} XP',
+      'rw.nextLab': 'Next',
+      'rw.nextLine': '{n} XP · {d} to go',
+      'rw.allOpen': 'Every look is unlocked',
+      'rw.steps': 'XP steps',
+      'rw.styles': 'Looks',
+      'rw.levelN': 'Level {n}',
+      'rw.levelNext': '{n} XP to level {l}',
+      'rw.lockedHint': 'This look opens with XP, not with money.',
+      'rw.go': 'Go to rewards',
+      'rw.owned': 'Owned',
+      'rw.ownedN': 'Owned ({n})',
+      'rw.lockedN': 'Still locked ({n})',
 
       'home.streak': '{n}-{d} streak',
       'home.streakOne': '1-day streak',
@@ -813,9 +857,10 @@
   }
 
   function unlockedStyleCount() {
-    var u = unlocks();
     var n = 0;
-    Object.keys(u).forEach(function (k) { if (u[k] && k !== 'classic') n++; });
+    styles().forEach(function (k) {
+      if (FREE_STYLES.indexOf(k) < 0 && isUnlocked(k)) n++;
+    });
     return n;
   }
 
@@ -1054,32 +1099,130 @@
       '</section>';
   }
 
-  /* ---------- 6. the stars shop ---------- */
-  var STYLE_PRICES = {
-    classic: 0, flat: 0, outline: 0, soft: 0, stone: 0, glass: 0,
-    wood: 0, metal: 0, water: 0, ice: 0, fire: 0, desert: 0,
-    pharaoh: 0, islamic: 0, night: 0,
-    /* the skins added on top of the original set: free, so they can be tried at once */
-    round: 0, carved: 0, marble: 0, line: 0,
-    sky: 0, marbleblack: 0, woodlight: 0, wooddark: 0, felt: 0, sand: 0, violet: 0, neon: 0,
-    modern: 0, kids: 0, pixel: 0
+  /* ---------- 6. rewards: the XP ladder ---------- */
+  /* Looks are never bought and no level gates them.  One rule:
+       unlocked = the starting set ∪ every look whose XP step is already reached
+     so an unlock only ever goes one way, and nothing closes a look again. */
+  var RARITY = {
+    common: { ar: 'عادي',      en: 'Common' },
+    rare:   { ar: 'نادر',      en: 'Rare' },
+    epic:   { ar: 'نادر جدًا', en: 'Very rare' }
   };
+
+  /* the starting set, open from the very first launch: the light and the dark
+     site themes (they live in the settings rows, which the ladder never gates),
+     the Palestine theme, and the plain classic board the site falls back to */
+  var FREE_STYLES = ['classic', 'palestine'];
+
+  /* everything else climbs this ladder, in XP */
+  var STYLE_XP = {
+    /* the plain looks: small steps, so something opens while he plays */
+    wood: 10,
+    marble: 20,
+    woodlight: 30,
+    wooddark: 40,
+    round: 60,
+    flat: 70,
+    outline: 80,
+    soft: 90,
+    stone: 100,
+    felt: 110,
+    /* the ones that actually look special: the milestones */
+    glass: 50,
+    metal: 150,
+    water: 150,
+    ice: 250,
+    desert: 250,
+    fire: 350,
+    /* the three that feel almost out of reach, all of them at the last step */
+    pharaoh: 500,
+    islamic: 500,
+    night: 500,
+    terminal: 500,
+    lab: 350,
+    deep: 250,
+    galaxy: 500,
+    kids: 110,
+    paper: 90,
+    desert: 350,
+    crystal: 500,
+    script: 250,
+    neon: 500,
+    hero: 250,
+    knightcity: 500,
+    web: 150,
+    wizard: 350,
+    toon: 110,
+    mono: 90
+  };
+  var RARITY_OF = {
+    wood: 'common', marble: 'common', woodlight: 'common', wooddark: 'common', round: 'common',
+    flat: 'common', outline: 'common', soft: 'common', stone: 'common', felt: 'common',
+    glass: 'rare', metal: 'rare', water: 'rare', ice: 'rare', desert: 'rare', fire: 'rare',
+    pharaoh: 'epic', islamic: 'epic', night: 'epic',
+    terminal: 'epic', galaxy: 'epic', deep: 'rare', lab: 'rare',
+    kids: 'common', paper: 'common', desert: 'rare', crystal: 'epic',
+    script: 'rare', neon: 'epic',
+    hero: 'rare', knightcity: 'epic', web: 'rare', wizard: 'rare',
+    toon: 'common', mono: 'common'
+  };
+  /* a level is 100 XP: levels advance every 100 XP, all the way up */
+  var XP_PER_LEVEL = 100;
+
+  /* the grid shows the fifteen base looks plus the basic skins that only exist
+     as a board (marble, the two woods) and the round piece set */
+  var SHOP_EXTRA = ['marble', 'woodlight', 'wooddark', 'felt', 'round', 'palestine', 'terminal', 'galaxy', 'deep', 'lab', 'kids', 'desert', 'paper', 'crystal', 'script', 'neon', 'hero', 'knightcity', 'web', 'wizard', 'toon', 'mono'];
+
+  function xpNeed(k) {
+    var v = STYLE_XP[k];
+    return typeof v === 'number' ? v : 0;
+  }
+  function rarityOf(k) { return RARITY_OF[k] || 'common'; }
+  function rarityName(k) {
+    var r = RARITY[rarityOf(k)] || RARITY.common;
+    return lang() === 'ar' ? r.ar : r.en;
+  }
+  function rarityChip(k) {
+    return '<i class="pr-rar pr-rar-' + rarityOf(k) + '">' + esc(rarityName(k)) + '</i>';
+  }
 
   /* the styles are read from App.themes and never written to */
   function styles() {
-    var list = (window.App && App.themes) ? App.themes.slice() : Object.keys(STYLE_PRICES);
+    var base = (window.App && App.themes) ? App.themes.slice() : Object.keys(STYLE_XP);
+    var list = base.concat(SHOP_EXTRA);
     var seen = {};
-    return list.filter(function (k) {
+    var out = list.filter(function (k) {
       if (!k || seen[k]) return false;
       seen[k] = 1;
       return true;
     });
+    /* the starting set leads, then the ladder climbs to the rarest look */
+    out.sort(function (a, b) { return xpNeed(a) - xpNeed(b); });
+    return out;
   }
-  function priceOf(k) {
-    var p = STYLE_PRICES[k];
-    return typeof p === 'number' ? p : 6;
-  }
+  /* the few looks that have no name in i18n.js */
+  var STYLE_LABEL = {
+    palestine: { ar: 'فلسطين', en: 'Palestine' },
+    terminal: { ar: 'طرفية', en: 'Terminal' },
+    galaxy: { ar: 'مجرّة', en: 'Galaxy' },
+    deep: { ar: 'أعماق البحر', en: 'Deep sea' },
+    lab: { ar: 'مختبر', en: 'Lab' },
+    kids: { ar: 'أطفال', en: 'Kids' },
+    desert: { ar: 'صحراء', en: 'Desert' },
+    paper: { ar: 'ورق مقصوص', en: 'Papercut' },
+    crystal: { ar: 'كريستال', en: 'Crystal' },
+    script: { ar: 'خط عربي', en: 'Arabic script' },
+    neon: { ar: 'نيون', en: 'Neon' },
+    hero: { ar: 'بطل خارق', en: 'Hero' },
+    knightcity: { ar: 'بطل المدينة', en: 'City knight' },
+    web: { ar: 'شبكة', en: 'Web' },
+    wizard: { ar: 'عالم السحرة', en: 'Wizard world' },
+    toon: { ar: 'كرتون', en: 'Cartoon' },
+    mono: { ar: 'أبيض وأسود', en: 'Black and white' }
+  };
   function styleName(k) {
+    var lab = STYLE_LABEL[k];
+    if (lab) return lang() === 'ar' ? lab.ar : lab.en;
     var s = '';
     try { s = (window.I18N && I18N.t) ? I18N.t('th.' + k) : ''; } catch (e) { s = ''; }
     if (!s || s === 'th.' + k) s = k.charAt(0).toUpperCase() + k.slice(1);
@@ -1090,9 +1233,46 @@
     if (!u.classic) u.classic = true;
     return u;
   }
-  function isUnlocked(k) { return !!unlocks()[k] || priceOf(k) === 0; }
+  /* the looks the first-run card handed over: a gift, so it stays open */
+  function gifts() {
+    return readObj('styleGifts', {});
+  }
+  /* the XP the player already earned: the XP tree keeps it in its own key */
+  function xpNow() {
+    try {
+      var raw = localStorage.getItem('shab7maser_xptree_v1');
+      var o = raw ? JSON.parse(raw) : null;
+      var v = Number(o && o.xp);
+      if (isFinite(v)) return Math.max(0, v);
+    } catch (e) {}
+    try {
+      var st = (window.XPTree && XPTree.state) ? XPTree.state() : null;
+      var n = Number(st && st.xp);
+      if (isFinite(n)) return Math.max(0, n);
+    } catch (e2) {}
+    return 0;
+  }
+  function xpLevel(xp) {
+    xp = (typeof xp === 'number') ? xp : xpNow();
+    return Math.floor(Math.max(0, xp) / XP_PER_LEVEL) + 1;
+  }
+  function xpIntoLevel(xp) {
+    xp = (typeof xp === 'number') ? xp : xpNow();
+    return Math.max(0, xp) % XP_PER_LEVEL;
+  }
+  /* The one gate the whole site reads: the padlock in the settings rows, the
+     pick guard, the "locked look pulled back to classic" heal and the grid. */
+  function isUnlocked(k) {
+    if (!k) return false;
+    if (FREE_STYLES.indexOf(k) >= 0) return true;   // the starting set
+    if (!xpNeed(k)) return true;                    // a pack style the ladder does not count
+    if (gifts()[k]) return true;                    // a gift from the first-run card
+    return xpNow() >= xpNeed(k);                    // earned by XP, and it stays earned
+  }
 
-  /* stars come from the points the player earned: 10 points = 1 star */
+  /* stars stay as the running count of the points earned (the badges read it);
+     nothing is sold for them any more */
+  var POINTS_PER_STAR = 10;
   function earnedPoints() {
     var cache = Number(Store.get('earnedPoints')) || 0;
     var log = (window.Points ? Points.history() : []) || [];
@@ -1107,7 +1287,7 @@
     if (earned !== cache) Store.set('earnedPoints', earned);
     return earned;
   }
-  function starsTotal() { return Math.floor(earnedPoints() / 10); }
+  function starsTotal() { return Math.floor(earnedPoints() / POINTS_PER_STAR); }
   function starsSpent() { return Number(Store.get('starsSpent')) || 0; }
   function stars() { return Math.max(0, starsTotal() - starsSpent()); }
 
@@ -1115,23 +1295,6 @@
     Store.patch({ boardStyle: k, pieceStyle: k });
     if (window.App && App.fadeThemes) App.fadeThemes();
     if (window.App && App.applyTheme) App.applyTheme();
-  }
-
-  function buyStyle(k) {
-    if (isUnlocked(k)) { applyStyle(k); return true; }
-    var price = priceOf(k);
-    if (stars() < price) {
-      App.toast(t('sh.need', starArgs(price - stars())));
-      return false;
-    }
-    var u = unlocks();
-    u[k] = true;
-    Store.set('unlocks', u);
-    Store.set('starsSpent', starsSpent() + price);
-    applyStyle(k);
-    evalBadges(false);
-    App.toast(t('sh.bought', { name: styleName(k) }));
-    return true;
   }
 
   function miniBoard(k) {
@@ -1146,40 +1309,111 @@
     return '<span class="th-mini pr-mini" data-board="' + k + '" data-pieces="' + k + '">' + cells + pcs + '</span>';
   }
 
-  function shopHtml() {
-    var have = stars();
+  /* the next step he is walking towards */
+  function nextStep() {
+    var xp = xpNow(), best = null;
+    styles().forEach(function (k) {
+      var need = xpNeed(k);
+      if (!need || xp >= need) return;
+      if (!best || need < best.need) best = { k: k, need: need };
+    });
+    return best;
+  }
+
+  function stepsHtml() {
+    var xp = xpNow();
+    var byNeed = {};
+    styles().forEach(function (k) {
+      var need = xpNeed(k);
+      if (!need) return;
+      if (!byNeed[need]) byNeed[need] = [];
+      byNeed[need].push(k);
+    });
+    var needs = Object.keys(byNeed).map(Number).sort(function (a, b) { return a - b; });
+    return needs.map(function (n) {
+      var keys = byNeed[n];
+      var done = xp >= n;
+      var names = keys.map(function (k) { return '<b>' + esc(styleName(k)) + '</b>'; }).join(' · ');
+      return '<div class="pr-step' + (done ? ' done' : '') + '">' +
+        '<span class="pr-step-xp">XP ' + num(n) + '</span>' +
+        '<span class="pr-step-name">' + names + rarityChip(keys[0]) + '</span>' +
+        '<span class="pr-step-state">' + esc(done ? t('rw.done') : t('rw.left', { n: n - xp })) + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* «المملوك»: a view filter, not a replacement — off, the grid stays as it is */
+  var ownedFirst = false;
+
+  function cardHtml(k, xp, cur, curP) {
+    var own = isUnlocked(k);
+    var need = xpNeed(k);
+    var active = own && cur === k && curP === k;
+    var bottom;
+    if (active) bottom = '<button class="pr-use on" disabled>' + esc(t('sh.inUse')) + '</button>';
+    else if (own) bottom = '<button class="pr-use" data-k="' + k + '">' + esc(t('sh.use')) + '</button>';
+    else bottom = '<span class="pr-need">' + esc(t('rw.left', { n: need - xp })) + '</span>';
+    return '<div class="pr-item' + (own ? '' : ' locked') + (active ? ' active' : '') + '">' +
+      (own ? '' : '<span class="pr-item-lock">' + icon('lock') + '</span>') +
+      miniBoard(k) +
+      '<span class="pr-iname">' + esc(styleName(k)) + '</span>' +
+      rarityChip(k) +
+      '<span class="pr-price">' + (own ? esc(t('sh.own')) : 'XP ' + num(need)) + '</span>' +
+      bottom + '</div>';
+  }
+
+  function rewardsHtml() {
+    var xp = xpNow();
     var cur = Store.get('boardStyle') || 'classic';
     var curP = Store.get('pieceStyle') || 'classic';
-    var items = styles().map(function (k) {
-      var own = isUnlocked(k);
-      var price = priceOf(k);
-      var active = own && cur === k && curP === k;
-      var btn;
-      if (active) btn = '<button class="pr-use on" disabled>' + esc(t('sh.inUse')) + '</button>';
-      else if (own) btn = '<button class="pr-use" data-k="' + k + '">' + esc(t('sh.use')) + '</button>';
-      else btn = '<button class="pr-buy" data-k="' + k + '"' + (have >= price ? '' : ' disabled') + '>' +
-        (price ? esc(t('sh.buy', starArgs(price))) : esc(t('sh.free'))) + '</button>';
-      return '<div class="pr-item' + (own ? '' : ' locked') + (active ? ' active' : '') + '">' +
-        miniBoard(k) +
-        '<span class="pr-iname">' + esc(styleName(k)) + '</span>' +
-        '<span class="pr-price">' + (own ? esc(t('sh.own')) : (price ? icon('star') + ' ' + price : esc(t('sh.free')))) + '</span>' +
-        btn + '</div>';
-    }).join('');
-    return '<section class="set-group pr-sec" id="prShop">' +
-      '<div class="pr-head"><h3>' + esc(t('sh.title')) + '</h3>' +
-      '<p>' + esc(t('sh.sub')) + '</p></div>' +
+    var all = styles();
+    var open = all.filter(function (k) { return isUnlocked(k); }).length;
+    var next = nextStep();
+    var ownKeys = all.filter(function (k) { return isUnlocked(k); });
+    var lockKeys = all.filter(function (k) { return !isUnlocked(k); });
+    var grid;
+    if (ownedFirst) {
+      grid = '<div class="pr-grouplab">' + esc(t('rw.ownedN', { n: ownKeys.length })) + '</div>' +
+        '<div class="pr-shop-grid" id="prShop">' + ownKeys.map(function (k) { return cardHtml(k, xp, cur, curP); }).join('') + '</div>' +
+        '<div class="pr-grouplab">' + esc(t('rw.lockedN', { n: lockKeys.length })) + '</div>' +
+        '<div class="pr-shop-grid">' + lockKeys.map(function (k) { return cardHtml(k, xp, cur, curP); }).join('') + '</div>';
+    } else {
+      grid = '<div class="pr-shop-grid" id="prShop">' + all.map(function (k) { return cardHtml(k, xp, cur, curP); }).join('') + '</div>';
+    }
+    var nextLine = next
+      ? '<div class="pr-next">' +
+        '<span class="pr-next-lab">' + esc(t('rw.nextLab')) + '</span>' +
+        '<b>' + esc(styleName(next.k)) + '</b>' + rarityChip(next.k) +
+        '<span class="pr-next-xp">' + esc(t('rw.nextLine', { n: next.need, d: next.need - xp })) + '</span>' +
+        '</div>'
+      : '<div class="pr-next all"><span class="pr-next-lab">' + esc(t('rw.allOpen')) + '</span></div>';
+    return '<section class="set-group pr-sec" id="prRewards">' +
+      '<div class="pr-head"><h3>' + esc(t('rw.title')) + '</h3>' +
+      '<p>' + esc(t('rw.sub')) + '</p></div>' +
+      '<div class="pr-tools">' +
+      '  <button type="button" class="pr-toggle' + (ownedFirst ? ' on' : '') + '" id="prOwnedToggle">' +
+      '    ' + icon('star') + ' ' + esc(t('rw.owned')) + '</button>' +
+      '</div>' +
+      '<div class="pr-level">' +
+      '  <span class="pr-level-num">' + esc(t('rw.levelN', { n: xpLevel(xp) })) + '</span>' +
+      '  <span class="pr-level-bar"><i style="width:' + Math.round(xpIntoLevel(xp) * 100 / XP_PER_LEVEL) + '%"></i></span>' +
+      '  <span class="pr-level-xp">' + esc(t('rw.levelNext', { n: XP_PER_LEVEL - xpIntoLevel(xp), l: xpLevel(xp) + 1 })) + '</span>' +
+      '</div>' +
       '<div class="pr-wallet">' +
+      '  <div class="pr-w-cell hot"><span class="pr-w-num">' + num(xp) + '</span>' +
+      '  <span class="pr-w-lab">' + esc(t('rw.xpNow')) + '</span></div>' +
       '  <div class="pr-w-cell"><span class="pr-w-num">' + num(window.Points ? Points.get() : 0) + '</span>' +
       '  <span class="pr-w-lab">' + esc(t('sh.points')) + '</span></div>' +
-      '  <div class="pr-w-cell hot"><span class="pr-w-num">' + icon('star') + ' ' + num(have) + '</span>' +
-      '  <span class="pr-w-lab">' + esc(t('sh.stars')) + '</span></div>' +
-      '  <div class="pr-w-cell"><span class="pr-w-num">' + num(starsTotal()) + '</span>' +
-      '  <span class="pr-w-lab">' + esc(t('sh.earned', starArgs(starsTotal()))) + '</span></div>' +
-      '  <div class="pr-w-cell"><span class="pr-w-num">' + num(starsSpent()) + '</span>' +
-      '  <span class="pr-w-lab">' + esc(t('sh.spent', starArgs(starsSpent()))) + '</span></div>' +
+      '  <div class="pr-w-cell"><span class="pr-w-num">' + num(open) + ' / ' + num(all.length) + '</span>' +
+      '  <span class="pr-w-lab">' + esc(t('rw.openNow')) + '</span></div>' +
+      '  <div class="pr-w-cell"><span class="pr-w-num">' + (next ? 'XP ' + num(next.need) : '—') + '</span>' +
+      '  <span class="pr-w-lab">' + esc(t('rw.nextXp')) + '</span></div>' +
       '</div>' +
-      '<div class="pr-week-lab">' + esc(t('sh.styles')) + '</div>' +
-      '<div class="pr-shop-grid">' + items + '</div>' +
+      nextLine +
+      '<div class="pr-week-lab">' + esc(t('rw.steps')) + '</div>' +
+      '<div class="pr-steps">' + stepsHtml() + '</div>' +
+      '<div class="pr-week-lab">' + esc(t('rw.styles')) + '</div>' +
+      grid +
       '</section>';
   }
 
@@ -1196,7 +1430,7 @@
       if (!root) return;
       wrap.appendChild(root);
     }
-    root.innerHTML = insightsHtml() + botStatsHtml() + ratingsHtml() + streakHtml() + badgesHtml() + tourHtml() + shopHtml();
+    root.innerHTML = insightsHtml() + botStatsHtml() + ratingsHtml() + streakHtml() + badgesHtml() + tourHtml() + rewardsHtml();
     bind(root);
   }
 
@@ -1231,6 +1465,13 @@
       btn.addEventListener('click', function () { badgeModal(btn.dataset.badge); });
     });
 
+    var tg = root.querySelector('#prOwnedToggle');
+    if (tg) tg.addEventListener('click', function () {
+      Sound.click();
+      ownedFirst = !ownedFirst;
+      renderInto();
+    });
+
     root.querySelectorAll('.pr-use').forEach(function (b) {
       b.addEventListener('click', function () {
         Sound.click();
@@ -1240,22 +1481,6 @@
       });
     });
 
-    root.querySelectorAll('.pr-buy').forEach(function (b) {
-      b.addEventListener('click', function () {
-        Sound.click();
-        var k = b.dataset.k, price = priceOf(k);
-        App.modal({
-          title: t('sh.confirmTitle'),
-          html: '<p>' + esc(t('sh.confirmBody', { name: styleName(k), n: price, u: starUnit(price), have: stars(), hu: starUnit(stars()) })) + '</p>',
-          actions: [
-            { label: t('common.cancel'), kind: 'ghost' },
-            { label: t('sh.buy', starArgs(price)), kind: 'primary', onClick: function () {
-              if (buyStyle(k)) renderInto();
-            } }
-          ]
-        });
-      });
-    });
   }
 
   function onStats(wrap) {
@@ -1275,7 +1500,7 @@
     var label = st === 0 ? t('home.streakNone') : (st === 1 ? t('home.streakOne') : t('home.streak', dayArgs(st)));
     var pill = el('<button type="button" class="pr-pill' + (st ? ' on' : '') + '">' +
       '<span class="pr-pill-ico">' + icon('flame') + '</span><span>' + esc(label) + '</span>' +
-      (stars() > 0 ? '<span class="pr-pill-star">' + icon('star') + ' ' + num(stars()) + '</span>' : '') +
+      (xpNow() > 0 ? '<span class="pr-pill-star">' + icon('star') + ' XP ' + num(xpNow()) + '</span>' : '') +
       '</button>');
     if (!pill) return;
     pill.addEventListener('click', function () { Sound.click(); App.go('#/daily'); });
@@ -1340,34 +1565,27 @@
   /* ---------- locked styles in settings ---------- */
   function lockedModal(k) {
     Sound.click();
-    var price = priceOf(k), have = stars();
-    var actions = [{ label: t('common.close'), kind: 'ghost' }];
-    if (price && have >= price) {
-      actions.push({
-        label: t('sh.buy', starArgs(price)), kind: 'primary', onClick: function () { buyStyle(k); }
-      });
-    }
-    actions.push({
-      label: t('sh.openShop'), kind: price && have >= price ? '' : 'primary', onClick: function () { goShop(); }
-    });
     App.modal({
       title: styleName(k),
-      html: '<p>' + esc(t('sh.settingsLocked')) + '</p>' +
-        '<p class="pr-note">' + esc(price ? t('sh.buy', starArgs(price)) : t('sh.free')) +
-        ' · ' + esc(t('sh.stars')) + ': ' + icon('star') + ' ' + num(have) + '</p>',
-      actions: actions
+      html: '<p>' + esc(t('rw.lockedHint')) + '</p>' +
+        '<p class="pr-note">' + esc(t('rw.xpNeed', { n: xpNeed(k) })) +
+        ' · ' + esc(t('rw.haveXp', { n: xpNow() })) + '</p>',
+      actions: [
+        { label: t('common.close'), kind: 'ghost' },
+        { label: t('rw.go'), kind: 'primary', onClick: function () { goShop(); } }
+      ]
     });
   }
 
   function goShop() {
     if (location.hash === '#/stats') {
-      var hit = document.getElementById('prShop');
+      var hit = document.getElementById('prRewards');
       if (hit && hit.scrollIntoView) hit.scrollIntoView({ block: 'start' });
       return;
     }
     App.go('#/stats');
     setTimeout(function () {
-      var hit = document.getElementById('prShop');
+      var hit = document.getElementById('prRewards');
       if (hit && hit.scrollIntoView) hit.scrollIntoView({ block: 'start' });
     }, 260);
   }
@@ -1388,7 +1606,7 @@
             tag.className = 'pr-lock';
             btn.appendChild(tag);
           }
-          tag.innerHTML = icon('lock') + (priceOf(k) ? ' ' + priceOf(k) : '');
+          tag.innerHTML = icon('lock') + (xpNeed(k) ? ' XP ' + xpNeed(k) : '');
         } else if (tag && tag.parentNode) {
           tag.parentNode.removeChild(tag);
         }
@@ -1423,10 +1641,10 @@
   /* a look picked on the first-run card is a gift: it opens for good */
   function giftStyle(k) {
     if (!k) return;
-    var u = unlocks();
-    if (u[k]) return;
-    u[k] = true;
-    Store.set('unlocks', u);
+    var g = gifts();
+    if (g[k]) return;
+    g[k] = true;
+    Store.set('styleGifts', g);
   }
 
   function install() {
@@ -1507,8 +1725,8 @@
     starsTotal: starsTotal,
     earnedPoints: earnedPoints,
     isUnlocked: isUnlocked,
-    priceOf: priceOf,
-    buy: buyStyle,
+    xpNeed: xpNeed,
+    xp: xpNow,
     applyStyle: applyStyle,
     badges: function () { return unlockedBadges(); },
     badgeList: BADGES,

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v101';
+  var VERSION = 'shab7maser-chess-v108';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
@@ -27,6 +27,11 @@
     './css/progress.css',
     './css/a11y.css',
     './css/quests.css',
+    './css/questsxp.css',
+    './css/streak.css',
+    './css/postmatch.css',
+    './css/unlockfx.css',
+    './css/levelbadge.css',
     './css/weekly.css',
     './css/schoolmode.css',
     './css/screenpack.css',
@@ -115,10 +120,16 @@
     './js/feedback.js',
     './js/extras.js',
   './data/glossary.js',
+  './data/music-tracks.js',
   './js/pgn.js',
   './js/logos.js',
   './js/a11y.js',
   './js/quests.js',
+  './js/questsxp.js',
+  './js/streak.js',
+  './js/postmatch.js',
+  './js/unlockfx.js',
+  './js/levelbadge.js',
   './js/weekly.js',
   './js/schoolmode.js',
   './js/screenpack.js',
@@ -163,6 +174,7 @@
   './js/audio.js',
   './js/shapepacks.js',
   './js/themepacks.js',
+  './js/newthemes.js',
   './js/cartoonpacks.js',
   './js/seasonpacks.js',
   './js/friendsuite.js',

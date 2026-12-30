@@ -1,0 +1,58 @@
+/* «سلسلة الأيام» — الكارت اللي بيتحط جوه صفحة المكافآت (#/stats) */
+
+.sk-sec { margin-top: 14px; }
+.sk-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sk-flame {
+  display: flex; align-items: center; gap: 10px;
+  border: 1px solid var(--line-2); border-radius: var(--r-lg);
+  padding: 10px 14px; background: linear-gradient(150deg, var(--panel-2), var(--panel));
+  flex: 0 0 auto;
+}
+.sk-flame .sk-ico { display: inline-flex; width: 26px; height: 26px; color: var(--accent); }
+.sk-flame .sk-ico svg { width: 100%; height: 100%; fill: currentColor; }
+.sk-flame b { font-size: 26px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.sk-flame .sk-lab { font-size: 12px; color: var(--muted); }
+.sk-side { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.sk-state { font-size: 13px; color: var(--muted); }
+.sk-state.ok { color: var(--accent); font-weight: 700; }
+.sk-best { font-size: 12px; color: var(--muted); }
+.sk-best b { color: var(--text); }
+
+.sk-week-lab { margin: 14px 0 7px; font-size: 12px; color: var(--muted); }
+.sk-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.sk-day {
+  border: 1px solid var(--line); border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 7px 0 6px; background: var(--panel-2);
+}
+.sk-day.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--panel-2)); }
+.sk-day.today { outline: 1px solid var(--line-2); outline-offset: 1px; }
+.sk-wd { font-size: 10.5px; color: var(--muted); }
+.sk-mark { font-size: 12px; color: var(--accent); line-height: 1; min-height: 12px; }
+
+.sk-next { margin-top: 14px; border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 12px 14px; }
+.sk-next.done { border-style: solid; border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.sk-next-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+.sk-next-top b { color: var(--accent); font-weight: 800; }
+.sk-bar { margin-top: 8px; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--fg, #fff) 10%, transparent); overflow: hidden; }
+.sk-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .35s var(--ease); }
+.sk-next-note { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+
+.sk-miles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sk-mile {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px;
+  font-size: 11.5px; color: var(--muted);
+}
+.sk-mile b { color: var(--text); font-weight: 800; }
+.sk-mile i { font-style: normal; font-size: 10.5px; opacity: .8; }
+.sk-mile.reach { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.sk-mile.got { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.sk-mile.got b { color: var(--accent); }
+
+html[data-motion="off"] .sk-bar i { transition: none; }
+
+@media (max-width: 430px) {
+  .sk-flame { width: 100%; justify-content: center; }
+  .sk-side { width: 100%; }
+}

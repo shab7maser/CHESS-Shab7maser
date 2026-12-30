@@ -126,9 +126,14 @@
 .mg-mood {
   font-size: 11.5px;
   color: var(--muted);
-  white-space: nowrap;
+  line-height: 1.35;
+  /* الوصف سطر واحد؛ ولو ضاقت الشاشة بيلف لسطرين بالكتير بدل ما يتقطع */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mg-group .mg-listen {
