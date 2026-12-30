@@ -1,0 +1,226 @@
+/* «خطة الأسبوع» — كارت في الصفحة الرئيسية (js/homeplan.js).
+   ملف مستقل، بيعتمد على متغيرات الثيم اللي في css/app.css بس
+   (--panel, --panel-2, --panel-3, --line, --line-2, --muted, --text,
+   --accent, --accent-2, --accent-ink, --gold, --r-md, --r-lg, --ease).
+   كل الكلاسات بتبدأ بـ hp- عشان ماتتعارضش مع حاجة موجودة. */
+
+.hp-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 16px;
+  min-width: 0;
+  padding: 15px 18px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(520px 170px at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--panel), var(--panel-2));
+  color: var(--text, inherit);
+  overflow: hidden;
+  animation: fadeUp .35s var(--ease);
+}
+.hp-card::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0;
+  width: 3px;
+  background: var(--accent);
+}
+.hp-task-chances::before { background: var(--gold, #fbbf24); }
+.hp-task-endgames::before { background: var(--accent-2); }
+.hp-card-few::before,
+.hp-card-even::before,
+.hp-card-wait::before { background: var(--line-2); }
+
+/* ---------- الرأس ---------- */
+.hp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.hp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+  color: var(--text, inherit);
+}
+.hp-glyph {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.hp-task-chances .hp-glyph {
+  color: var(--gold, #fbbf24);
+  background: color-mix(in srgb, var(--gold, #fbbf24) 14%, transparent);
+  border-color: color-mix(in srgb, var(--gold, #fbbf24) 28%, transparent);
+}
+.hp-task-endgames .hp-glyph {
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent-2) 28%, transparent);
+}
+.hp-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .16s var(--ease), background .16s var(--ease), border-color .16s var(--ease);
+}
+.hp-all:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.hp-all .hp-arw { font-size: 12.5px; line-height: 1; }
+
+/* ---------- المتن ---------- */
+.hp-body { min-width: 0; }
+.hp-title {
+  margin: 0;
+  font-size: 18.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -.2px;
+  overflow-wrap: anywhere;
+}
+.hp-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hp-evi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 0;
+}
+.hp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  overflow-wrap: anywhere;
+}
+.hp-task-chances .hp-pill {
+  color: var(--gold, #fbbf24);
+  background: color-mix(in srgb, var(--gold, #fbbf24) 12%, transparent);
+  border-color: color-mix(in srgb, var(--gold, #fbbf24) 24%, transparent);
+}
+.hp-task-endgames .hp-pill {
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent-2) 24%, transparent);
+}
+.hp-more { font-size: 11.5px; color: var(--muted); }
+
+/* ---------- الأزرار ---------- */
+.hp-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hp-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--accent-ink, #04211a);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 20%, transparent);
+  transition: filter .16s var(--ease), transform .12s var(--ease);
+}
+.hp-go:hover { filter: brightness(1.06); }
+.hp-go:active { transform: scale(.97); }
+.hp-go:disabled { opacity: .6; cursor: default; }
+.hp-go .hp-arw { font-size: 14px; line-height: 1; }
+.hp-go-quiet {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  box-shadow: none;
+}
+.hp-go-quiet:hover { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 16%, transparent); filter: none; }
+
+/* ---------- لحظة الحساب ---------- */
+.hp-wait { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0 2px; }
+.hp-wait i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .35;
+  animation: hp-pulse 1.1s var(--ease) infinite;
+}
+.hp-wait i:nth-child(2) { animation-delay: .16s; }
+.hp-wait i:nth-child(3) { animation-delay: .32s; }
+@keyframes hp-pulse {
+  0%, 100% { opacity: .25; transform: translateY(0); }
+  50% { opacity: .95; transform: translateY(-3px); }
+}
+
+/* ---------- الشاشات ---------- */
+@media (min-width: 760px) {
+  .hp-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 22px;
+  }
+  .hp-head { grid-column: 1 / -1; }
+  .hp-body { grid-column: 1; }
+  .hp-foot { grid-column: 2; justify-content: flex-end; }
+  .hp-go-quiet { padding: 10px 20px; }
+}
+
+@media (max-width: 620px) {
+  .hp-card { padding: 13px 14px 12px; gap: 9px 12px; }
+  .hp-kicker { font-size: 12.5px; }
+  .hp-glyph { width: 24px; height: 24px; font-size: 13.5px; border-radius: 8px; }
+  .hp-title { font-size: 16.5px; }
+  .hp-sub { font-size: 12.5px; }
+  .hp-foot { width: 100%; }
+  .hp-go { flex: 1 1 auto; padding: 11px 18px; }
+  .hp-all { padding: 11px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-card { animation: none; }
+  .hp-wait i { animation: none; opacity: .6; }
+}

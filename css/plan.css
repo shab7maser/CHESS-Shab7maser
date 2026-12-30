@@ -1,0 +1,303 @@
+/* «خطة الأسبوع» — قسم جوّه صفحة التقرير (js/plan.js).
+   ملف مستقل، بيعتمد على متغيرات الثيم اللي في css/app.css بس
+   (--panel, --panel-2, --line, --muted, --accent, --accent-2, --gold, --r-lg).
+   كل الكلاسات بتبدأ بـ wp- عشان ماتتعارضش مع حاجة موجودة. */
+
+.wp-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  color: var(--text, inherit);
+}
+
+/* ---------- الرأس ---------- */
+.wp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wp-head-txt { min-width: 0; flex: 1 1 200px; }
+.wp-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  line-height: 1.35;
+}
+.wp-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.wp-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text, inherit);
+  background: var(--panel-3, var(--panel-2));
+  border: 1px solid var(--line-2, var(--line));
+  border-radius: 999px;
+  padding: 7px 13px;
+  cursor: pointer;
+  transition: border-color .18s var(--ease), color .18s var(--ease), transform .12s var(--ease);
+}
+.wp-refresh:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); }
+.wp-refresh:active { transform: scale(.97); }
+.wp-refresh-ico { font-size: 14px; line-height: 1; }
+
+/* ---------- أرقام الأسبوع ---------- */
+.wp-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.wp-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 14px);
+  background: color-mix(in srgb, var(--panel-3, var(--panel-2)) 70%, transparent);
+}
+.wp-kpi-lab {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wp-kpi-val {
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  color: var(--accent);
+  unicode-bidi: plaintext;
+}
+.wp-kpi-note { font-size: 10.5px; color: var(--muted); }
+
+/* ---------- كروت المهام ---------- */
+.wp-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.wp-task {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 13px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 14px);
+  background: color-mix(in srgb, var(--panel-3, var(--panel-2)) 62%, transparent);
+  overflow: hidden;
+}
+.wp-task::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0;
+  width: 3px;
+  background: var(--accent);
+  opacity: .9;
+}
+.wp-task-chances::before { background: var(--gold, #fbbf24); }
+.wp-task-endgames::before { background: var(--accent-2); }
+.wp-task-general::before { background: var(--line-2, var(--line)); }
+
+.wp-task-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wp-ico {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.wp-task-chances .wp-ico {
+  color: var(--gold, #fbbf24);
+  background: color-mix(in srgb, var(--gold, #fbbf24) 14%, transparent);
+  border-color: color-mix(in srgb, var(--gold, #fbbf24) 28%, transparent);
+}
+.wp-task-endgames .wp-ico {
+  color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent-2) 28%, transparent);
+}
+.wp-task-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wp-task-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.wp-task-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 2px;
+}
+.wp-evi {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.wp-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-ink, #04211a);
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 15px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 22%, transparent);
+  transition: filter .16s var(--ease), transform .12s var(--ease);
+}
+.wp-go:hover { filter: brightness(1.06); }
+.wp-go:active { transform: scale(.97); }
+.wp-go-arw { font-size: 13px; line-height: 1; }
+
+/* ---------- الحالة الفاضية والتوازن ---------- */
+.wp-few {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border: 1px dashed var(--line-2, var(--line));
+  border-radius: var(--r-md, 14px);
+  background: color-mix(in srgb, var(--panel-3, var(--panel-2)) 45%, transparent);
+}
+.wp-few-ico {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 22px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.wp-few-txt { flex: 1 1 190px; min-width: 0; }
+.wp-few-txt b { display: block; font-size: 14px; font-weight: 800; }
+.wp-few-txt p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.wp-note,
+.wp-stale {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.wp-stale { color: var(--gold, #fbbf24); }
+.wp-foot {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  opacity: .85;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- الموبايل: الترتيب والمسافات ---------- */
+@media (max-width: 940px) {
+  /* على الموبايل الترتيب في صفحة التقرير: الرقعة (1) ثم التقرير (2).
+     القسم بياخد نفس ترتيب التقرير، فالـDOM بيحطه بعده بالظبط —
+     يعني تحت الملخص على طول، ومش فوق الرقعة. */
+  .analysis-page .wp-sec { order: 2; }
+}
+
+@media (max-width: 620px) {
+  .wp-sec { padding: 13px 12px 12px; margin-top: 12px; gap: 10px; }
+  .wp-title { font-size: 16.5px; }
+  .wp-sub { font-size: 12px; }
+  .wp-refresh { font-size: 12px; padding: 6px 11px; }
+  /* على الموبايل الأرقام الأربعة 2×2 عشان ماتبقاش لوحدها في صف */
+  .wp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wp-kpi { padding: 8px 10px; }
+  .wp-kpi-val { font-size: 15.5px; }
+  .wp-task { padding: 11px 12px 10px; }
+  .wp-task-sub { font-size: 12px; }
+  .wp-go { padding: 8px 14px; }
+  .wp-few { padding: 12px; gap: 10px; }
+  .wp-few .wp-go { width: 100%; justify-content: center; }
+}
+
+/* ---------- لحظة الحساب (أول مرة بس) ---------- */
+.wp-wait {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px 2px;
+}
+.wp-wait i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .35;
+  animation: wp-pulse 1.1s var(--ease) infinite;
+}
+.wp-wait i:nth-child(2) { animation-delay: .16s; }
+.wp-wait i:nth-child(3) { animation-delay: .32s; }
+@keyframes wp-pulse {
+  0%, 100% { opacity: .25; transform: translateY(0); }
+  50% { opacity: .95; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-wait i { animation: none; opacity: .6; }
+}
+
+/* ألوان أرقام الملخص: الكسب أخضر والخسارة حمرا */
+.wp-kpi-win .wp-kpi-val { color: var(--accent); }
+.wp-kpi-loss .wp-kpi-val { color: var(--danger, #f87171); }

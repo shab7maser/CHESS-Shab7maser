@@ -1,0 +1,424 @@
+/* «أرشيف بالمقاس» (js/archive.js). كل الكلاسات هنا بـarch- عشان ماتصطدمش بأي
+   ستايل موجود. الشاشة الكبيرة: فلتر جنب والنتايج جنبه. الموبايل: الفلتر بيتفتح
+   بزر فوق والنتايج بتاخد العرض كله. */
+.arch-page { max-width: 1180px; padding-bottom: 74px; }
+
+/* العناصر اللي بتتخفي بـhidden: الـflex بتاعها بيغلب قاعدة المتصفح، فبنثبّتها */
+.arch-page [hidden] { display: none !important; }
+
+/* ---------- الشريط اللي فوق ---------- */
+.arch-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.arch-sortwrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.arch-select {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  max-width: 160px;
+}
+.arch-bar .btn { padding: 9px 13px; font-size: 13px; }
+.arch-export { margin-inline-start: auto; }
+.arch-ftoggle { display: none; }
+
+/* ---------- الفلاتر المحفوظة ---------- */
+.arch-savedwrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.arch-savedwrap .arch-flab { margin: 0; }
+.arch-saved { display: flex; flex-wrap: wrap; gap: 6px; }
+.arch-savedchip {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--panel-2);
+}
+.arch-savedchip button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.arch-savedchip .arch-del { color: var(--muted); padding: 6px 8px; }
+.arch-savedchip .arch-del:hover { color: var(--danger); }
+.arch-savedchip .arch-apply:hover { color: var(--accent); }
+
+/* ---------- التقسيم ---------- */
+.arch-layout {
+  display: grid;
+  grid-template-columns: 258px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.arch-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  padding-inline-end: 2px;
+  scrollbar-width: thin;
+}
+.arch-main { min-width: 0; display: flex; flex-direction: column; }
+
+.arch-fcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+.arch-flab {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: .2px;
+  color: var(--muted);
+  margin: 0;
+}
+.arch-flab-sub { margin-top: 4px; }
+
+/* ---------- الحقول ---------- */
+.arch-searchwrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.arch-searchwrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.arch-searchwrap > span { font-size: 15px; color: var(--muted); line-height: 1; }
+.arch-searchwrap .arch-input { border: 0; background: transparent; padding: 0; height: 100%; }
+.arch-searchwrap .arch-input:focus { box-shadow: none; }
+.arch-input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  font: inherit;
+  font-size: 13px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  outline: 0;
+}
+.arch-input::placeholder { color: var(--muted); opacity: .85; }
+.arch-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent); }
+.arch-range { display: flex; align-items: center; gap: 6px; }
+.arch-range > span { color: var(--muted); font-size: 12px; }
+.arch-range .arch-input { flex: 1 1 0; }
+.arch-dates { flex-wrap: wrap; }
+.arch-dates label {
+  flex: 1 1 46%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.arch-dates .arch-input { font-size: 12px; padding: 0 6px; }
+
+/* ---------- الشرائط ---------- */
+.arch-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.arch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .14s var(--ease);
+}
+.arch-chip:hover { color: var(--text); border-color: var(--accent); }
+.arch-chip i {
+  font-style: normal;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  color: var(--muted);
+}
+.arch-chip.on {
+  color: var(--accent-ink);
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: var(--glow);
+}
+.arch-chip.on i { background: rgba(0, 0, 0, .18); color: inherit; }
+
+/* ---------- العدّاد والإحصائيات ---------- */
+.arch-count {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.arch-note {
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.arch-stats {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  padding: 11px 12px;
+  margin-bottom: 10px;
+}
+.arch-statgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+  gap: 8px;
+}
+.arch-stat { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.arch-stat b {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.arch-stat span { font-size: 11px; color: var(--muted); }
+.arch-stat.win b { color: var(--accent); }
+.arch-stat.lose b { color: var(--danger); }
+.arch-stat.draw b { color: var(--muted); }
+.arch-stat.rate b { color: var(--accent-2); }
+.arch-split {
+  display: flex;
+  height: 7px;
+  margin-top: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--panel-3);
+}
+.arch-split i { display: block; height: 100%; }
+.arch-split .w { background: var(--accent); }
+.arch-split .d { background: var(--muted); opacity: .55; }
+.arch-split .l { background: var(--danger); }
+
+.arch-oppbox { margin-bottom: 10px; }
+.arch-oppbox > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+  list-style: none;
+}
+.arch-oppbox > summary::-webkit-details-marker { display: none; }
+.arch-oppbox > summary::before { content: "▸ "; color: var(--accent); }
+.arch-oppbox[open] > summary::before { content: "▾ "; }
+.arch-optable {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: auto;
+  max-height: 260px;
+  background: var(--panel-2);
+}
+.arch-ophead, .arch-oprow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px 84px 92px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.arch-ophead {
+  position: sticky;
+  top: 0;
+  background: var(--panel-3);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 11px;
+}
+.arch-oprow { border-top: 1px solid var(--line); }
+.arch-opname { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arch-opnum { color: var(--muted); font-variant-numeric: tabular-nums; }
+.arch-oprate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.arch-oprate i {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  height: 100%;
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.arch-oprate b { position: relative; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* ---------- صفوف المباريات ---------- */
+.arch-list { display: flex; flex-direction: column; gap: 6px; }
+.arch-item { display: flex; align-items: stretch; gap: 6px; }
+.arch-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto 64px 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  transition: .14s var(--ease);
+}
+.arch-row:hover { border-color: var(--accent); transform: translateY(-1px); }
+.arch-res {
+  font-size: 11.5px;
+  font-weight: 800;
+  text-align: center;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.arch-res[data-r="win"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.arch-res[data-r="lose"] { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); }
+.arch-res[data-r="unknown"] { color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.arch-rmain { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.arch-ropp {
+  font-size: 13.5px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arch-rmeta {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arch-rtags { display: flex; flex-wrap: wrap; gap: 4px; max-width: 190px; }
+.arch-rtag {
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-2) 14%, var(--panel-3));
+  color: var(--text);
+  white-space: nowrap;
+}
+.arch-rnum {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.arch-rdur { text-align: end; }
+.arch-tagbtn {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 14px;
+  padding: 0;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: .14s var(--ease);
+}
+.arch-tagbtn:hover { color: var(--accent); border-color: var(--accent); }
+
+.arch-empty {
+  margin-top: 10px;
+  padding: 30px 16px;
+  text-align: center;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.arch-empty p { margin: 0 0 12px; font-size: 13.5px; }
+
+/* ---------- نافذة الوسوم ---------- */
+.arch-tagmodal { display: flex; flex-direction: column; gap: 10px; }
+.arch-hint { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.6; }
+
+/* ---------- الموبايل ---------- */
+@media (max-width: 900px) {
+  .arch-layout { grid-template-columns: minmax(0, 1fr); }
+  .arch-side { display: none; position: static; max-height: none; overflow: visible; }
+  .arch-side.open { display: flex; }
+  .arch-ftoggle { display: inline-flex; }
+  .arch-export { margin-inline-start: 0; }
+  .arch-rtags { max-width: 130px; }
+}
+@media (max-width: 620px) {
+  .arch-row { grid-template-columns: 52px minmax(0, 1fr) 58px; gap: 8px; padding: 9px 10px; }
+  .arch-rtags, .arch-rdur { display: none; }
+  .arch-rmeta { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+  .arch-bar .btn { flex: 1 1 auto; }
+  .arch-sortwrap { flex: 1 1 100%; }
+  .arch-select { max-width: none; flex: 1 1 auto; }
+  .arch-stat b { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-chip, .arch-row, .arch-tagbtn, .arch-input { transition: none; }
+}

@@ -1,0 +1,273 @@
+/* ضبط الشاشات — طبقة تصحيحات فقط، محمّلة بعد كل الستايلات.
+   مفيش أي تعديل على الملفات القديمة: كل حاجة هنا بتغطي قواعد موجودة.
+   المقاسات المستهدفة: 390×844، 768×1024، 1024×768، 1366×768، 1920×1080. */
+
+/* ================= 1) صفر تمرير أفقي على مستوى الصفحة ================= */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+body { overflow-x: clip; }
+img, svg, canvas, video, iframe, table, pre, code {
+  max-width: 100%;
+}
+pre, code { overflow-wrap: anywhere; }
+
+/* أي شبكة أو صف بيلف بدل ما يطلع برة الشاشة */
+.page, .page * { min-width: 0; }
+.page :where(.row, .set-row, .an-row, .pbar, .hdr, .head, .bar) { flex-wrap: wrap; }
+
+/* ================= 2) شريط التنقل: يلف على أكتر من سطر بدل القص ================= */
+/* الشريط القديم كان overflow-x:auto + mask، فالتابات الأخيرة بتتقص.
+   هنا الشريط بياخد سطر كامل تحت اللوجو ويلف، من غير سكرول داخلي ولا قص. */
+.topbar-inner { flex-wrap: wrap; row-gap: 6px; }
+#mainNav {
+  flex: 1 1 100%;
+  order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 6px;
+  overflow: visible;
+  min-width: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+  scrollbar-width: auto;
+}
+#mainNav button {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* من 1500px وفوق الشريط بيقعد في سطره لوحده برضه، عشان 9+ تابات
+   مش بتكفي في سطر واحد مع اللوجو وأزرار الثيم */
+@media (min-width: 1501px) {
+  /* الشريط بيفضل في سطره الكامل: مع nowrap والأزرار القابلة للانضغاط
+     كانت الحروف بتتكسر عمودي على 1920 */
+  #mainNav { flex: 1 1 100%; order: 3; flex-wrap: wrap; }
+  #mainNav button { flex: 0 0 auto; min-height: 36px; font-size: 13.5px; padding: 7px 11px; white-space: nowrap; overflow-wrap: normal; }
+}
+
+/* ================= 3) أحجام الخط: أرضية 12px للنص الصغير ================= */
+@media (max-width: 940px) {
+  .btn, button, a.btn, .nav button,
+  .mode-desc, .set-hint, .set-lab, .set-sub, .set-note,
+  .chip, .a-chip, .tm-chip, .badge, .tag, .pill,
+  .th-name, .ko-lv, .bg-meta, .logo-name,
+  .pr-note, .cp-cmp-note, .cp-cmp-foot, .ts-mini, .rp-chip,
+  .hist-meta, .an-note, .foot-ask, .foot-made,
+  [class*="-meta"], [class*="-hint"], [class*="-note"], [class*="-desc"] {
+    font-size: max(12px, 1em);
+  }
+  .mode-title, .set-title, .card-title { font-size: max(14px, 1em); }
+}
+
+/* ================= 4) أهداف اللمس: 40px على الأقل ================= */
+@media (max-width: 940px) {
+  .page button, .page a.btn, .page [role="button"], .page select,
+  .page input[type="checkbox"], .page input[type="radio"], .page summary {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .page input[type="text"], .page input[type="number"], .page input:not([type]),
+  .page textarea, .page select {
+    min-height: 40px;
+    font-size: 14px;
+  }
+  /* أزرار الهيدر تفضل صغيرة بصريًا بس مش أقل من 36 */
+  .icon-btn, .theme-btn { min-width: 36px; min-height: 36px; }
+}
+
+/* ================= 5) الجداول: سكرول جوه الجدول نفسه مش الصفحة ================= */
+.rs-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+.rs-scroll > table { min-width: 100%; margin: 0; }
+table { border-collapse: collapse; }
+@media (max-width: 620px) {
+  .rs-scroll { border: 1px solid var(--line-2, rgba(255,255,255,.1)); }
+  .rs-scroll > table { min-width: 460px; }
+}
+
+/* ================= 6) الشبكات الطويلة على الموبايل ================= */
+@media (max-width: 620px) {
+  :where(.modes, .cards, .grid, .list, .badges, .levels, .packs, .rows) {
+    grid-template-columns: 1fr;
+  }
+  :where([class*="-grid"]) {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  }
+  :where([class*="-grid"]) > * { min-width: 0; }
+}
+
+/* ================= 7) الشريط العائم .ts-fab ================= */
+/* كان بيركب على الفوتر وكروت آخر الصفحة: مساحة تحت + شكل أصغر على الموبايل */
+body { padding-bottom: 0; }
+@media (max-width: 940px) {
+  .page { padding-bottom: calc(30px + 56px); }
+  .site-footer { padding-bottom: 64px; }
+  .ts-fab {
+    inset-inline-start: auto;
+    inset-inline-end: 12px;
+    bottom: 12px;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  }
+  .ts-fab-lab { display: none; }
+}
+
+/* ================= 8) حالات ضيقة (390px) ================= */
+@media (max-width: 430px) {
+  #mainNav { gap: 4px; }
+  #mainNav button { padding: 7px 9px; font-size: 12.5px; }
+  .page { padding-inline: 10px; }
+  .hero, .card, .panel, .set-group { padding-inline: 12px; }
+  .board-wrap, .board-host { max-width: 100%; }
+}
+
+/* ================= 9) اللاب الصغير 1024×768 و1366×768 ================= */
+@media (min-width: 941px) and (max-width: 1500px) {
+  .page { max-width: 100%; }
+  .topbar-inner { padding-inline: 12px; }
+}
+
+/* ================= 10) ما يخصّش يبان مقطوع ================= */
+.rs-clip-fix { overflow: visible !important; }
+
+/* ================= 11) خطوط صغيرة متبقية (صفحة التحليل وغيرها) ================= */
+.anum, .asan, .aev, .abadge, .anp-graph-sub, .anp-open-lab, .anp-open-en,
+.pbadge, .brand-tag, .set-lab, .a11y-onoff, .pwa-sub, .ex-tip {
+  font-size: max(12px, 1em);
+}
+@media (max-width: 940px) {
+  .an-report span, .an-verdict span, .an-moves span, .an-nav span { font-size: max(12px, 1em); }
+}
+
+/* ================= 12) صفوف بتتراكب: تلف بدل ما تركّب ================= */
+.cp-ev, .cp-ev-row, .set-row, .set-lab-row, .an-kbd, .anp-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.cp-ev-lab, .cp-ev-now { min-width: 0; overflow-wrap: anywhere; }
+.an-moves, .an-movelist, .anp-rows { min-width: 0; }
+.an-moves > *, .an-movelist > * { min-width: 0; }
+.set-lab { min-width: 0; }
+.a11y-onoff { flex: 0 0 auto; }
+
+/* ================= 13) الزر العائم على كل المقاسات ================= */
+@media (min-width: 941px) {
+  .page { padding-bottom: calc(30px + 24px); }
+  .ts-fab { bottom: 16px; inset-inline-end: 16px; }
+}
+.site-footer { position: relative; z-index: 1; }
+
+/* ================= 14) أرضية الخط على كل المقاسات (مش الموبايل بس) ================= */
+.btn, a.btn, .mode-desc, .set-hint, .set-sub, .set-note,
+.chip, .a-chip, .tm-chip, .badge, .tag, .pill, .bdg-name, .bdg-hint,
+.th-name, .ko-lv, .bg-meta, .logo-name, .pr-note, .cp-cmp-note, .cp-cmp-foot,
+.ts-mini, .rp-chip, .hist-meta, .an-note, .foot-ask, .foot-made {
+  font-size: max(12px, 1em);
+}
+
+/* ================= 15) صفحة التحليل: عمود النقلات ================= */
+/* الجانب كان sticky وطوله أطول من الشاشة، فصفوف النقلات كانت بترسم فوق
+   ملخص سريع وزر الرجوع. هنا الجانب في المسار الطبيعي، وقائمة النقلات
+   بتسكرول جوّاها. */
+.analysis-page .an-side,
+.game-page .an-side {
+  position: static;
+  max-height: none;
+}
+.analysis-page .an-list,
+.analysis-page .an-moves,
+.analysis-page .anp-rows {
+  max-height: 62vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.arow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.arow .anum {
+  flex: 0 0 auto;
+  min-width: 2.4em;
+  font-size: 12px;
+  text-align: center;
+}
+.arow .asan {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.arow .aev, .arow .abadge { flex: 0 0 auto; }
+.an-kbd { position: static; }
+
+/* ================= 16) الإعدادات على الموبايل: أزرار ونصوص ================= */
+@media (max-width: 430px) {
+  .settings .pwa-x,
+  .settings .switch,
+  .settings .set-row > button,
+  .settings .th-opt {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .settings .pwa-x { width: 40px; height: 40px; display: grid; place-items: center; }
+  .settings .a11y-onoff, .settings .pwa-sub, .settings .set-hint,
+  .settings .th-name, .settings .set-lab { font-size: max(12px, 1em); }
+}
+
+/* ================= 17) السلايدرز وأدوات اللون: مساحة لمس 40px ================= */
+@media (max-width: 940px) {
+  input[type="range"] {
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    accent-color: var(--accent, #34d399);
+  }
+  input[type="color"] {
+    min-width: 44px;
+    min-height: 40px;
+    padding: 2px;
+    border-radius: 10px;
+  }
+}
+
+/* ================= 18) نصوص التحليل الصغيرة ================= */
+.aev, .abadge, .arow .anum, .an-list .anum, .an-side .anum,
+.anp-open-lab, .anp-graph-sub, .an-kbd {
+  font-size: max(12px, 1em);
+}
+
+/* ================= 19) تخصيص أعلى للنصوص الصغيرة في التحليل ================= */
+.analysis-page .arow .aev,
+.analysis-page .arow .abadge,
+.analysis-page .arow .anum,
+.analysis-page .an-list .aev,
+.analysis-page .an-side .aev {
+  font-size: 12px;
+}
+/* السلايدرز على كل المقاسات */
+input[type="range"] { height: 36px; min-height: 36px; }
+input[type="color"] { min-width: 44px; min-height: 36px; }

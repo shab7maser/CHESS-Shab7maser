@@ -1,0 +1,33 @@
+/* «نبّهني لما دوري» — the your-turn alert's look.
+
+   Everything here is scoped to classes js/myturn.js adds (body.myturn-alert
+   and .mt-setrow), so no existing rule changes and nothing on the page moves:
+   the ring is a box-shadow and a border colour, both outside the layout. */
+
+/* while an alert is fresh, the player's own bar in the match panel carries a
+   quiet ring: a visual echo of the chime for someone who is looking at the
+   board when it plays */
+body.myturn-alert .pbar.me {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent),
+              0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* the settings row sits like the switches above it: label, then the switch */
+.set-row.mt-setrow .set-lab {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* the name on that bar breathes twice, and only when the device is happy with
+   animation */
+@media (prefers-reduced-motion: no-preference) {
+  body.myturn-alert .pbar.me .pname {
+    animation: mtNamePulse 1.1s ease-in-out 2;
+  }
+}
+
+@keyframes mtNamePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}

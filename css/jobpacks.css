@@ -1,0 +1,385 @@
+/* ============================================================================
+   JOB PACKS (v45) — تسع «ثيمات مهن»: الأرض + القطع + خلفية المشهد.
+   الملف ده بيشتغل مع js/jobpacks.js: الـ JS بيرسم القطع والمشاهد، والـ CSS ده
+   بيرسم أرض الرقعة (بلاط / أسفلت / خشب / رمل / مخمل) وإطارها، وبيوَرّي المشهد
+   بتاع الثيم المختار بس. مفيش صور ولا خطوط ولا طلبات شبكة: SVG وCSS بس.
+   بيتم تحميله بعد css/app.css و css/stylepacks.css، فبيكسب لأسماء الثيمات دي.
+   ============================================================================ */
+
+/* ---- القطع: كل طقم بيوري الـ <use> بتاعه بس ---- */
+svg[data-ps="jobdoc"] .pz > use[data-s="jobdoc"] { display: inline; }
+svg[data-ps="jobteach"] .pz > use[data-s="jobteach"] { display: inline; }
+svg[data-ps="jobfire"] .pz > use[data-s="jobfire"] { display: inline; }
+svg[data-ps="jobmed"] .pz > use[data-s="jobmed"] { display: inline; }
+svg[data-ps="jobpolice"] .pz > use[data-s="jobpolice"] { display: inline; }
+svg[data-ps="jobpilot"] .pz > use[data-s="jobpilot"] { display: inline; }
+svg[data-ps="jobdive"] .pz > use[data-s="jobdive"] { display: inline; }
+svg[data-ps="jobsail"] .pz > use[data-s="jobsail"] { display: inline; }
+svg[data-ps="joblove"] .pz > use[data-s="joblove"] { display: inline; }
+
+/* حافة خفيفة حول كل قطعة عشان مفيش لون يغرق في الأرض */
+.pc-b svg[data-ps^="job"], .th-mini .pc-b svg[data-ps^="job"], .th-preview .pc-b svg[data-ps^="job"] {
+  filter: drop-shadow(0 0 0.9px rgba(255, 255, 255, .62)) drop-shadow(0 2px 2px rgba(0, 0, 0, .42));
+}
+.pc-w svg[data-ps^="job"], .th-mini .pc-w svg[data-ps^="job"], .th-preview .pc-w svg[data-ps^="job"] {
+  filter: drop-shadow(0 0 1px rgba(26, 20, 10, .82)) drop-shadow(0 2px 2px rgba(0, 0, 0, .24));
+}
+
+/* ============================================================================
+   دكاترة
+   ============================================================================ */
+[data-board="jobdoc"] { --board-light: #f6fbfd; --board-dark: #a9c9da; }
+[data-board="jobdoc"] .sq-light,
+[data-board="jobdoc"] .th-grid i,
+.th-mini[data-board="jobdoc"] i {
+  background-color: #f6fbfd;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23f6fbfd%22%2F%3E%3Crect%20x%3D%221.4%22%20y%3D%221.4%22%20width%3D%2297.2%22%20height%3D%2297.2%22%20fill%3D%22none%22%20stroke%3D%22%23cfe3ee%22%20stroke-width%3D%222.8%22%2F%3E%3Cpath%20d%3D%22M0%201.4%20H100%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.4%22%20opacity%3D%220.9%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%22%20height%3D%2240%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2268%22%20r%3D%221.7%22%20fill%3D%22%23c3d8e4%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2234%22%20r%3D%221.3%22%20fill%3D%22%23c3d8e4%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2282%22%20r%3D%221.5%22%20fill%3D%22%23c3d8e4%22%20opacity%3D%220.3%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobdoc"] .sq-dark,
+[data-board="jobdoc"] .th-grid i.d,
+.th-mini[data-board="jobdoc"] i.d {
+  background-color: #a9c9da;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23a9c9da%22%2F%3E%3Crect%20x%3D%221.4%22%20y%3D%221.4%22%20width%3D%2297.2%22%20height%3D%2297.2%22%20fill%3D%22none%22%20stroke%3D%22%238fb4c8%22%20stroke-width%3D%222.8%22%2F%3E%3Cpath%20d%3D%22M0%201.4%20H100%22%20stroke%3D%22%23cbe2ee%22%20stroke-width%3D%222.2%22%20opacity%3D%220.7%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%22%20height%3D%2238%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2272%22%20r%3D%221.7%22%20fill%3D%22%237ea6bb%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2230%22%20r%3D%221.4%22%20fill%3D%22%237ea6bb%22%20opacity%3D%220.4%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobdoc"] .board-host {
+  box-shadow: 0 0 0 7px #cfd9df, 0 0 0 8px #8e9ba3, 0 14px 30px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.5);
+  border-radius: 8px;
+}
+[data-board="jobdoc"] .th-preview,
+.th-mini[data-board="jobdoc"] {
+  background-color: #a9c9da;
+  background-image: linear-gradient(180deg,#e8f2f8,#c3d9e6);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobdoc"] .sq-light .coord { color: #5e8195; }
+[data-board="jobdoc"] .sq-dark .coord { color: #f2fbff; }
+
+/* ============================================================================
+   مدرسين
+   ============================================================================ */
+[data-board="jobteach"] { --board-light: #f8f1e0; --board-dark: #cbb488; }
+[data-board="jobteach"] .sq-light,
+[data-board="jobteach"] .th-grid i,
+.th-mini[data-board="jobteach"] i {
+  background-color: #f8f1e0;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23f8f1e0%22%2F%3E%3Crect%20x%3D%221.6%22%20y%3D%221.6%22%20width%3D%2296.8%22%20height%3D%2296.8%22%20fill%3D%22none%22%20stroke%3D%22%23e2d5ba%22%20stroke-width%3D%223%22%2F%3E%3Cg%20fill%3D%22%23d9c8a4%22%20opacity%3D%220.7%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2222%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2214%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2226%22%20r%3D%221.9%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2254%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2262%22%20r%3D%222.3%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2250%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2282%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2286%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23bda878%22%20opacity%3D%220.45%22%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2234%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2270%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2262%22%20r%3D%221.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobteach"] .sq-dark,
+[data-board="jobteach"] .th-grid i.d,
+.th-mini[data-board="jobteach"] i.d {
+  background-color: #cbb488;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23cbb488%22%2F%3E%3Crect%20x%3D%221.6%22%20y%3D%221.6%22%20width%3D%2296.8%22%20height%3D%2296.8%22%20fill%3D%22none%22%20stroke%3D%22%23b39c72%22%20stroke-width%3D%223%22%2F%3E%3Cg%20fill%3D%22%23a58c60%22%20opacity%3D%220.6%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2222%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2214%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2226%22%20r%3D%221.9%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2254%22%20r%3D%221.4%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2262%22%20r%3D%222.3%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2250%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2282%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2286%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23e6d6b4%22%20opacity%3D%220.4%22%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2234%22%20r%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2276%22%20cy%3D%2270%22%20r%3D%221.2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobteach"] .board-host {
+  box-shadow: 0 0 0 7px #b58f5c, 0 0 0 8px #6d5330, 0 14px 30px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,246,224,.4);
+  border-radius: 8px;
+}
+[data-board="jobteach"] .th-preview,
+.th-mini[data-board="jobteach"] {
+  background-color: #cbb488;
+  background-image: linear-gradient(180deg,#e6d6b2,#c2a87c);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobteach"] .sq-light .coord { color: #7d6a45; }
+[data-board="jobteach"] .sq-dark .coord { color: #fdf7e8; }
+
+/* ============================================================================
+   مطافي
+   ============================================================================ */
+[data-board="jobfire"] { --board-light: #7b7d83; --board-dark: #3f4147; }
+[data-board="jobfire"] .sq-light,
+[data-board="jobfire"] .th-grid i,
+.th-mini[data-board="jobfire"] i {
+  background-color: #7b7d83;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%237b7d83%22%2F%3E%3Cg%20fill%3D%22%238b8d93%22%20opacity%3D%220.5%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2218%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2224%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2248%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2258%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2280%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2288%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2272%22%20r%3D%222.2%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%235f6167%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20opacity%3D%220.75%22%3E%3Cpath%20d%3D%22M0%2030%20C24%2034%2040%2022%2064%2028%20C80%2032%2090%2026%20100%2030%22%2F%3E%3Cpath%20d%3D%22M8%2062%20C26%2058%2042%2070%2062%2064%20C78%2060%2092%2066%20100%2062%22%2F%3E%3Cpath%20d%3D%22M0%2088%20C20%2084%2034%2092%2054%2086%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2270%22%20r%3D%222.4%22%20fill%3D%22%23ff8a3c%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2278%22%20cy%3D%2240%22%20r%3D%221.8%22%20fill%3D%22%23ffb15a%22%20opacity%3D%220.5%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobfire"] .sq-dark,
+[data-board="jobfire"] .th-grid i.d,
+.th-mini[data-board="jobfire"] i.d {
+  background-color: #3f4147;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%233f4147%22%2F%3E%3Cg%20fill%3D%22%234c4e54%22%20opacity%3D%220.6%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2218%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2224%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2248%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2258%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2280%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2288%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2272%22%20r%3D%222.2%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%232b2c31%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20opacity%3D%220.8%22%3E%3Cpath%20d%3D%22M0%2026%20C24%2030%2040%2018%2064%2024%20C80%2028%2090%2022%20100%2026%22%2F%3E%3Cpath%20d%3D%22M6%2060%20C26%2056%2042%2068%2062%2062%20C78%2058%2092%2064%20100%2060%22%2F%3E%3Cpath%20d%3D%22M0%2084%20C20%2080%2034%2088%2054%2082%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2266%22%20r%3D%222.6%22%20fill%3D%22%23ff7a2a%22%20opacity%3D%220.6%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2236%22%20r%3D%222%22%20fill%3D%22%23ffb15a%22%20opacity%3D%220.45%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobfire"] .board-host {
+  box-shadow: 0 0 0 7px #6a6d73, 0 0 0 8px #23252a, 0 14px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,177,90,.28);
+  border-radius: 8px;
+}
+[data-board="jobfire"] .th-preview,
+.th-mini[data-board="jobfire"] {
+  background-color: #3f4147;
+  background-image: linear-gradient(180deg,#5a5d63,#2f3136);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobfire"] .sq-light .coord { color: #2b2c31; }
+[data-board="jobfire"] .sq-dark .coord { color: #f2f4f6; }
+
+/* ============================================================================
+   إسعاف
+   ============================================================================ */
+[data-board="jobmed"] { --board-light: #9aa0a6; --board-dark: #6b7178; }
+[data-board="jobmed"] .sq-light,
+[data-board="jobmed"] .th-grid i,
+.th-mini[data-board="jobmed"] i {
+  background-color: #9aa0a6;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%239aa0a6%22%2F%3E%3Cg%20fill%3D%22%23a9afb5%22%20opacity%3D%220.5%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2220%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2212%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2228%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2252%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2264%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2284%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2290%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%2244%22%20width%3D%22100%22%20height%3D%2211%22%20fill%3D%22%23f2c93a%22%20opacity%3D%220.85%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2244%22%20width%3D%22100%22%20height%3D%222.4%22%20fill%3D%22%23fff0a8%22%20opacity%3D%220.6%22%2F%3E%3Cg%20stroke%3D%22%237d838a%22%20stroke-width%3D%221.4%22%20fill%3D%22none%22%20opacity%3D%220.6%22%3E%3Cpath%20d%3D%22M0%2074%20C22%2070%2040%2078%2062%2072%20C80%2068%2092%2074%20100%2072%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobmed"] .sq-dark,
+[data-board="jobmed"] .th-grid i.d,
+.th-mini[data-board="jobmed"] i.d {
+  background-color: #6b7178;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%236b7178%22%2F%3E%3Cg%20fill%3D%22%23777d84%22%20opacity%3D%220.55%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2220%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2212%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2228%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2252%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2264%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2284%22%20r%3D%222.4%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%2246%22%20width%3D%22100%22%20height%3D%229%22%20fill%3D%22%23e0b52f%22%20opacity%3D%220.75%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2246%22%20width%3D%22100%22%20height%3D%222%22%20fill%3D%22%23ffe38a%22%20opacity%3D%220.45%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobmed"] .board-host {
+  box-shadow: 0 0 0 7px #b8bec3, 0 0 0 8px #4d5359, 0 14px 30px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.45);
+  border-radius: 8px;
+}
+[data-board="jobmed"] .th-preview,
+.th-mini[data-board="jobmed"] {
+  background-color: #6b7178;
+  background-image: linear-gradient(180deg,#d5dade,#9aa1a7);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobmed"] .sq-light .coord { color: #4b5057; }
+[data-board="jobmed"] .sq-dark .coord { color: #f6f9fb; }
+
+/* ============================================================================
+   شرطة
+   ============================================================================ */
+[data-board="jobpolice"] { --board-light: #4a5570; --board-dark: #28304a; }
+[data-board="jobpolice"] .sq-light,
+[data-board="jobpolice"] .th-grid i,
+.th-mini[data-board="jobpolice"] i {
+  background-color: #4a5570;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%234a5570%22%2F%3E%3Cg%20fill%3D%22%23556080%22%20opacity%3D%220.6%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2218%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2210%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2226%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2250%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2262%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2282%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2290%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%2245%22%20width%3D%22100%22%20height%3D%228%22%20fill%3D%22%23e8eef8%22%20opacity%3D%220.5%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2290%22%20r%3D%2226%22%20fill%3D%22%23e04a4a%22%20opacity%3D%220.18%22%2F%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2210%22%20r%3D%2226%22%20fill%3D%22%234a7fe0%22%20opacity%3D%220.18%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobpolice"] .sq-dark,
+[data-board="jobpolice"] .th-grid i.d,
+.th-mini[data-board="jobpolice"] i.d {
+  background-color: #28304a;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%2328304a%22%2F%3E%3Cg%20fill%3D%22%23313a56%22%20opacity%3D%220.7%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2218%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2210%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2284%22%20cy%3D%2226%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2250%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2268%22%20cy%3D%2262%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2282%22%20r%3D%222.4%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%220%22%20y%3D%2247%22%20width%3D%22100%22%20height%3D%227%22%20fill%3D%22%23dfe7f4%22%20opacity%3D%220.4%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2288%22%20r%3D%2224%22%20fill%3D%22%23e04a4a%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%2212%22%20r%3D%2224%22%20fill%3D%22%234a7fe0%22%20opacity%3D%220.16%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobpolice"] .board-host {
+  box-shadow: 0 0 0 7px #3a4460, 0 0 0 8px #141a2c, 0 14px 30px rgba(0,0,0,.55), inset 0 0 0 1px rgba(120,160,240,.3);
+  border-radius: 8px;
+}
+[data-board="jobpolice"] .th-preview,
+.th-mini[data-board="jobpolice"] {
+  background-color: #28304a;
+  background-image: linear-gradient(180deg,#39435e,#1b2237);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobpolice"] .sq-light .coord { color: #1a2135; }
+[data-board="jobpolice"] .sq-dark .coord { color: #e8eef8; }
+
+/* ============================================================================
+   طيارين
+   ============================================================================ */
+[data-board="jobpilot"] { --board-light: #ccd2d7; --board-dark: #5a6269; }
+[data-board="jobpilot"] .sq-light,
+[data-board="jobpilot"] .th-grid i,
+.th-mini[data-board="jobpilot"] i {
+  background-color: #c6ccd1;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23c6ccd1%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2247%22%20width%3D%22100%22%20height%3D%223%22%20fill%3D%22%23a9b0b6%22%20opacity%3D%220.8%22%2F%3E%3Crect%20x%3D%2247%22%20y%3D%220%22%20width%3D%223%22%20height%3D%22100%22%20fill%3D%22%23a9b0b6%22%20opacity%3D%220.45%22%2F%3E%3Cg%20fill%3D%22%23b3b9be%22%20opacity%3D%220.5%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2216%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2234%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2266%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2276%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2288%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%228%22%20y%3D%2220%22%20width%3D%2230%22%20height%3D%226%22%20fill%3D%22%23f6fafc%22%20opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobpilot"] .sq-dark,
+[data-board="jobpilot"] .th-grid i.d,
+.th-mini[data-board="jobpilot"] i.d {
+  background-color: #7b838a;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%237b838a%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2247%22%20width%3D%22100%22%20height%3D%223%22%20fill%3D%22%23646c73%22%20opacity%3D%220.9%22%2F%3E%3Crect%20x%3D%2247%22%20y%3D%220%22%20width%3D%223%22%20height%3D%22100%22%20fill%3D%22%23646c73%22%20opacity%3D%220.5%22%2F%3E%3Cg%20fill%3D%22%236d757c%22%20opacity%3D%220.55%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2262%22%20cy%3D%2216%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%2234%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2266%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2276%22%20r%3D%222.2%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%228%22%20y%3D%2222%22%20width%3D%2230%22%20height%3D%226%22%20fill%3D%22%23eef4f8%22%20opacity%3D%220.7%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobpilot"] .board-host {
+  box-shadow: 0 0 0 7px #aab1b7, 0 0 0 8px #4f565c, 0 14px 30px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.5);
+  border-radius: 8px;
+}
+[data-board="jobpilot"] .th-preview,
+.th-mini[data-board="jobpilot"] {
+  background-color: #7b838a;
+  background-image: linear-gradient(180deg,#dde3e8,#9aa2a9);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobpilot"] .sq-light .coord { color: #4e565c; }
+[data-board="jobpilot"] .sq-dark .coord { color: #f6fafc; }
+
+/* ============================================================================
+   غواصين
+   ============================================================================ */
+[data-board="jobdive"] { --board-light: #f0e3c4; --board-dark: #d3ba8d; }
+[data-board="jobdive"] .sq-light,
+[data-board="jobdive"] .th-grid i,
+.th-mini[data-board="jobdive"] i {
+  background-color: #f0e3c4;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23f0e3c4%22%2F%3E%3Cg%20stroke%3D%22%23dcc79a%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20opacity%3D%220.8%22%3E%3Cpath%20d%3D%22M-4%2022%20C20%2016%2040%2026%2064%2020%20C80%2016%2092%2022%20104%2018%22%2F%3E%3Cpath%20d%3D%22M-4%2052%20C20%2046%2040%2056%2064%2050%20C80%2046%2092%2052%20104%2048%22%2F%3E%3Cpath%20d%3D%22M-4%2082%20C20%2076%2040%2086%2064%2080%20C80%2076%2092%2082%20104%2078%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23c9ad7c%22%20opacity%3D%220.7%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2234%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2214%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2262%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2270%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2292%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fdf6e4%22%20opacity%3D%220.8%22%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2242%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2234%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobdive"] .sq-dark,
+[data-board="jobdive"] .th-grid i.d,
+.th-mini[data-board="jobdive"] i.d {
+  background-color: #d3ba8d;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23d3ba8d%22%2F%3E%3Cg%20stroke%3D%22%23bda275%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20opacity%3D%220.85%22%3E%3Cpath%20d%3D%22M-4%2024%20C20%2018%2040%2028%2064%2022%20C80%2018%2092%2024%20104%2020%22%2F%3E%3Cpath%20d%3D%22M-4%2054%20C20%2048%2040%2058%2064%2052%20C80%2048%2092%2054%20104%2050%22%2F%3E%3Cpath%20d%3D%22M-4%2084%20C20%2078%2040%2088%2064%2082%20C80%2078%2092%2084%20104%2080%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23a98d63%22%20opacity%3D%220.75%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2234%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2214%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2262%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2270%22%20r%3D%221.8%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2292%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23f2e6cd%22%20opacity%3D%220.7%22%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2242%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2234%22%20r%3D%221.4%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobdive"] .board-host {
+  box-shadow: 0 0 0 7px #b79a6c, 0 0 0 8px #6b5433, 0 14px 30px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,246,222,.45);
+  border-radius: 8px;
+}
+[data-board="jobdive"] .th-preview,
+.th-mini[data-board="jobdive"] {
+  background-color: #d3ba8d;
+  background-image: linear-gradient(180deg,#e4d3ab,#c0a274);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobdive"] .sq-light .coord { color: #8a7042; }
+[data-board="jobdive"] .sq-dark .coord { color: #fdf7e6; }
+
+/* ============================================================================
+   بحارة
+   ============================================================================ */
+[data-board="jobsail"] { --board-light: #dcb887; --board-dark: #8a5f38; }
+[data-board="jobsail"] .sq-light,
+[data-board="jobsail"] .th-grid i,
+.th-mini[data-board="jobsail"] i {
+  background-color: #dcb887;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23dcb887%22%2F%3E%3Cg%20stroke%3D%22%23b9905c%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%20opacity%3D%220.9%22%3E%3Cpath%20d%3D%22M0%201%20H100%22%2F%3E%3Cpath%20d%3D%22M0%2051%20H100%22%2F%3E%3Cpath%20d%3D%22M1%200%20V50%22%2F%3E%3Cpath%20d%3D%22M50%2051%20V100%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23c9a271%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%20opacity%3D%220.7%22%3E%3Cpath%20d%3D%22M0%2016%20C26%2014%2052%2018%20100%2015%22%2F%3E%3Cpath%20d%3D%22M0%2034%20C26%2032%2052%2036%20100%2033%22%2F%3E%3Cpath%20d%3D%22M0%2066%20C26%2064%2052%2068%20100%2065%22%2F%3E%3Cpath%20d%3D%22M0%2084%20C26%2082%2052%2086%20100%2083%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%238c6a41%22%20opacity%3D%220.75%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2212%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2212%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2262%22%20r%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2262%22%20r%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobsail"] .sq-dark,
+[data-board="jobsail"] .th-grid i.d,
+.th-mini[data-board="jobsail"] i.d {
+  background-color: #a97a4e;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23a97a4e%22%2F%3E%3Cg%20stroke%3D%22%238b6039%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20opacity%3D%220.95%22%3E%3Cpath%20d%3D%22M0%201%20H100%22%2F%3E%3Cpath%20d%3D%22M0%2051%20H100%22%2F%3E%3Cpath%20d%3D%22M1%200%20V50%22%2F%3E%3Cpath%20d%3D%22M50%2051%20V100%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23966a41%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%20opacity%3D%220.75%22%3E%3Cpath%20d%3D%22M0%2016%20C26%2014%2052%2018%20100%2015%22%2F%3E%3Cpath%20d%3D%22M0%2034%20C26%2032%2052%2036%20100%2033%22%2F%3E%3Cpath%20d%3D%22M0%2066%20C26%2064%2052%2068%20100%2065%22%2F%3E%3Cpath%20d%3D%22M0%2084%20C26%2082%2052%2086%20100%2083%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%235d3d21%22%20opacity%3D%220.8%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2212%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2212%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2262%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2262%22%20r%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobsail"] .board-host {
+  box-shadow: 0 0 0 7px #8b6039, 0 0 0 8px #4a3018, 0 14px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,236,206,.35);
+  border-radius: 8px;
+}
+[data-board="jobsail"] .th-preview,
+.th-mini[data-board="jobsail"] {
+  background-color: #a97a4e;
+  background-image: linear-gradient(180deg,#c9a173,#96693f);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="jobsail"] .sq-light .coord { color: #6b4423; }
+[data-board="jobsail"] .sq-dark .coord { color: #fdf1de; }
+
+/* ============================================================================
+   مرتبطين
+   ============================================================================ */
+[data-board="joblove"] { --board-light: #f9e6ec; --board-dark: #7a2740; }
+[data-board="joblove"] .sq-light,
+[data-board="joblove"] .th-grid i,
+.th-mini[data-board="joblove"] i {
+  background-color: #f9e6ec;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23f9e6ec%22%2F%3E%3Cdefs%3E%3CradialGradient%20id%3D%22v%22%20cx%3D%220.3%22%20cy%3D%220.2%22%20r%3D%220.9%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e9c3cf%22%20stop-opacity%3D%220.35%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23v%29%22%2F%3E%3Cg%20fill%3D%22%23d98fa5%22%20opacity%3D%220.65%22%3E%3Cpath%20d%3D%22M22%2026%20c-9-6-9-14-4-17%20c3-2%204%201%204%203%20c0-2%201-5%204-3%20c5%203%205%2011-4%2017%20z%22%2F%3E%3Cpath%20d%3D%22M70%2062%20c-8-5-8-13-3-15%20c3-2%203%201%203%202%20c0-1%200-4%203-2%20c5%202%205%2010-3%2015%20z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23f2b7c7%22%20opacity%3D%220.7%22%3E%3Cpath%20d%3D%22M48%2078%20c-7-5-7-11-3-13%20c2-1%203%201%203%202%20c0-1%201-3%203-2%20c4%202%204%208-3%2013%20z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff6f9%22%20opacity%3D%220.5%22%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2252%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2280%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="joblove"] .sq-dark,
+[data-board="joblove"] .th-grid i.d,
+.th-mini[data-board="joblove"] i.d {
+  background-color: #7a2740;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20preserveAspectRatio%3D%22none%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%237a2740%22%2F%3E%3Cdefs%3E%3CradialGradient%20id%3D%22v%22%20cx%3D%220.3%22%20cy%3D%220.2%22%20r%3D%220.9%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23c05a78%22%20stop-opacity%3D%220.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234e1528%22%20stop-opacity%3D%220.6%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22url%28%23v%29%22%2F%3E%3Cg%20fill%3D%22%23e79bb0%22%20opacity%3D%220.55%22%3E%3Cpath%20d%3D%22M22%2026%20c-9-6-9-14-4-17%20c3-2%204%201%204%203%20c0-2%201-5%204-3%20c5%203%205%2011-4%2017%20z%22%2F%3E%3Cpath%20d%3D%22M70%2062%20c-8-5-8-13-3-15%20c3-2%203%201%203%202%20c0-1%200-4%203-2%20c5%202%205%2010-3%2015%20z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23f5bccb%22%20opacity%3D%220.6%22%3E%3Cpath%20d%3D%22M48%2078%20c-7-5-7-11-3-13%20c2-1%203%201%203%202%20c0-1%201-3%203-2%20c4%202%204%208-3%2013%20z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23ffe3ea%22%20opacity%3D%220.45%22%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2224%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2252%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2280%22%20r%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="joblove"] .board-host {
+  box-shadow: 0 0 0 7px #d98fa5, 0 0 0 8px #8c3d52, 0 14px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,240,245,.6);
+  border-radius: 8px;
+}
+[data-board="joblove"] .th-preview,
+.th-mini[data-board="joblove"] {
+  background-color: #7a2740;
+  background-image: linear-gradient(180deg,#f3d6df,#c98fa6);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="joblove"] .sq-light .coord { color: #8d4a5e; }
+[data-board="joblove"] .sq-dark .coord { color: #ffeef3; }
+
+/* ============================================================================
+   المشهد اللي ورا الصفحة: كل ثيم بيفتح مشهده بس (js/jobpacks.js بيرسمهم)
+   ============================================================================ */
+.job-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  overflow: visible;
+  opacity: .78;
+}
+.job-scene .js-scene { display: none; }
+html[data-board^="job"] .job-scene { display: block; }
+html[data-board="jobdoc"] #jobScene-jobdoc { display: inline; }
+html[data-board="jobteach"] #jobScene-jobteach { display: inline; }
+html[data-board="jobfire"] #jobScene-jobfire { display: inline; }
+html[data-board="jobmed"] #jobScene-jobmed { display: inline; }
+html[data-board="jobpolice"] #jobScene-jobpolice { display: inline; }
+html[data-board="jobpilot"] #jobScene-jobpilot { display: inline; }
+html[data-board="jobdive"] #jobScene-jobdive { display: inline; }
+html[data-board="jobsail"] #jobScene-jobsail { display: inline; }
+html[data-board="joblove"] #jobScene-joblove { display: inline; }
+
+html[data-theme="dark"] .job-scene { opacity: .5; }
+html[data-theme="light"] .job-scene { opacity: .8; }
+/* النقشة اللي فوق الخلفية بتهدي شوية عشان المشهد يبان */
+html[data-board^="job"] .bg-deco::after { opacity: .12; }
+
+/* لون سما الصفحة لكل ثيم، والمشهد فوقه */
+html[data-board="jobdoc"] .bg-deco { background: linear-gradient(180deg, #eaf5fb, #cbe1ee 60%, #b9d4e4); }
+html[data-board="jobteach"] .bg-deco { background: linear-gradient(180deg, #f8f0dd, #e2d0ac 60%, #d3bd93); }
+html[data-board="jobfire"] .bg-deco { background: linear-gradient(180deg, #2a1c19, #6d3320 65%, #8a4126); }
+html[data-board="jobmed"] .bg-deco { background: linear-gradient(180deg, #eaf3f8, #cddde8 60%, #b7cbd8); }
+html[data-board="jobpolice"] .bg-deco { background: linear-gradient(180deg, #0d1424, #1a2540 65%, #243154); }
+html[data-board="jobpilot"] .bg-deco { background: linear-gradient(180deg, #d6ebf8, #a9cde6 60%, #8fbdd9); }
+html[data-board="jobdive"] .bg-deco { background: linear-gradient(180deg, #0c4560, #073349 60%, #04222f); }
+html[data-board="jobsail"] .bg-deco { background: linear-gradient(180deg, #e4f1f8, #bcd9e9 60%, #9fc7dd); }
+html[data-board="joblove"] .bg-deco { background: linear-gradient(180deg, #f8e2e9, #e0b3c3 60%, #cf96aa); }
+html[data-theme="dark"][data-board="jobdoc"] .bg-deco { background: linear-gradient(180deg, #10222c, #1b3a4a 65%, #24505f); }
+html[data-theme="dark"][data-board="jobteach"] .bg-deco { background: linear-gradient(180deg, #221c12, #3c3122 65%, #4d4029); }
+html[data-theme="dark"][data-board="jobmed"] .bg-deco { background: linear-gradient(180deg, #131c22, #24333d 65%, #2d3f4a); }
+html[data-theme="dark"][data-board="jobpilot"] .bg-deco { background: linear-gradient(180deg, #0f1c26, #1d3345 65%, #274559); }
+html[data-theme="dark"][data-board="jobsail"] .bg-deco { background: linear-gradient(180deg, #0f1f2a, #1d3746 65%, #274b5e); }
+html[data-theme="dark"][data-board="joblove"] .bg-deco { background: linear-gradient(180deg, #2a1119, #4a1d2c 65%, #5d2637); }
+
+/* على الموبايل المشهد بيغطي الشاشة كلها فبيهدي شوية زيادة */
+@media (max-width: 560px) {
+  .job-scene { opacity: .62; }
+  html[data-theme="dark"] .job-scene { opacity: .4; }
+}

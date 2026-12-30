@@ -1,0 +1,185 @@
+/* ============================================================================
+   ACCESSIBILITY - high contrast pieces + colour-blind cues.
+   Both switches live in settings (js/a11y.js) and set one attribute on <html>:
+     data-contrast="high"  -> a black rim on the light pieces, a white rim on
+                              the dark ones, so a piece reads on any board skin
+     data-cb="1"           -> the two sides differ by shape and border, not
+                              only by colour: a round badge vs a diamond badge,
+                              plus a rim, plus blue/orange move highlights
+   Nothing here touches the drawings: the rim is a drop-shadow of the piece's
+   own silhouette, so it works with all 20+ piece sets (js/pieces.js,
+   js/stylepacks.js) without changing one of them.
+   ============================================================================ */
+
+/* ---------- 1. high contrast pieces ---------- */
+html[data-contrast="high"] .pc-w svg,
+html[data-contrast="high"] .th-pcs .pc-w svg {
+  filter: brightness(1.1) contrast(1.12)
+    drop-shadow(0 0 .8px #000) drop-shadow(1.4px 0 0 #000) drop-shadow(-1.4px 0 0 #000)
+    drop-shadow(0 1.4px 0 #000) drop-shadow(0 -1.4px 0 #000);
+}
+html[data-contrast="high"] .pc-b svg,
+html[data-contrast="high"] .th-pcs .pc-b svg {
+  filter: brightness(.72) contrast(1.1)
+    drop-shadow(0 0 .8px #fff) drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff)
+    drop-shadow(0 1.4px 0 #fff) drop-shadow(0 -1.4px 0 #fff);
+}
+/* keep the selected / dragged piece readable too (the base rules swap the filter) */
+html[data-contrast="high"] .pc-sel svg {
+  filter: brightness(1.1) contrast(1.12) drop-shadow(0 0 .7px #000) drop-shadow(1px 0 0 #000)
+    drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)
+    drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 90%, transparent));
+}
+html[data-contrast="high"] .pc-b.pc-sel svg {
+  filter: brightness(.8) contrast(1.1) drop-shadow(0 0 .7px #fff) drop-shadow(1px 0 0 #fff)
+    drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+    drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 90%, transparent));
+}
+html[data-contrast="high"] .pc-drag svg {
+  filter: brightness(1.1) contrast(1.12) drop-shadow(0 0 .7px #000) drop-shadow(1px 0 0 #000)
+    drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)
+    drop-shadow(0 8px 10px rgba(0, 0, 0, .5));
+}
+html[data-contrast="high"] .pc-b.pc-drag svg {
+  filter: brightness(.8) contrast(1.1) drop-shadow(0 0 .7px #fff) drop-shadow(1px 0 0 #fff)
+    drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)
+    drop-shadow(0 8px 10px rgba(0, 0, 0, .5));
+}
+
+/* ---------- 2. colour-blind cues ---------- */
+/* a rim as well, thinner than the high-contrast one */
+html[data-cb="1"]:not([data-contrast="high"]) .pc-w svg { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .95)) drop-shadow(0 0 1px rgba(0, 0, 0, .75)); }
+html[data-cb="1"]:not([data-contrast="high"]) .pc-b svg { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .95)) drop-shadow(0 0 1px rgba(0, 0, 0, .55)); }
+html[data-cb="1"]:not([data-contrast="high"]) .pc-b.pc-sel svg { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .95)) drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 90%, transparent)); }
+
+/* the side badge: a filled circle for white, a filled diamond for black.
+   Shape + fill + ring, so it survives any kind of colour blindness. */
+html[data-cb="1"] .board-pieces .pc::after,
+html[data-cb="1"] .a11y-sample .pc::after {
+  content: "";
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  width: 20%;
+  height: 20%;
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 3;
+  background: #fff;
+  border: 1.5px solid #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .75);
+}
+html[data-cb="1"] .board-pieces .pc-b::after,
+html[data-cb="1"] .a11y-sample .pc-b::after {
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: #101010;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .6);
+}
+/* the drag/ghost copies must not double up on the badge */
+html[data-cb="1"] .board-pieces .pc-drag::after,
+html[data-cb="1"] .board-pieces .pc-gone::after { opacity: .85; }
+
+/* move highlights in a colour-blind-safe pair: blue for the last move,
+   orange for a check, and both keep their own shape */
+html[data-cb="1"] .sq-last::before {
+  background: color-mix(in srgb, #2f6fed 42%, transparent);
+  mix-blend-mode: multiply;
+}
+html[data-cb="1"][data-theme="dark"] .sq-last::before,
+html[data-cb="1"] [data-theme="dark"] .sq-last::before {
+  background: color-mix(in srgb, #4f8bff 34%, transparent);
+  mix-blend-mode: screen;
+}
+html[data-cb="1"] .sq-check::after {
+  background: radial-gradient(circle, rgba(255, 145, 0, .85), rgba(255, 145, 0, 0) 72%);
+}
+html[data-cb="1"] .sq-sel::after {
+  box-shadow: inset 0 0 0 4px #f59e0b;
+}
+html[data-cb="1"] .sq-dot::after { background: rgba(10, 20, 40, .45); }
+html[data-cb="1"] .sq-cap::after { box-shadow: inset 0 0 0 5px rgba(10, 20, 40, .45); }
+
+/* ---------- 3. the settings rows (js/a11y.js builds them) ---------- */
+#a11yGroup .a11y-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+#a11yGroup .a11y-time {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  color-scheme: dark;
+}
+html[data-theme="light"] #a11yGroup .a11y-time { color-scheme: light; }
+#a11yGroup .a11y-state {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin-top: 8px;
+}
+#a11yGroup .a11y-state.ok { color: var(--accent); font-weight: 600; }
+#a11yGroup .a11y-state.warn { color: #f0a020; }
+#a11yGroup .a11y-state.bad { color: var(--danger); font-weight: 600; }
+#a11yGroup .a11y-note {
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin-top: 8px;
+}
+#a11yGroup .a11y-note b { color: var(--text); font-weight: 700; }
+#a11yGroup .a11y-steps {
+  margin: 8px 0 0;
+  padding-inline-start: 18px;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+#a11yGroup .a11y-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line-2));
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel-2));
+}
+#a11yGroup .a11y-card .a11y-note:first-child { margin-top: 0; }
+#a11yGroup .a11y-sw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+#a11yGroup .a11y-sw .switch { margin-inline-start: 0; }
+#a11yGroup .a11y-onoff { font-size: 13px; color: var(--muted); }
+#a11yGroup .a11y-samples {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  align-items: center;
+}
+#a11yGroup .a11y-samples .a11y-sample {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: var(--board-light);
+  position: relative;
+  flex: 0 0 auto;
+}
+#a11yGroup .a11y-sample .pc { width: 100%; height: 100%; position: relative; }
+#a11yGroup .a11y-sample.dark { background: var(--board-dark); }

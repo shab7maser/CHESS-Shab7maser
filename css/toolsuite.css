@@ -1,0 +1,365 @@
+/* v59 — شكل حزمة «الأدوات» (js/toolsuite.js).
+   كل الكلاسات هنا بـts- عشان ماتصطدمش بأي ستايل موجود، والموبايل 390px
+   الأول: مفيش أي عرض ثابت أكبر من الشاشة ولا تمرير أفقي. */
+
+/* ============ صفحة الأدوات ============ */
+.ts-page { max-width: 900px; }
+
+.ts-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel-2);
+  max-width: 100%;
+}
+.ts-tab {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: .16s var(--ease);
+}
+.ts-tab:hover { color: var(--text); }
+.ts-tab.on {
+  color: var(--accent-ink);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: var(--glow);
+}
+
+.ts-panel { display: none; min-width: 0; }
+.ts-panel.on { display: block; }
+
+.ts-h {
+  margin: 4px 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -.1px;
+}
+.ts-h + .ts-note { margin-top: 0; }
+.ts-note {
+  margin: 6px 0 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ts-warn { color: var(--danger); }
+.ts-empty {
+  margin: 0 0 14px;
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+.ts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+  min-width: 0;
+}
+.ts-actions .btn { padding: 9px 14px; font-size: 13px; }
+
+/* ============ PGN ============ */
+.ts-games {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ts-game {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  min-width: 0;
+}
+.ts-game-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.ts-game-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-game-meta { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-game-btns { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 0 auto; }
+.ts-mini {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--muted);
+  white-space: nowrap;
+  transition: .16s var(--ease);
+}
+.ts-mini:hover { color: var(--accent); border-color: var(--accent); }
+
+.ts-paste {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 118px;
+  padding: 11px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: 0;
+}
+.ts-paste:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent); }
+.ts-filebtn { display: inline-flex; align-items: center; cursor: pointer; }
+.ts-out { min-height: 18px; font-size: 12.5px; color: var(--accent); }
+
+.ts-link {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============ الكيبورد ============ */
+.ts-help { display: grid; gap: 8px; margin: 6px 0 4px; }
+.ts-help-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel-2);
+  min-width: 0;
+}
+.ts-help-txt { font-size: 13px; color: var(--muted); min-width: 0; }
+.ts-kbd {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  white-space: nowrap;
+  direction: ltr;
+}
+.ts-help-sub { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+
+/* ============ الإشعارات والنطق ============ */
+.ts-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.ts-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+.ts-dot.granted { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ts-dot.denied { background: var(--danger); }
+.ts-dot.default { background: var(--gold); }
+.ts-switchrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.ts-switchrow .switch { margin-inline-start: auto; }
+
+/* ============ أنماط البوت ============ */
+.ts-styles { margin: 16px 0 8px; min-width: 0; }
+.ts-style-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.ts-style-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 11px;
+  min-width: 0;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+  transition: .16s var(--ease);
+}
+.ts-style-card:hover { border-color: var(--accent); }
+.ts-style-card.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel-2));
+  box-shadow: var(--glow);
+}
+.ts-style-glyph { font-size: 15px; line-height: 1; }
+.ts-style-name { font-size: 13.5px; font-weight: 800; }
+.ts-style-desc { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
+/* ============ إحصائيات الافتتاحيات ============ */
+.ts-open-head, .ts-open-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 46px minmax(84px, 110px);
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.ts-open-head {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.ts-open-head span:not(:first-child), .ts-open-num { text-align: center; }
+.ts-open-row {
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.ts-open-row:last-child { border-bottom: none; }
+.ts-open-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-open-num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.ts-open-rate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.ts-open-rate i {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.ts-open-rate b { position: relative; font-size: 11.5px; font-weight: 800; }
+
+/* ============ زرار أدوات المباراة في السجل ============ */
+.ts-rowbtn {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  font-size: 16px;
+  line-height: 1;
+  min-width: 30px;
+}
+
+/* ============ الزرار العايم ============ */
+.ts-fab {
+  position: fixed;
+  inset-inline-start: 14px;
+  bottom: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  transition: .16s var(--ease);
+}
+.ts-fab:hover { border-color: var(--accent); color: var(--accent); }
+.ts-fab-ico { font-size: 15px; line-height: 1; }
+body.game-mode .ts-fab, body.analysis-mode .ts-fab { display: none; }
+
+/* ============ صفوف الإعدادات ============ */
+.ts-setline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.ts-setline .switch { margin-inline-start: auto; }
+.ts-setline .btn { padding: 8px 12px; font-size: 12.5px; }
+.ts-goto { margin-inline-start: auto; padding: 8px 12px; font-size: 12.5px; }
+
+/* ============ مؤشر الكيبورد على الرقعة ============ */
+.board-host .sq.ts-cursor {
+  box-shadow: inset 0 0 0 3px var(--accent-2);
+  outline: none;
+}
+.board-host .sq.ts-cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-2) 55%, transparent);
+  pointer-events: none;
+}
+
+/* ============ الموبايل ============ */
+@media (max-width: 560px) {
+  .ts-tabs { gap: 4px; padding: 4px; }
+  .ts-tab { padding: 7px 9px; font-size: 12px; }
+  .ts-game { flex-wrap: wrap; }
+  .ts-game-btns { width: 100%; justify-content: flex-start; }
+  .ts-open-head, .ts-open-row { grid-template-columns: minmax(0, 1fr) 44px 38px 74px; gap: 4px; padding: 8px 6px; }
+  .ts-open-head { font-size: 10.5px; }
+  .ts-open-name { font-size: 12.5px; }
+  .ts-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ts-fab { padding: 9px 12px; font-size: 12px; inset-inline-start: 10px; bottom: 12px; }
+  .ts-help-row { padding: 8px 10px; }
+  .ts-help-txt { font-size: 12.5px; }
+  .ts-actions .btn { padding: 9px 12px; font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-tab, .ts-mini, .ts-style-card, .ts-fab { transition: none; }
+}

@@ -1,0 +1,57 @@
+/* «مهام اليوم» */
+.page.quests { display: flex; flex-direction: column; gap: 18px; padding-bottom: 32px; }
+
+.q-head { display: flex; flex-direction: column; gap: 6px; }
+.q-head h1 { margin: 0; font-size: 26px; }
+.q-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.q-score { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.q-score-num { font-size: 22px; font-weight: 800; color: var(--accent); }
+.q-score-lab { font-size: 13px; color: var(--muted); }
+
+.q-list { display: grid; gap: 12px; }
+@media (min-width: 860px) { .q-list { grid-template-columns: 1fr; } }
+
+.q-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: .2s var(--ease);
+}
+.q-card.is-ok { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.q-card.is-claimed { opacity: .62; }
+
+.q-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.q-txt { display: flex; flex-direction: column; gap: 3px; }
+.q-txt b { font-size: 15px; }
+.q-txt span { font-size: 12px; color: var(--muted); }
+.q-reward {
+  flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+}
+
+.q-bar { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
+.q-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .35s var(--ease); }
+
+.q-bot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.q-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.q-done { font-size: 12px; font-weight: 700; color: var(--accent); }
+.q-wait { font-size: 12px; color: var(--muted); }
+.q-claim { padding: 7px 14px; font-size: 13px; }
+
+.q-bonus {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px dashed var(--line); border-radius: var(--r-lg); padding: 14px 16px;
+}
+.q-bonus.is-ok { border-style: solid; border-color: color-mix(in srgb, var(--accent) 55%, transparent); opacity: .75; }
+.q-bonus b { display: block; font-size: 14px; }
+.q-bonus span { font-size: 12px; color: var(--muted); }
+
+.q-foot { margin: 0; font-size: 12px; color: var(--muted); }
+
+/* كارت الرئيسية */
+.mode-card.q-home-card .mode-glyph { color: var(--accent); }
+
+html[data-motion="off"] .q-bar i, html[data-motion="off"] .q-card { transition: none; }

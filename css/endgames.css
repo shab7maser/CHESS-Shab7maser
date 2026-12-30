@@ -1,0 +1,195 @@
+/* ============ «نهايات اللعب» — أوضاع كش مات جاهزة ============
+   كل الأنماط هنا بتستخدم متغيرات الثيم الموجودة في app.css
+   (--panel / --text / --muted / --line / --accent ...) عشان الصفحة تتبع
+   شكل الموقع في الوضعين الغامق والفاتح وفي كل الثيمات. */
+
+.eg-page { max-width: 900px; }
+
+/* ---------- رأس الصفحة ---------- */
+.eg-hero { margin-bottom: 18px; }
+.eg-h1 {
+  font-size: 26px;
+  line-height: 1.35;
+  margin: 0 0 8px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+}
+.eg-sub {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.85;
+  margin: 0 0 16px;
+  max-width: 44em;
+}
+.eg-progress { display: grid; gap: 8px; }
+.eg-progress-lab { font-size: 12.5px; color: var(--muted); }
+.eg-bar {
+  height: 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+  overflow: hidden;
+}
+.eg-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width .45s var(--ease);
+}
+
+/* ---------- شبكة الأوضاع ---------- */
+.eg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.eg-card {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  text-align: start;
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform .18s var(--ease), border-color .18s var(--ease);
+}
+.eg-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.eg-card.is-done { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.eg-card-board { flex: 0 0 auto; width: 96px; }
+.eg-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.eg-card-title { font-size: 15.5px; font-weight: 800; line-height: 1.35; }
+.eg-card-tag { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.eg-card-foot { margin-top: auto; font-size: 12.5px; }
+.eg-open { color: var(--accent-2); font-weight: 700; }
+.eg-done { color: var(--accent); font-weight: 800; }
+
+/* ---------- رقعة صغيرة ساكنة ---------- */
+.eg-mini {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .3), 0 0 0 1px var(--line-2);
+}
+.eg-mc { position: relative; display: block; }
+.eg-mc.l { background: var(--board-light); }
+.eg-mc.d { background: var(--board-dark); }
+.eg-mc svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- رأس صفحة الوضع ---------- */
+.eg-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.eg-back {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.eg-back:hover { color: var(--accent); }
+.eg-crumb { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- كارت الرقعة ---------- */
+.eg-card-big {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.eg-boardwrap { width: 100%; max-width: 420px; margin: 0 auto 10px; }
+.eg-boardwrap .board-host { border-radius: 14px; }
+
+.eg-status {
+  max-width: 440px;
+  margin: 8px auto 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+}
+.eg-status.ok { color: var(--accent); }
+.eg-status.bad { color: var(--danger); }
+
+.eg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.eg-actions .btn { min-height: 42px; }
+
+.eg-hintbox {
+  max-width: 440px;
+  margin: 12px auto 0;
+  padding: 11px 13px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--gold) 9%, var(--panel-2));
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, var(--line));
+}
+.eg-hintbox[hidden] { display: none; }
+.eg-hint-lab { font-size: 11.5px; font-weight: 800; color: var(--gold); }
+.eg-hintbox p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.8; }
+
+/* ---------- خطوات الطريقة ---------- */
+.eg-steps {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.eg-steps-lab { font-size: 11.5px; font-weight: 800; color: var(--accent-2); margin-bottom: 6px; }
+.eg-steps ol { margin: 0; padding-inline-start: 20px; }
+.eg-steps li { font-size: 13.5px; line-height: 1.9; margin-bottom: 4px; }
+
+.eg-next { margin-top: 14px; display: flex; justify-content: flex-end; }
+.eg-next .btn { max-width: 100%; }
+
+/* مربع التلميح على الرقعة */
+.eg-card-big .sq-best::after { box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--gold) 90%, transparent); }
+
+
+/* ---------- شاشة واسعة: الرقعة جنب الطريقة ---------- */
+.eg-body { display: grid; gap: 12px; }
+@media (min-width: 860px) {
+  .eg-body { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); align-items: start; gap: 16px; }
+  .eg-body .eg-steps { margin-top: 0; }
+  .eg-body .eg-boardwrap { max-width: 100%; }
+}
+
+/* ---------- الموبايل ---------- */
+@media (max-width: 700px) {
+  .eg-grid { grid-template-columns: 1fr; }
+  .eg-card-board { width: 84px; }
+}
+
+@media (max-width: 620px) {
+  .eg-page { padding-bottom: 26px; }
+  .eg-h1 { font-size: 21px; }
+  .eg-sub { font-size: 13.5px; }
+  .eg-card { padding: 10px; gap: 10px; border-radius: var(--r-md); }
+  .eg-card-title { font-size: 14.5px; }
+  .eg-card-big { padding: 10px; border-radius: var(--r-md); }
+  .eg-boardwrap { max-width: 100%; }
+  .eg-status { font-size: 13.5px; }
+  .eg-actions .btn { flex: 1 1 auto; }
+  .eg-steps li { font-size: 13px; }
+}
+
+@media (max-width: 380px) {
+  .eg-card-board { width: 72px; }
+}

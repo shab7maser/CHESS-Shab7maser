@@ -1,0 +1,51 @@
+/* «كارت النتيجة» — نافذة الكارت وزرّه في قائمة السجل.
+   ملف مستقل، بيعتمد على متغيرات الثيم اللي في app.css بس. */
+
+/* النافذة بتفتح فوق شاشة نهاية المباراة كمان، فبتاخد طبقة أعلى */
+.overlay.sc-overlay { z-index: 120; }
+
+.sc-modal { width: min(520px, 100%); max-height: calc(100vh - 36px); overflow: auto; padding: 18px; }
+
+.sc-wrap { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.sc-frame { position: relative; display: grid; place-items: center; min-width: 0; }
+
+.sc-frame canvas {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  border-radius: 18px;
+  background: #0b0f14;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .5), 0 0 0 1px var(--line);
+}
+
+@media (min-width: 480px) {
+  .sc-frame canvas { max-width: 400px; }
+}
+
+.sc-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  padding: 0 20px;
+}
+.sc-loading[hidden] { display: none; }
+
+.sc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-actions .btn { flex: 1 1 150px; min-width: 0; }
+
+.sc-hint { margin: 0; font-size: 12px; line-height: 1.75; color: var(--muted); }
+
+/* زر الكارت وزر PGN فوق بعض في عمود ضيق جوه سطر السجل */
+.sc-hist-col { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; }
+.sc-hist-col .btn { padding: 0 10px; font-size: 11.5px; line-height: 2.1; }
+.sc-hist-btn { flex: 0 0 auto; }
+
+@media (max-width: 400px) {
+  .sc-hist-col .btn { padding: 0 8px; font-size: 11px; }
+}

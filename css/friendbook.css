@@ -1,0 +1,157 @@
+/* «دفتر الصحاب» — بانل فوق صفحة «العب مع صاحبك».
+   بيستخدم متغيرات الثيم اللي في app.css بس (--panel, --panel-2, --panel-3,
+   --line, --line-2, --muted, --accent, --accent-2, --danger) عشان يبقى نفس
+   شكل الكروت التانية في الموقع. */
+
+.fb-panel {
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border-radius: var(--r-lg);
+  padding: 13px 14px 12px;
+  margin: 2px 0 14px;
+  min-width: 0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .2);
+}
+[data-theme="light"] .fb-panel { box-shadow: 0 10px 24px rgba(40, 40, 60, .08); }
+
+/* ---------- الرأس ---------- */
+.fb-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.fb-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -.2px; line-height: 1.4; }
+.fb-count {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.fb-sub { margin: 5px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.75; }
+.fb-empty {
+  margin: 9px 0 1px; font-size: 12.5px; color: var(--muted); line-height: 1.8;
+  border: 1px dashed var(--line-2); border-radius: var(--r-md);
+  padding: 12px 12px; text-align: center;
+}
+
+/* ---------- صف الصاحب ---------- */
+.fb-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+.fb-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  padding: 8px 10px;
+}
+
+.fb-av {
+  width: 32px; height: 32px; border-radius: 999px;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; line-height: 1;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.fb-mid { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fb-name {
+  font-size: 13.5px; font-weight: 700; line-height: 1.45;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fb-score { direction: ltr; unicode-bidi: isolate; }
+.fb-meta, .fb-last {
+  font-size: 11px; color: var(--muted); line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fb-last.win { color: var(--accent); }
+.fb-last.loss { color: var(--danger); }
+
+.fb-btn {
+  font: inherit;
+  font-size: 12.5px; font-weight: 800;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .16s var(--ease);
+}
+.fb-btn:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); transform: translateY(-1px); }
+.fb-btn:active { transform: none; }
+.fb-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- كارت التحدي ---------- */
+.fb-chal {
+  margin-top: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--r-md);
+  background: var(--panel-3);
+  padding: 10px 11px 11px;
+  min-width: 0;
+}
+.fb-chal-head {
+  display: flex; align-items: center; justify-content: flex-start;
+  gap: 4px 9px; flex-wrap: wrap; min-width: 0;
+}
+.fb-chal-t {
+  font-size: 12.5px; font-weight: 800; line-height: 1.5;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.fb-code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 15px; font-weight: 800; letter-spacing: 2.5px;
+  color: var(--accent); direction: ltr; unicode-bidi: isolate;
+}
+.fb-note { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.75; }
+.fb-note.ok { color: var(--accent); }
+.fb-note.bad { color: var(--danger); }
+.fb-msg {
+  margin: 8px 0 0;
+  font-size: 12.5px; line-height: 1.85;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 10px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fb-msg-txt { display: block; }
+.fb-msg-link {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--accent);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: right;   /* نفس اتجاه باقي الكارت، والحروف نفسها بتتقري LTR */
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.fb-acts { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+.fb-acts .btn { min-height: 40px; padding: 0 15px; font-size: 13px; }
+
+/* ---------- الشاشات العريضة: الصفوف في عمودين ---------- */
+@media (min-width: 900px) {
+  .fb-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+
+/* ---------- الشاشات الضيقة ---------- */
+@media (max-width: 430px) {
+  .fb-panel { padding: 12px 11px 11px; }
+  .fb-row { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 8px 9px; }
+  .fb-av { width: 30px; height: 30px; font-size: 12px; }
+  .fb-btn { padding: 0 11px; font-size: 12px; }
+  .fb-acts .btn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-btn, .fb-btn:hover { transition: none; transform: none; }
+}

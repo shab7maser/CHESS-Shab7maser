@@ -1,0 +1,166 @@
+/* «الأوسمة» — صفحة الأوسمة (20 وسام). ملف مستقل بيعتمد على متغيرات الثيم
+   اللي في app.css بس (--panel, --panel-2, --line, --text, --muted, --accent...). */
+
+.page.badges { display: flex; flex-direction: column; gap: 14px; padding-bottom: 34px; min-width: 0; }
+
+/* ---------- الرأس ---------- */
+.bg-head { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bg-head-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bg-head h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.3px; }
+.bg-count {
+  font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px; padding: 4px 12px; font-variant-numeric: tabular-nums;
+}
+.bg-sub { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.bg-overall {
+  height: 7px; margin-top: 4px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.bg-overall i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width .45s var(--ease);
+}
+
+/* ---------- كارت البداية ---------- */
+.bg-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border-radius: var(--r-lg); padding: 16px; min-width: 0;
+}
+.bg-start { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 22px 18px; }
+.bg-start-ico {
+  width: 46px; height: 46px; display: grid; place-items: center;
+  border-radius: 14px; color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+}
+.bg-start-ico svg { width: 26px; height: 26px; fill: currentColor; }
+.bg-start b { font-size: 16px; }
+.bg-start p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.75; max-width: 34em; }
+
+/* ---------- الفلتر ---------- */
+.bg-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.bg-chip {
+  font: inherit; font-size: 12.5px; font-weight: 650; color: var(--muted);
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  transition: .18s var(--ease);
+}
+.bg-chip:hover { color: var(--text); border-color: var(--line-2); }
+.bg-chip.on {
+  color: var(--accent-ink); border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+/* ---------- المجموعات ---------- */
+.bg-group { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.bg-group[hidden] { display: none; }
+.bg-group-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-width: 0; }
+.bg-group-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
+.bg-group-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+.bg-group-n {
+  font-size: 11.5px; color: var(--muted); white-space: nowrap;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+@media (min-width: 760px) { .bg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .bg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- الوسام ---------- */
+.bg-tile {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  gap: 5px; min-width: 0; width: 100%; text-align: start; font: inherit; color: var(--text);
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 12px 12px 11px; cursor: pointer;
+  transition: transform .18s var(--ease), border-color .18s var(--ease), box-shadow .18s var(--ease);
+}
+.bg-tile[hidden] { display: none; }
+.bg-tile:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--bc) 50%, var(--line)); }
+.bg-tile:focus-visible { outline: 2px solid color-mix(in srgb, var(--bc) 70%, transparent); outline-offset: 2px; }
+
+.bg-ico {
+  position: relative; width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 12px; color: var(--bc);
+  background: color-mix(in srgb, var(--bc) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bc) 38%, transparent);
+}
+.bg-ico svg { width: 21px; height: 21px; fill: currentColor; }
+
+.bg-name { font-size: 13.5px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.bg-desc { font-size: 11.5px; color: var(--muted); line-height: 1.6; overflow-wrap: anywhere; }
+.bg-bar {
+  display: block; width: 100%; height: 5px; margin-top: 2px;
+  border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.bg-bar i { display: block; height: 100%; border-radius: 999px; background: var(--bc); opacity: .85; }
+.bg-tile.is-open .bg-bar { background: color-mix(in srgb, var(--bc) 16%, transparent); }
+.bg-tile.is-open .bg-bar i { opacity: .55; }
+.bg-meta { margin-top: auto; padding-top: 3px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* مفتوح */
+.bg-tile.is-open { border-color: color-mix(in srgb, var(--bc) 30%, var(--line)); }
+.bg-tile.is-open .bg-meta { color: color-mix(in srgb, var(--bc) 62%, var(--text)); font-weight: 700; }
+
+/* مقفول: باين بس رمادي */
+.bg-tile.is-locked { background: var(--panel-2); }
+.bg-tile.is-locked .bg-ico {
+  color: var(--muted); background: color-mix(in srgb, var(--text) 6%, transparent);
+  border-color: var(--line); filter: grayscale(1); opacity: .8;
+}
+.bg-tile.is-locked .bg-name { color: var(--muted); }
+.bg-tile.is-locked .bg-desc { color: color-mix(in srgb, var(--muted) 82%, transparent); }
+.bg-tile.is-locked:hover { border-color: var(--line-2); }
+
+/* قفل صغير في ركن الأيقونة */
+.bg-lock {
+  position: absolute; inset-inline-end: -5px; bottom: -5px;
+  width: 17px; height: 17px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--line-2);
+  display: grid; place-items: center; color: var(--muted);
+}
+.bg-lock svg { width: 10px; height: 10px; fill: currentColor; }
+
+/* ---------- أزرار وتذييل ---------- */
+.bg-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.bg-actions .btn { padding: 9px 16px; font-size: 13px; }
+.bg-foot { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+
+/* ---------- مودال الوسام ---------- */
+.bg-modal { display: flex; gap: 12px; align-items: flex-start; }
+.bg-modal-ico {
+  flex: 0 0 auto; width: 52px; height: 52px; display: grid; place-items: center;
+  border-radius: 14px; color: var(--bc);
+  background: color-mix(in srgb, var(--bc) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bc) 40%, transparent);
+}
+.bg-modal-ico svg { width: 28px; height: 28px; fill: currentColor; }
+.bg-modal-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.bg-modal-state {
+  align-self: flex-start; font-size: 11px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px;
+}
+.bg-modal-state.is-open { color: var(--bc); border-color: color-mix(in srgb, var(--bc) 50%, transparent); }
+.bg-modal-desc { margin: 0; font-size: 13.5px; line-height: 1.75; }
+.bg-modal-bar { height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.bg-modal-bar i { display: block; height: 100%; background: var(--bc); }
+.bg-modal-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- الموبايل الصغير ---------- */
+@media (max-width: 400px) {
+  .bg-head h1 { font-size: 22px; }
+  .bg-tile { padding: 10px 10px 9px; }
+  .bg-ico { width: 34px; height: 34px; border-radius: 11px; }
+  .bg-ico svg { width: 19px; height: 19px; }
+  .bg-name { font-size: 12.5px; }
+  .bg-desc { font-size: 11px; }
+  .bg-actions .btn { flex: 1 1 auto; }
+}
+
+html[data-motion="off"] .bg-tile,
+html[data-motion="off"] .bg-overall i { transition: none; }

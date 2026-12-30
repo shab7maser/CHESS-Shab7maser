@@ -1,0 +1,239 @@
+/* ============================================================================
+   THEME PACKS v46 — three whole looks: islamic (upgraded), pharaonic (upgraded)
+   and sea (new).  Each one changes the three things together: the pieces
+   (drawn in js/themepacks.js), the ground the board is made of (a carpet, a
+   stone floor, water) and the scene behind the page.  CSS and inline SVG only:
+   no images, no web fonts, no network.  Loaded last, so it only adds.
+   ============================================================================ */
+
+/* ---- pieces: each set shows only on its own name ---- */
+svg[data-ps="bahr"] .pz > use[data-s="bahr"] { display: inline; }
+
+/* a rim so the dark pieces read on the dark squares, and the pale ones on the light */
+.pc-b svg[data-ps="islamic"], .pc-b svg[data-ps="pharaoh"], .pc-b svg[data-ps="bahr"],
+.th-mini .pc-b svg[data-ps="islamic"], .th-mini .pc-b svg[data-ps="pharaoh"], .th-mini .pc-b svg[data-ps="bahr"] {
+  filter: drop-shadow(0 0 0.9px rgba(255, 248, 226, .6)) drop-shadow(0 2px 2px rgba(0, 0, 0, .4));
+}
+.pc-w svg[data-ps="islamic"], .pc-w svg[data-ps="pharaoh"], .pc-w svg[data-ps="bahr"],
+.th-mini .pc-w svg[data-ps="islamic"], .th-mini .pc-w svg[data-ps="pharaoh"], .th-mini .pc-w svg[data-ps="bahr"] {
+  filter: drop-shadow(0 0 1px rgba(24, 20, 10, .85)) drop-shadow(0 2px 2px rgba(0, 0, 0, .2));
+}
+
+/* ============================================================================
+   1) إسلامي — a woven carpet: rounded knots, a gold border, a fringe
+   ============================================================================ */
+[data-board="islamic"] {
+  --bd-light: #e8d5aa;
+  --bd-dark: #2f6a52;
+  --bd-ground: #6d231d;
+  --bd-radius: 3px;
+  --bd-pat-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23a9822c' stroke-opacity='.34' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M50 18 L62 32 L80 26 L74 44 L88 50 L74 56 L80 74 L62 68 L50 82 L38 68 L20 74 L26 56 L12 50 L26 44 L20 26 L38 32 Z'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  --bd-pat-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23e8c264' stroke-opacity='.4' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M50 18 L62 32 L80 26 L74 44 L88 50 L74 56 L80 74 L62 68 L50 82 L38 68 L20 74 L26 56 L12 50 L26 44 L20 26 L38 32 Z'/%3E%3Ccircle cx='50' cy='50' r='9'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-board="islamic"] .sq-light,
+[data-board="islamic"] .th-grid i,
+.th-mini[data-board="islamic"] i {
+  background-color: var(--bd-light);
+  background-image: var(--bd-pat-l), repeating-linear-gradient(45deg, rgba(120, 90, 40, .07) 0 1px, transparent 1px 4px);
+  background-size: 100% 100%, auto;
+  background-repeat: no-repeat, repeat;
+  border-radius: var(--bd-radius);
+  box-shadow: inset 0 0 0 1px rgba(169, 130, 44, .35), inset 0 1px 2px rgba(255, 255, 255, .3), inset 0 -1px 2px rgba(90, 60, 20, .18);
+}
+[data-board="islamic"] .sq-dark,
+[data-board="islamic"] .th-grid i.d,
+.th-mini[data-board="islamic"] i.d {
+  background-color: var(--bd-dark);
+  background-image: var(--bd-pat-d), repeating-linear-gradient(45deg, rgba(10, 40, 30, .16) 0 1px, transparent 1px 4px);
+  background-size: 100% 100%, auto;
+  background-repeat: no-repeat, repeat;
+  border-radius: var(--bd-radius);
+  box-shadow: inset 0 0 0 1px rgba(232, 194, 100, .3), inset 0 1px 2px rgba(255, 255, 255, .14), inset 0 -1px 2px rgba(0, 0, 0, .28);
+}
+[data-board="islamic"] .board-grid,
+[data-board="islamic"] .th-grid {
+  background-color: var(--bd-ground);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 226, 170, .07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 3px);
+}
+[data-board="islamic"] .board-host,
+[data-board="islamic"] .th-preview {
+  background: var(--bd-ground);
+  box-shadow: 0 0 0 1px #2b0d0a, inset 0 0 0 5px #c9a227, inset 0 0 0 7px #6d231d,
+    inset 0 0 0 8px rgba(201, 162, 39, .6), 0 14px 32px rgba(0, 0, 0, .45);
+  border-radius: 8px;
+}
+/* the fringe along the bottom edge of the carpet */
+[data-board="islamic"] .board-host::after,
+[data-board="islamic"] .th-preview::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 0 8px;
+  height: 6px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, #e8c264 0 1.6px, transparent 1.6px 5px);
+  opacity: .9;
+  border-radius: 0 0 3px 3px;
+}
+[data-board="islamic"] .sq-light .coord { color: #7a5c1e; }
+[data-board="islamic"] .sq-dark .coord { color: #f0e2bd; }
+
+/* ============================================================================
+   2) فرعوني — a floor of carved stone: bevelled tiles with cracks and glyphs
+   ============================================================================ */
+[data-board="pharaoh"] {
+  --bd-light: #f0ddb0;
+  --bd-dark: #ab7a33;
+  --bd-ground: #6b4f22;
+  --bd-radius: 2px;
+  --bd-pat-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%238a6a2a' stroke-opacity='.26' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='30' cy='26' r='7'/%3E%3Cpath d='M30 33 v16 M23 40 h14'/%3E%3Cpath d='M62 22 q6 8 0 16 q-6 -8 0 -16'/%3E%3Cpath d='M56 60 h16 M64 56 v16'/%3E%3Cpath d='M22 72 q8 -6 16 0 q8 6 16 0'/%3E%3C/g%3E%3C/svg%3E");
+  --bd-pat-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23fff2cc' stroke-opacity='.34' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='30' cy='26' r='7'/%3E%3Cpath d='M30 33 v16 M23 40 h14'/%3E%3Cpath d='M62 22 q6 8 0 16 q-6 -8 0 -16'/%3E%3Cpath d='M56 60 h16 M64 56 v16'/%3E%3Cpath d='M22 72 q8 -6 16 0 q8 6 16 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-board="pharaoh"] .sq-light,
+[data-board="pharaoh"] .th-grid i,
+.th-mini[data-board="pharaoh"] i {
+  background-color: var(--bd-light);
+  background-image: var(--bd-pat-l);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-radius: var(--bd-radius);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .45), inset -2px -2px 0 rgba(110, 80, 30, .3),
+    inset 0 0 0 1px rgba(120, 90, 40, .28);
+}
+[data-board="pharaoh"] .sq-dark,
+[data-board="pharaoh"] .th-grid i.d,
+.th-mini[data-board="pharaoh"] i.d {
+  background-color: var(--bd-dark);
+  background-image: var(--bd-pat-d), radial-gradient(circle at 22% 18%, rgba(255, 240, 200, .16), transparent 60%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  border-radius: var(--bd-radius);
+  box-shadow: inset 2px 2px 0 rgba(255, 240, 200, .3), inset -2px -2px 0 rgba(60, 36, 10, .4),
+    inset 0 0 0 1px rgba(60, 40, 14, .35);
+}
+/* a hairline crack in every third tile */
+[data-board="pharaoh"] .sq:nth-child(7n+3)::after,
+[data-board="pharaoh"] .sq:nth-child(11n+5)::after {
+  content: "";
+  position: absolute;
+  inset: 12% 46% 12% 50%;
+  background: linear-gradient(178deg, rgba(60, 40, 14, .5), rgba(60, 40, 14, 0) 70%);
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+[data-board="pharaoh"] .board-grid,
+[data-board="pharaoh"] .th-grid {
+  background-color: var(--bd-ground);
+  background-image: radial-gradient(circle at 30% 20%, rgba(255, 236, 190, .1), transparent 60%);
+}
+[data-board="pharaoh"] .board-host,
+[data-board="pharaoh"] .th-preview {
+  background: var(--bd-ground);
+  box-shadow: 0 0 0 1px #2f2109, inset 0 0 0 5px #d8bd83, inset 0 0 0 7px #8a6a2a,
+    inset 0 0 0 8px rgba(255, 240, 200, .35), 0 14px 32px rgba(0, 0, 0, .45);
+  border-radius: 7px;
+}
+[data-board="pharaoh"] .board-host::after,
+[data-board="pharaoh"] .th-preview::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 5px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(60, 40, 14, .35) 0 3px, rgba(255, 240, 200, .25) 3px 6px);
+  opacity: .7;
+}
+[data-board="pharaoh"] .sq-light .coord { color: #6b4f1c; }
+[data-board="pharaoh"] .sq-dark .coord { color: #fdf0cc; }
+
+/* ============================================================================
+   3) مياه وبحار — pools of water: round tiles, foam edges, a sand rim
+   ============================================================================ */
+[data-board="bahr"] {
+  --bd-light: #c7e0e6;
+  --bd-dark: #2f7fa3;
+  --bd-ground: #0d4257;
+  --bd-radius: 34%;
+  --bd-pat-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%235f97a6' stroke-opacity='.4' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 34 q10 -9 20 0 t20 0 t20 0 t20 0'/%3E%3Cpath d='M10 62 q10 -9 20 0 t20 0 t20 0 t20 0'/%3E%3C/g%3E%3C/svg%3E");
+  --bd-pat-d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23e8f6fa' stroke-opacity='.42' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M10 34 q10 -9 20 0 t20 0 t20 0 t20 0'/%3E%3Cpath d='M10 62 q10 -9 20 0 t20 0 t20 0 t20 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-board="bahr"] .sq-light,
+[data-board="bahr"] .th-grid i,
+.th-mini[data-board="bahr"] i {
+  background-color: var(--bd-light);
+  background-image: var(--bd-pat-l);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-radius: var(--bd-radius);
+  box-shadow: inset 0 -3px 3px rgba(60, 130, 150, .3), inset 0 2px 2px rgba(255, 255, 255, .55),
+    inset 0 0 0 1px rgba(90, 150, 165, .3);
+}
+[data-board="bahr"] .sq-dark,
+[data-board="bahr"] .th-grid i.d,
+.th-mini[data-board="bahr"] i.d {
+  background-color: var(--bd-dark);
+  background-image: var(--bd-pat-d), radial-gradient(circle at 30% 24%, rgba(200, 240, 250, .22), transparent 62%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  border-radius: var(--bd-radius);
+  box-shadow: inset 0 -3px 4px rgba(4, 40, 60, .45), inset 0 2px 2px rgba(230, 250, 255, .35),
+    inset 0 0 0 1px rgba(6, 46, 66, .35);
+}
+[data-board="bahr"] .board-grid,
+[data-board="bahr"] .th-grid {
+  background-color: var(--bd-ground);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(120, 200, 220, .22), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 6px);
+}
+[data-board="bahr"] .board-host,
+[data-board="bahr"] .th-preview {
+  background: var(--bd-ground);
+  box-shadow: 0 0 0 1px #06222e, inset 0 0 0 6px #d9c48f, inset 0 0 0 8px #8a7440,
+    inset 0 0 0 9px rgba(255, 246, 214, .4), 0 14px 32px rgba(0, 0, 0, .45);
+  border-radius: 14px;
+}
+[data-board="bahr"] .board-host::after,
+[data-board="bahr"] .th-preview::after {
+  content: "";
+  position: absolute;
+  inset: auto 9px 1px 9px;
+  height: 4px;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 4px, transparent 4px 9px);
+  border-radius: 99px;
+  opacity: .55;
+}
+[data-board="bahr"] .sq-light .coord { color: #2c6274; }
+[data-board="bahr"] .sq-dark .coord { color: #eaf7fb; }
+
+/* ============================================================================
+   the scene behind the page (inline SVG, drawn in js/themepacks.js)
+   ============================================================================ */
+.ptp-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  overflow: visible;
+}
+html[data-board="islamic"] .ptp-scene[data-scene="islamic"],
+html[data-board="pharaoh"] .ptp-scene[data-scene="pharaoh"],
+html[data-board="bahr"] .ptp-scene[data-scene="bahr"] { display: block; }
+.ptp-scene .thin { fill: none; stroke: currentColor; stroke-width: 2.0; stroke-linecap: round; stroke-linejoin: round; }
+.ptp-scene .fillsoft { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-width: 2.0; stroke-linejoin: round; }
+html[data-board="islamic"] .ptp-scene { color: #c9a227; opacity: .3; }
+html[data-theme="light"] .ptp-scene[data-scene="islamic"] { color: #8a6a1c; opacity: .3; }
+html[data-board="pharaoh"] .ptp-scene { color: #c99a4a; opacity: .32; }
+html[data-theme="light"] .ptp-scene[data-scene="pharaoh"] { color: #9a7434; opacity: .3; }
+html[data-board="bahr"] .ptp-scene { color: #7fc6d8; opacity: .3; }
+html[data-theme="light"] .ptp-scene[data-scene="bahr"] { color: #2f7fa3; opacity: .3; }
+
+/* ---- the settings row that swaps all three at once ---- */
+.ptp-row { gap: 8px; }
+.ptp-row .chip { display: inline-flex; align-items: center; gap: 7px; }
+.ptp-row .chip svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.ptp-row .chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-2)); }

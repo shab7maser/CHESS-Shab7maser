@@ -1,0 +1,195 @@
+/* ============================================================================
+   rivalpacks — «أسلوب خصومك» + «إحصائيات الافتتاحيات» على صفحة الإحصائيات.
+   ملف مستقل: بيستخدم متغيرات الثيم اللي في app.css بس
+   (--panel, --panel-2, --line, --line-2, --muted, --accent, --danger, --gold).
+   عرض أول للجوال (390px) وبعدها الشاشات الواسعة. مفيش سكرول أفقي.
+   ========================================================================== */
+
+.rpk-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border-radius: var(--r-lg);
+  padding: 14px 13px 12px;
+  margin-top: 14px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.rpk-card * { min-width: 0; }
+
+/* ---------- الرأس ---------- */
+.rpk-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+}
+.rpk-head-txt { flex: 1 1 60%; min-width: 0; }
+.rpk-head-txt b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -.2px; }
+.rpk-sub { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.65; margin-top: 3px; }
+
+.rpk-badge {
+  flex: 0 0 auto; align-self: flex-start;
+  font-size: 11.5px; font-weight: 800; border-radius: 999px;
+  padding: 4px 11px; border: 1px solid var(--line-2); color: var(--muted);
+  white-space: nowrap;
+}
+.rpk-b-aggr { color: #f0883e; border-color: rgba(240, 136, 62, .45); background: rgba(240, 136, 62, .1); }
+.rpk-b-def { color: #58a6ff; border-color: rgba(88, 166, 255, .45); background: rgba(88, 166, 255, .1); }
+.rpk-b-pos { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.rpk-b-rnd { color: #f97373; border-color: rgba(249, 115, 115, .45); background: rgba(249, 115, 115, .1); }
+.rpk-b-thin { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.rpk-b-n { font-variant-numeric: tabular-nums; }
+
+.rpk-lead { margin: 0 0 10px; font-size: 13px; line-height: 1.75; color: var(--text); text-align: start; }
+
+/* ---------- أرقام الأسلوب ---------- */
+.rpk-metrics {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px; margin-bottom: 10px;
+}
+@media (min-width: 720px) { .rpk-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rpk-metric {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 8px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: var(--panel-2);
+}
+.rpk-m-lab { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+.rpk-m-val { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.rpk-m-note { font-size: 10px; color: var(--muted); line-height: 1.45; }
+
+/* ---------- الأنماط الأربعة ---------- */
+.rpk-pats-h { display: block; font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+.rpk-pats { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.rpk-pat {
+  display: flex; flex-direction: column; gap: 1px;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 6px 9px; opacity: .62;
+}
+.rpk-pat.on {
+  opacity: 1; padding: 9px 11px;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.rpk-pat.on .rpk-pat-tip { color: var(--text); font-size: 12px; }
+.rpk-pat-name { font-size: 12px; font-weight: 800; }
+.rpk-pat.on .rpk-pat-name { color: var(--accent); }
+.rpk-pat-tip { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- لكل خصم ---------- */
+.rpk-groups { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.rpk-groups-h { font-size: 12px; font-weight: 800; }
+.rpk-group {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--panel-2); padding: 6px 9px;
+}
+.rpk-g-name { font-size: 12px; font-weight: 700; flex: 1 1 auto; overflow-wrap: anywhere; }
+.rpk-g-meta { flex: 1 1 100%; font-size: 10.5px; color: var(--muted); line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+/* ---------- أدوات الجدول ---------- */
+.rpk-tools {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.rpk-sort { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+.rpk-sort select {
+  font: inherit; font-size: 11.5px; font-weight: 700; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line-2);
+  border-radius: 999px; padding: 5px 9px; max-width: 100%;
+}
+.rpk-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.rpk-chip {
+  font: inherit; font-size: 11.5px; font-weight: 700; color: var(--muted);
+  background: transparent; border: 1px solid var(--line-2);
+  border-radius: 999px; padding: 5px 11px; cursor: pointer;
+}
+.rpk-chip.on {
+  color: var(--accent-ink); background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---------- الجداول ---------- */
+.rpk-tables { display: flex; flex-direction: column; gap: 12px; }
+.rpk-side { min-width: 0; }
+.rpk-side-h {
+  display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
+  margin: 0 0 5px; font-size: 12.5px; font-weight: 800;
+}
+.rpk-side-n { font-size: 10.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.rpk-tbl {
+  width: 100%; table-layout: fixed; border-collapse: collapse;
+  font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.rpk-tbl col.rpk-c-name { width: 35.5%; }
+.rpk-tbl col.rpk-c-n { width: 13.5%; }
+.rpk-tbl col.rpk-c-r { width: 7.7%; }
+.rpk-tbl col.rpk-c-p { width: 13%; }
+.rpk-tbl col.rpk-c-a { width: 15%; }
+.rpk-tbl thead th {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  padding: 4px 1px; border-bottom: 1px solid var(--line-2);
+  text-align: center; line-height: 1.35;
+}
+.rpk-tbl thead th:first-child { text-align: start; }
+.rpk-tbl thead th.ok { color: var(--accent); }
+.rpk-tbl thead th.bad { color: #f97373; }
+.rpk-tbl tbody th, .rpk-tbl tbody td {
+  padding: 5px 2px; border-bottom: 1px solid var(--line);
+  text-align: center; vertical-align: middle;
+}
+.rpk-tbl tbody th { text-align: start; font-weight: 600; }
+.rpk-tbl tbody tr:last-child th, .rpk-tbl tbody tr:last-child td { border-bottom: 0; }
+.rpk-name {
+  display: block; font-size: 11.5px; line-height: 1.45;
+  overflow-wrap: anywhere; white-space: normal; overflow: visible; text-overflow: clip;
+}
+.rpk-n { font-weight: 700; }
+.rpk-n.ok { color: var(--accent); }
+.rpk-n.bad { color: #f97373; }
+.rpk-rate { font-weight: 800; }
+.rpk-rate.ok { color: var(--accent); }
+.rpk-rate.bad { color: #f97373; }
+.rpk-a { text-align: end; }
+.rpk-na { color: var(--muted); font-size: 11px; }
+.rpk-try {
+  font: inherit; font-size: 10px; font-weight: 800;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px; padding: 3px 7px; cursor: pointer; white-space: nowrap;
+}
+.rpk-try:active { transform: scale(.97); }
+
+@media (min-width: 720px) {
+  .rpk-card { padding: 16px 18px 14px; }
+  .rpk-head-txt b { font-size: 17px; }
+  .rpk-sub { font-size: 12px; }
+  .rpk-lead { font-size: 13.5px; }
+  .rpk-m-val { font-size: 18px; }
+  .rpk-m-lab { font-size: 11.5px; }
+  .rpk-pat-tip { font-size: 12px; }
+  /* الأنماط: عمودين، وأسلوبه الحالي واخد السطر كله */
+  .rpk-pats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rpk-pats-h { grid-column: 1 / -1; margin-bottom: 0; }
+  .rpk-pat.on { grid-column: 1 / -1; }
+  .rpk-tbl { font-size: 12.5px; }
+  .rpk-tbl thead th { font-size: 11px; }
+  .rpk-name { font-size: 13px; }
+  .rpk-try { font-size: 11.5px; padding: 4px 10px; }
+  .rpk-tbl col.rpk-c-name { width: 40%; }
+  .rpk-tbl col.rpk-c-n { width: 12%; }
+  .rpk-tbl col.rpk-c-r { width: 8%; }
+  .rpk-tbl col.rpk-c-p { width: 12%; }
+  .rpk-tbl col.rpk-c-a { width: 12%; }
+}
+
+/* ---------- حالات فاضية وملاحظات ---------- */
+.rpk-empty {
+  margin: 0; font-size: 12.5px; line-height: 1.8; color: var(--muted);
+  border: 1px dashed var(--line-2); border-radius: var(--r-md);
+  padding: 12px; text-align: center;
+}
+.rpk-note { margin: 9px 0 0; font-size: 10.5px; line-height: 1.75; color: var(--muted); }
+.rpk-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}

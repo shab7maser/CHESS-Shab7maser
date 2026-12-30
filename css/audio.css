@@ -1,0 +1,137 @@
+/* ============================================================================
+   AUDIO (v49) — قسم «الصوت» في الإعدادات.
+   كل القواعد هنا محصورة في كلاسات js/audio.js بيضيفها (.audio-group وأولاده)،
+   فمفيش قاعدة قديمة اتغيّرت. الصفوف القديمة للمؤثرات والموسيقى بتتخفي
+   (.audio-legacy) لأن القسم الجديد بيغطيها كلها في مكان واحد.
+   ============================================================================ */
+
+.audio-group {
+  position: relative;
+  overflow: hidden;
+}
+
+.audio-group::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  opacity: .9;
+}
+
+/* الصفوف القديمة بتاعت الصوت في js/app.js: القسم الجديد هو البديل */
+.audio-legacy { display: none !important; }
+
+.audio-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.audio-title {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: .2px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.audio-title::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background:
+    radial-gradient(circle at 30% 35%, var(--accent) 0 26%, transparent 27%),
+    radial-gradient(circle at 68% 55%, var(--accent-2) 0 18%, transparent 19%),
+    color-mix(in srgb, var(--accent) 18%, var(--panel-3));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* سطر الحالة: الموسيقى شغالة ولا لأ، والطابع، ولغة الكلام */
+.audio-state {
+  margin: 12px 0 2px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--panel-3);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+/* شرائح الاختيار (وضع الصوت ونطاق الكلام) */
+.audio-chips { margin-top: 10px; margin-bottom: 0; }
+
+/* زراير التجربة: شبكة صغيرة بتتظبط على الموبايل */
+.audio-test {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.a-chip {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  padding: 9px 6px;
+  border-radius: 11px;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  transition: transform .14s var(--ease), border-color .14s var(--ease), background .14s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.a-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel-2));
+}
+
+.a-chip:active {
+  transform: scale(.96);
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel-2));
+}
+
+.a-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.audio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.audio-actions .btn.small {
+  padding: 9px 14px;
+  font-size: 13px;
+  border-radius: 11px;
+}
+
+/* الموبايل: السلايدر ياخد سطر لوحده والعنوان يفضل مقروء */
+@media (max-width: 520px) {
+  /* الصفوف العادية بس: صفوف .col بتنزل تحت بعضها أصلًا */
+  .audio-group .set-row:not(.col) {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .audio-group .set-row:not(.col) input[type="range"] {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  .audio-test {
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  }
+  .audio-state { font-size: 12px; }
+}

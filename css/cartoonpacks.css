@@ -1,0 +1,433 @@
+/* ============================================================================
+   CARTOON PACKS (v48) — six cartoon themes, each one a whole world:
+   a board that is a real object (sea floor sand, night asphalt, temple planks,
+   a farm plot, a cartoon tiled floor), a set of twelve pieces drawn from
+   scratch for it, and a scene behind the page.  Everything here is CSS and
+   inline SVG: no images, no web fonts, no network.  Loaded last, so it only
+   adds.  Pieces live in js/cartoonpacks.js.
+   ============================================================================ */
+
+/* ---- pieces: each set only shows on its own name ---- */
+svg[data-ps="sea"] .pz > use[data-s="sea"],
+svg[data-ps="ninja"] .pz > use[data-s="ninja"],
+svg[data-ps="panda"] .pz > use[data-s="panda"],
+svg[data-ps="barn"] .pz > use[data-s="barn"],
+svg[data-ps="city"] .pz > use[data-s="city"],
+svg[data-ps="zoo"] .pz > use[data-s="zoo"] { display: inline; }
+
+/* a rim so the pale pieces do not sink into a pale board, and the dark ones
+   keep an edge on a dark board */
+.pc-b svg[data-ps="sea"], .pc-b svg[data-ps="ninja"], .pc-b svg[data-ps="panda"],
+.pc-b svg[data-ps="barn"], .pc-b svg[data-ps="city"], .pc-b svg[data-ps="zoo"],
+.th-mini .pc-b svg[data-ps="sea"], .th-mini .pc-b svg[data-ps="ninja"],
+.th-mini .pc-b svg[data-ps="panda"], .th-mini .pc-b svg[data-ps="barn"],
+.th-mini .pc-b svg[data-ps="city"], .th-mini .pc-b svg[data-ps="zoo"] {
+  filter: drop-shadow(0 0 0.8px rgba(255, 255, 255, .5)) drop-shadow(0 2px 2px rgba(0, 0, 0, .45));
+}
+.pc-w svg[data-ps="sea"], .pc-w svg[data-ps="ninja"], .pc-w svg[data-ps="panda"],
+.pc-w svg[data-ps="barn"], .pc-w svg[data-ps="city"], .pc-w svg[data-ps="zoo"],
+.th-mini .pc-w svg[data-ps="sea"], .th-mini .pc-w svg[data-ps="ninja"],
+.th-mini .pc-w svg[data-ps="panda"], .th-mini .pc-w svg[data-ps="barn"],
+.th-mini .pc-w svg[data-ps="city"], .th-mini .pc-w svg[data-ps="zoo"] {
+  filter: drop-shadow(0 0 0.9px rgba(20, 16, 10, .8)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+}
+
+/* ============================================================================
+   1) عالم بحري — a patch of sea floor: wet sand at the edges, rippled sand,
+      a bubble or two.  Rounded, soft, nothing square about it.
+   ============================================================================ */
+[data-board="sea"] {
+  --board-light: #ece0c4;
+  --board-dark: #d5c3a0;
+  --cell-l:
+    radial-gradient(circle at 24% 20%, rgba(255, 255, 255, .6) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 72% 66%, rgba(150, 116, 62, .26) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 44% 82%, rgba(255, 255, 255, .4) 0 0.9px, transparent 1.7px),
+    radial-gradient(circle at 84% 34%, rgba(150, 116, 62, .18) 0 1px, transparent 2px),
+    linear-gradient(166deg, #f6ecd0 0%, #ecdfba 58%, #e5d6ac 100%);
+  --cell-d:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .38) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 68% 72%, rgba(132, 96, 46, .3) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 52% 44%, rgba(255, 255, 255, .28) 0 0.9px, transparent 1.7px),
+    linear-gradient(166deg, #e6d3aa 0%, #dbc79c 58%, #d2bd90 100%);
+}
+[data-board="sea"] .board-host {
+  border: 9px solid #e7d4a4;
+  border-radius: 26px;
+  background: #e7d4a4;
+  box-shadow: 0 0 0 1px #ac8f58, inset 0 0 14px rgba(255, 255, 255, .55),
+    inset 0 0 26px rgba(60, 140, 160, .22), 0 16px 34px rgba(0, 0, 0, .34);
+}
+[data-board="sea"] .sq-light, [data-board="sea"] .th-grid i:not(.d),
+[data-board="sea"] .th-mini i:not(.d), .th-mini[data-board="sea"] i:not(.d) {
+  background-color: var(--board-light);
+  background-image: var(--cell-l);
+  background-size: 100% 100%;
+}
+[data-board="sea"] .sq-dark, [data-board="sea"] .th-grid i.d,
+[data-board="sea"] .th-mini i.d, .th-mini[data-board="sea"] i.d {
+  background-color: var(--board-dark);
+  background-image: var(--cell-d);
+  background-size: 100% 100%;
+}
+[data-board="sea"] .sq-light .coord { color: #8a6a2c; }
+[data-board="sea"] .sq-dark .coord { color: #fff6e0; }
+[data-board="sea"] .board-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  background-image:
+    radial-gradient(circle at 14% 18%, transparent 0 7px, rgba(255, 255, 255, .55) 7px 8.6px, transparent 8.6px),
+    radial-gradient(circle at 66% 40%, transparent 0 4.4px, rgba(255, 255, 255, .45) 4.4px 5.6px, transparent 5.6px),
+    radial-gradient(circle at 34% 72%, transparent 0 5.4px, rgba(255, 255, 255, .4) 5.4px 6.8px, transparent 6.8px),
+    radial-gradient(circle at 84% 84%, transparent 0 3.6px, rgba(255, 255, 255, .5) 3.6px 4.8px, transparent 4.8px),
+    radial-gradient(circle at 48% 8%, transparent 0 3px, rgba(255, 255, 255, .45) 3px 4px, transparent 4px),
+    linear-gradient(180deg, rgba(58, 150, 172, .17) 0%, rgba(16, 74, 96, .3) 100%),
+    radial-gradient(150% 40% at 50% 112%, rgba(90, 62, 22, .3), transparent 72%),
+    radial-gradient(140% 34% at 50% -14%, rgba(255, 255, 255, .3), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: inset 0 0 30px rgba(60, 140, 160, .28), inset 0 0 0 1px rgba(255, 255, 255, .3);
+}
+[data-board="sea"] .th-preview, .th-mini[data-board="sea"] {
+  background-color: #ead4a2;
+  background-image: linear-gradient(180deg, rgba(255, 246, 220, .5), rgba(150, 112, 58, .35));
+}
+
+/* ============================================================================
+   2) سلاحف النينجا — a night street: asphalt with grit and cracks, a dashed
+      centre line, a manhole frame, a green neon glow off the kerb.
+   ============================================================================ */
+[data-board="ninja"] {
+  --board-light: #71787f;
+  --board-dark: #4e555c;
+  --cell-l:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .12) 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 74%, rgba(0, 0, 0, .18) 0 1.2px, transparent 2.4px),
+    repeating-linear-gradient(38deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-52deg, rgba(0, 0, 0, .1) 0 1px, transparent 1px 5px),
+    linear-gradient(178deg, #7c838b 0%, #6a7178 70%, #636a71 100%);
+  --cell-d:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .1) 0 1px, transparent 2px),
+    radial-gradient(circle at 74% 66%, rgba(0, 0, 0, .24) 0 1.2px, transparent 2.4px),
+    repeating-linear-gradient(38deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-52deg, rgba(0, 0, 0, .14) 0 1px, transparent 1px 5px),
+    linear-gradient(178deg, #565d64 0%, #474e55 70%, #41484f 100%);
+}
+[data-board="ninja"] .board-host {
+  border: 8px solid #2f343a;
+  border-radius: 10px;
+  background: #2f343a;
+  box-shadow: 0 0 0 1px #14181c, 0 0 22px rgba(96, 240, 150, .3),
+    inset 0 0 0 1px rgba(120, 255, 170, .25), 0 16px 34px rgba(0, 0, 0, .5);
+}
+[data-board="ninja"] .sq-light, [data-board="ninja"] .th-grid i:not(.d),
+[data-board="ninja"] .th-mini i:not(.d), .th-mini[data-board="ninja"] i:not(.d) {
+  background-color: var(--board-light);
+  background-image: var(--cell-l);
+  background-size: 100% 100%;
+}
+[data-board="ninja"] .sq-dark, [data-board="ninja"] .th-grid i.d,
+[data-board="ninja"] .th-mini i.d, .th-mini[data-board="ninja"] i.d {
+  background-color: var(--board-dark);
+  background-image: var(--cell-d);
+  background-size: 100% 100%;
+}
+[data-board="ninja"] .sq-light .coord { color: #cfd6dd; }
+[data-board="ninja"] .sq-dark .coord { color: #aeb6be; }
+[data-board="ninja"] .board-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 6px;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(255, 214, 80, .62) 0 13px, transparent 13px 27px),
+    linear-gradient(90deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 100%),
+    radial-gradient(120% 40% at 50% 116%, rgba(0, 0, 0, .38), transparent 70%),
+    radial-gradient(120% 40% at 50% -16%, rgba(150, 255, 190, .16), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 4px 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-position: calc(50% - 2px) 0, 0 0, 0 0, 0 0;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, .38);
+}
+[data-board="ninja"] .th-preview, .th-mini[data-board="ninja"] {
+  background-color: #2f343a;
+  background-image: linear-gradient(180deg, rgba(150, 255, 190, .18), rgba(0, 0, 0, .45));
+}
+
+/* ============================================================================
+   3) باندا الكونغ فو — a temple floor: warm planks, grain, a seam every two
+      rows, a carved dark frame with brass pins.
+   ============================================================================ */
+[data-board="panda"] {
+  --board-light: #dcb684;
+  --board-dark: #bd8d57;
+  --cell-l:
+    repeating-linear-gradient(180deg, rgba(104, 66, 34, .16) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(94deg, rgba(255, 240, 210, .1) 0 1px, transparent 1px 9px),
+    radial-gradient(90% 70% at 18% 24%, rgba(255, 240, 205, .3), transparent 62%),
+    linear-gradient(178deg, #e2bd8b 0%, #d6ad78 66%, #cea36c 100%);
+  --cell-d:
+    repeating-linear-gradient(180deg, rgba(84, 50, 22, .2) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(94deg, rgba(255, 230, 190, .07) 0 1px, transparent 1px 9px),
+    radial-gradient(90% 70% at 74% 76%, rgba(255, 232, 190, .16), transparent 62%),
+    linear-gradient(178deg, #c4955f 0%, #b78651 66%, #ad7c49 100%);
+}
+[data-board="panda"] .board-host {
+  border: 11px solid #5c3c22;
+  border-radius: 8px;
+  background: #5c3c22;
+  box-shadow: 0 0 0 2px #35200f, inset 0 0 0 2px #c79a62,
+    inset 0 0 18px rgba(40, 22, 8, .5), 0 16px 34px rgba(0, 0, 0, .45);
+}
+[data-board="panda"] .sq-light, [data-board="panda"] .th-grid i:not(.d),
+[data-board="panda"] .th-mini i:not(.d), .th-mini[data-board="panda"] i:not(.d) {
+  background-color: var(--board-light);
+  background-image: var(--cell-l);
+  background-size: 100% 100%;
+}
+[data-board="panda"] .sq-dark, [data-board="panda"] .th-grid i.d,
+[data-board="panda"] .th-mini i.d, .th-mini[data-board="panda"] i.d {
+  background-color: var(--board-dark);
+  background-image: var(--cell-d);
+  background-size: 100% 100%;
+}
+[data-board="panda"] .sq-light .coord { color: #7d5225; }
+[data-board="panda"] .sq-dark .coord { color: #fff2da; }
+[data-board="panda"] .board-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 4px;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(46, 26, 10, .55) 0 2px, transparent 2px 25%),
+    radial-gradient(circle at 5% 3%, rgba(40, 24, 10, .5) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 95% 53%, rgba(40, 24, 10, .5) 0 1.6px, transparent 2.6px),
+    radial-gradient(130% 40% at 50% 112%, rgba(50, 28, 10, .32), transparent 72%),
+    radial-gradient(120% 30% at 50% -12%, rgba(255, 240, 210, .18), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+[data-board="panda"] .th-preview, .th-mini[data-board="panda"] {
+  background-color: #5c3c22;
+  background-image: linear-gradient(180deg, rgba(255, 226, 180, .28), rgba(52, 30, 12, .5));
+}
+
+/* ============================================================================
+   4) مزرعة كرتون — a farm plot: grass squares next to turned soil with
+      furrows, a dirt rim with pebbles, tufts of grass along the edge.
+   ============================================================================ */
+[data-board="barn"] {
+  --board-light: #8fc45a;
+  --board-dark: #a9763f;
+  --cell-l:
+    radial-gradient(circle at 30% 34%, rgba(255, 255, 255, .26) 0 1px, transparent 2px),
+    radial-gradient(circle at 68% 22%, rgba(34, 88, 30, .3) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 48% 78%, rgba(34, 88, 30, .26) 0 1.2px, transparent 2.2px),
+    repeating-linear-gradient(74deg, rgba(255, 255, 255, .1) 0 1px, transparent 1px 6px),
+    linear-gradient(172deg, #9ccd63 0%, #88bd50 64%, #7cb148 100%);
+  --cell-d:
+    repeating-linear-gradient(0deg, rgba(255, 226, 180, .3) 0 1px, rgba(70, 40, 14, .3) 1px 3px, transparent 3px 9px),
+    radial-gradient(circle at 30% 64%, rgba(60, 34, 12, .34) 0 1.3px, transparent 2.4px),
+    radial-gradient(circle at 74% 26%, rgba(60, 34, 12, .28) 0 1.1px, transparent 2.2px),
+    radial-gradient(circle at 56% 86%, rgba(255, 226, 180, .3) 0 1.1px, transparent 2.2px),
+    radial-gradient(80% 60% at 24% 22%, rgba(255, 220, 160, .18), transparent 66%),
+    linear-gradient(178deg, #b3814a 0%, #a5713b 66%, #9b6833 100%);
+}
+[data-board="barn"] .board-host {
+  border: 10px solid #7d5330;
+  border-radius: 20px;
+  background: #7d5330;
+  box-shadow: 0 0 0 1px #4a2f18, inset 0 0 0 3px #b98a58,
+    inset 0 0 18px rgba(60, 36, 12, .42), 0 16px 34px rgba(0, 0, 0, .4);
+}
+[data-board="barn"] .sq-light, [data-board="barn"] .th-grid i:not(.d),
+[data-board="barn"] .th-mini i:not(.d), .th-mini[data-board="barn"] i:not(.d) {
+  background-color: var(--board-light);
+  background-image: var(--cell-l);
+  background-size: 100% 100%;
+}
+[data-board="barn"] .sq-dark, [data-board="barn"] .th-grid i.d,
+[data-board="barn"] .th-mini i.d, .th-mini[data-board="barn"] i.d {
+  background-color: var(--board-dark);
+  background-image: var(--cell-d);
+  background-size: 100% 100%;
+}
+[data-board="barn"] .sq-light .coord { color: #2f5a1c; }
+[data-board="barn"] .sq-dark .coord { color: #ffe9c4; }
+[data-board="barn"] .board-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 12px;
+  background-image:
+    radial-gradient(circle at 6% 6%, rgba(255, 255, 255, .35) 0 1.8px, transparent 3px),
+    radial-gradient(circle at 92% 14%, rgba(60, 40, 16, .4) 0 1.6px, transparent 2.8px),
+    radial-gradient(130% 40% at 50% 114%, rgba(60, 40, 16, .32), transparent 70%),
+    radial-gradient(120% 32% at 50% -14%, rgba(255, 255, 255, .2), transparent 68%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: inset 0 0 22px rgba(60, 40, 16, .26);
+}
+[data-board="barn"] .th-preview, .th-mini[data-board="barn"] {
+  background-color: #7d5330;
+  background-image: linear-gradient(180deg, rgba(255, 230, 180, .26), rgba(52, 32, 12, .45));
+}
+
+/* ============================================================================
+   5) مدينة كرتون — a cartoon tiled floor: fat tiles with a black outline and a
+      dark grout showing at the corners, a thick bright frame.
+   ============================================================================ */
+[data-board="city"] {
+  --board-light: #ffe8a6;
+  --board-dark: #7fc9f2;
+  --cell-l:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .5) 0 2.4px, transparent 3.4px),
+    linear-gradient(168deg, #fff0bd 0%, #ffe39a 70%, #f7d888 100%);
+  --cell-d:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .45) 0 2.4px, transparent 3.4px),
+    linear-gradient(168deg, #92d6f8 0%, #74c2ee 70%, #63b3e2 100%);
+}
+[data-board="city"] .board-host {
+  border: 10px solid #232838;
+  border-radius: 26px;
+  background: #232838;
+  box-shadow: 0 0 0 4px #ffd166, 0 0 0 6px #232838,
+    inset 0 0 0 2px rgba(255, 255, 255, .35), 0 16px 34px rgba(0, 0, 0, .42);
+}
+[data-board="city"] .sq { border-radius: 24%; box-shadow: inset 0 0 0 1.5px rgba(35, 40, 56, .8); }
+[data-board="city"] .sq-light, [data-board="city"] .th-grid i:not(.d),
+[data-board="city"] .th-mini i:not(.d), .th-mini[data-board="city"] i:not(.d) {
+  background-color: var(--board-light);
+  background-image: var(--cell-l);
+  background-size: 100% 100%;
+}
+[data-board="city"] .sq-dark, [data-board="city"] .th-grid i.d,
+[data-board="city"] .th-mini i.d, .th-mini[data-board="city"] i.d {
+  background-color: var(--board-dark);
+  background-image: var(--cell-d);
+  background-size: 100% 100%;
+}
+[data-board="city"] .sq-light .coord { color: #8a6a1a; }
+[data-board="city"] .sq-dark .coord { color: #10344a; }
+[data-board="city"] .board-grid { background: #232838; }
+[data-board="city"] .board-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  background-image:
+    radial-gradient(130% 40% at 50% 114%, rgba(35, 40, 56, .3), transparent 70%),
+    radial-gradient(120% 30% at 50% -12%, rgba(255, 255, 255, .3), transparent 66%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+[data-board="city"] .th-grid i { border-radius: 22%; box-shadow: inset 0 0 0 1px rgba(35, 40, 56, .8); }
+[data-board="city"] .th-preview, .th-mini[data-board="city"] {
+  background-color: #232838;
+  background-image: linear-gradient(180deg, rgba(255, 209, 102, .35), rgba(35, 40, 56, .4));
+}
+
+
+/* ============================================================================
+   6) أطفال وحيوانات — a playground lawn: two greens of soft grass with daisies
+      and confetti, a chunky candy frame.
+   ============================================================================ */
+[data-board="zoo"] {
+  --board-light: #a9dd6d;
+  --board-dark: #57b58c;
+  --cell-l:
+    radial-gradient(circle at 26% 30%, rgba(255, 255, 255, .55) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 70% 62%, rgba(255, 255, 255, .5) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 46% 84%, rgba(60, 120, 40, .22) 0 1.1px, transparent 2.1px),
+    repeating-linear-gradient(78deg, rgba(255, 255, 255, .12) 0 1px, transparent 1px 6px),
+    linear-gradient(170deg, #b6e577 0%, #a3d967 62%, #98d05e 100%);
+  --cell-d:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .5) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 72% 70%, rgba(255, 190, 215, .6) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 50% 46%, rgba(20, 80, 60, .24) 0 1.1px, transparent 2.1px),
+    repeating-linear-gradient(102deg, rgba(255, 255, 255, .1) 0 1px, transparent 1px 7px),
+    linear-gradient(170deg, #64c096 0%, #55b087 60%, #4ea47e 100%);
+}
+[data-board="zoo"] .board-host {
+  border: 10px solid #ffd166;
+  border-radius: 24px;
+  background: #ffd166;
+  box-shadow: 0 0 0 4px #ff7f9c, 0 0 0 7px #7ec8f0, inset 0 0 0 2px rgba(255, 255, 255, .55),
+    0 16px 34px rgba(0, 0, 0, .34);
+}
+[data-board="zoo"] .sq-light, [data-board="zoo"] .th-grid i:not(.d),
+[data-board="zoo"] .th-mini i:not(.d), .th-mini[data-board="zoo"] i:not(.d) {
+  background-color: var(--board-light);
+  background-image: var(--cell-l);
+  background-size: 100% 100%;
+}
+[data-board="zoo"] .sq-dark, [data-board="zoo"] .th-grid i.d,
+[data-board="zoo"] .th-mini i.d, .th-mini[data-board="zoo"] i.d {
+  background-color: var(--board-dark);
+  background-image: var(--cell-d);
+  background-size: 100% 100%;
+}
+[data-board="zoo"] .sq-light .coord { color: #2f6a20; }
+[data-board="zoo"] .sq-dark .coord { color: #f2fff5; }
+[data-board="zoo"] .board-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 16px;
+  background-image:
+    radial-gradient(circle at 12% 14%, rgba(255, 255, 255, .85) 0 2.6px, transparent 3.4px),
+    radial-gradient(circle at 62% 34%, rgba(255, 224, 120, .85) 0 2.4px, transparent 3.2px),
+    radial-gradient(circle at 34% 66%, rgba(255, 255, 255, .8) 0 2.2px, transparent 3px),
+    radial-gradient(circle at 86% 82%, rgba(255, 140, 175, .8) 0 2.4px, transparent 3.2px),
+    radial-gradient(140% 38% at 50% 114%, rgba(20, 70, 40, .26), transparent 70%),
+    radial-gradient(130% 32% at 50% -12%, rgba(255, 255, 255, .26), transparent 68%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-shadow: inset 0 0 24px rgba(30, 100, 60, .2);
+}
+[data-board="zoo"] .th-preview, .th-mini[data-board="zoo"] {
+  background-color: #ffd166;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .4), rgba(80, 150, 100, .35));
+}
+
+/* ============================================================================
+   the scenes behind the page (inline SVG, see js/cartoonpacks.js)
+   ============================================================================ */
+.cartoon-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  overflow: visible;
+}
+.cartoon-scene > g { display: none; }
+html[data-board="sea"] .cartoon-scene,
+html[data-board="ninja"] .cartoon-scene,
+html[data-board="panda"] .cartoon-scene,
+html[data-board="barn"] .cartoon-scene,
+html[data-board="city"] .cartoon-scene,
+html[data-board="zoo"] .cartoon-scene { display: block; }
+html[data-board="sea"] #cnSea,
+html[data-board="ninja"] #cnNinja,
+html[data-board="panda"] #cnPanda,
+html[data-board="barn"] #cnBarn,
+html[data-board="city"] #cnCity,
+html[data-board="zoo"] #cnZoo { display: inline; }
+.cartoon-scene { opacity: .5; }
+html[data-theme="light"] .cartoon-scene,
+html[data-theme="flat"] .cartoon-scene,
+html[data-theme="desert"] .cartoon-scene,
+html[data-theme="ice"] .cartoon-scene,
+html[data-theme="stone"] .cartoon-scene,
+html[data-theme="glass"] .cartoon-scene,
+html[data-theme="outline"] .cartoon-scene { opacity: .38; }

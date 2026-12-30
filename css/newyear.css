@@ -1,0 +1,456 @@
+/* ==========================================================================
+   حزمة رأس السنة ٢٠٢٧ — كل أنماط الحزمة هنا، مفيش أي تعديل على ملفات تانية.
+   كل الكلاسات بادئتها ny- عشان متتصادمش مع حاجة في الموقع.
+   ========================================================================== */
+
+/* ---------- ثيم رأس السنة: ذهبي/احتفالي ---------- */
+html.ny-theme[data-theme="dark"] {
+  --accent: #e8b53c;
+  --accent-2: #ffd15c;
+  --accent-ink: #2a1e04;
+  --gold: #ffd166;
+  --glow: 0 0 0 1px rgba(232, 181, 60, .22), 0 10px 30px rgba(232, 181, 60, .1);
+}
+
+html.ny-theme[data-theme="light"] {
+  --accent: #a97612;
+  --accent-2: #cf9a17;
+  --accent-ink: #fff9ea;
+  --gold: #9c6f05;
+  --glow: 0 0 0 1px rgba(169, 118, 18, .18), 0 10px 26px rgba(169, 118, 18, .1);
+}
+
+/* لمسة احتفالية على خلفية الموقع (خفيفة، تحت المحتوى) */
+html.ny-theme .bg-deco::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 320px at 12% 4%, rgba(255, 209, 102, .16), transparent 70%),
+    radial-gradient(560px 300px at 88% 8%, rgba(255, 209, 102, .12), transparent 70%);
+}
+
+/* ---------- مشترك ---------- */
+.ny-sec {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.ny-hidden { display: none !important; }
+
+.ny-kicker {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  color: var(--gold);
+}
+
+.ny-title {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 850;
+  letter-spacing: -.2px;
+}
+
+.ny-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---------- ١) العدّاد التنازلي ---------- */
+.ny-count {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, var(--line));
+  padding: clamp(16px, 2.4vw, 26px);
+  background:
+    radial-gradient(520px 220px at 88% -20%, rgba(255, 209, 102, .2), transparent 72%),
+    linear-gradient(160deg, var(--panel), var(--panel-2));
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ny-count::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--gold), color-mix(in srgb, var(--gold) 25%, transparent));
+}
+
+.ny-count-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ny-count-head .ny-title { flex: 0 1 auto; }
+
+.ny-clock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 14px);
+  width: min(100%, 540px);
+}
+
+.ny-unit {
+  min-width: 0;
+  padding: 10px 6px 8px;
+  text-align: center;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--gold) 26%, var(--line));
+  background: color-mix(in srgb, var(--panel-3) 70%, transparent);
+}
+
+.ny-unit b {
+  display: block;
+  font-size: clamp(26px, 5.2vw, 40px);
+  line-height: 1.05;
+  font-weight: 850;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
+}
+
+.ny-unit span {
+  display: block;
+  margin-top: 2px;
+  font-size: clamp(11px, 1.4vw, 13px);
+  color: var(--muted);
+}
+
+.ny-count-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ny-count-done b {
+  font-size: clamp(22px, 4.4vw, 32px);
+  font-weight: 850;
+  color: var(--gold);
+}
+
+.ny-count-done span { color: var(--muted); font-size: 13.5px; }
+
+/* ---------- ٢) حصيلة السنة (الكارت) ---------- */
+.ny-recap { display: grid; gap: 10px; }
+
+.ny-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+  background:
+    radial-gradient(600px 260px at 92% -30%, rgba(255, 209, 102, .22), transparent 70%),
+    radial-gradient(500px 300px at 4% 108%, rgba(255, 209, 102, .1), transparent 72%),
+    linear-gradient(165deg, var(--panel), var(--panel-2) 60%, var(--panel));
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.ny-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ny-card-year {
+  margin: 0;
+  font-size: clamp(30px, 5.4vw, 44px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -.6px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-card-crown {
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1;
+  color: var(--gold);
+  filter: drop-shadow(0 6px 14px rgba(255, 209, 102, .35));
+}
+
+.ny-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.ny-cell {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel-3) 55%, transparent);
+  display: grid;
+  gap: 3px;
+}
+
+.ny-cell .ny-k {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.ny-cell .ny-v {
+  font-size: clamp(15px, 2.2vw, 18px);
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.ny-cell .ny-v.gold { color: var(--gold); }
+
+.ny-cell .ny-v.ltr { direction: ltr; text-align: right; unicode-bidi: plaintext; }
+
+.ny-card-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--gold) 28%, var(--line));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ny-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ny-empty {
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--line-2);
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* ---------- ٤) أوسمة المناسبة ---------- */
+.ny-badges { display: grid; gap: 10px; }
+
+.ny-badge-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.ny-badge {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.ny-badge .ny-badge-ico {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 20px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+}
+
+.ny-badge .ny-badge-txt { min-width: 0; display: grid; gap: 2px; }
+
+.ny-badge .ny-badge-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ny-badge .ny-badge-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.ny-badge.is-open {
+  border-color: color-mix(in srgb, var(--gold) 46%, var(--line));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--gold) 12%, var(--panel)), var(--panel));
+}
+
+.ny-badge.is-locked { opacity: .62; }
+.ny-badge.is-locked .ny-badge-ico { filter: grayscale(1); }
+
+/* ---------- ٥) أهداف ٢٠٢٧ ---------- */
+.ny-goals {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: clamp(14px, 2.2vw, 20px);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ny-goal-form {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ny-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ny-chip {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease);
+}
+
+.ny-chip:hover { border-color: var(--accent); }
+.ny-chip.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: var(--accent-ink);
+}
+
+.ny-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 140px);
+  gap: 10px;
+  align-items: end;
+}
+
+.ny-field { display: grid; gap: 5px; min-width: 0; }
+
+.ny-field label { font-size: 11.5px; color: var(--muted); }
+
+.ny-field input {
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.ny-field input:focus { outline: none; border-color: var(--accent); }
+
+.ny-goal-live { display: grid; gap: 8px; min-width: 0; }
+
+.ny-goal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.ny-goal-name { font-size: 15px; font-weight: 800; }
+
+.ny-goal-num { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.ny-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-3) 80%, transparent);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.ny-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width .5s var(--ease);
+}
+
+.ny-goal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ny-goal-pct { font-size: 12px; color: var(--gold); font-weight: 800; }
+
+/* ---------- ٣) الألعاب النارية على الرقعة ---------- */
+.ny-fw {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* ---------- إعدادات ---------- */
+.ny-set-row .ny-set-flag {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--gold);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line));
+}
+
+/* ---------- شاشة صغيرة ---------- */
+@media (max-width: 560px) {
+  .ny-fields { grid-template-columns: 1fr; }
+  .ny-card-foot { justify-content: flex-start; }
+  .ny-clock { width: 100%; }
+}
+
+@media (max-width: 400px) {
+  .ny-unit { padding: 8px 4px 6px; }
+  .ny-unit b { font-size: 24px; }
+}
+
+/* احترام إعداد الحركة الأقل */
+@media (prefers-reduced-motion: reduce) {
+  .ny-bar i { transition: none; }
+  .ny-chip { transition: none; }
+}
+
+/* زرار الانتقال من العدّاد للكارت */
+.ny-count-actions { display: flex; flex-wrap: wrap; gap: 8px; }

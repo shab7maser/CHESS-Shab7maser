@@ -1,0 +1,90 @@
+/* ============================================================================
+   css/piecesounds.css — ستايل قسم «أصوات القطع» في الإعدادات (ملف جديد واحد).
+   بيمشي على توكنات الموقع نفسها (--panel / --line / --accent) فبيظبط في
+   الوضعين الفاتح والغامق، وبيتظبط على ٣٩٠ / ٧٦٨ / ١٠٢٤ / ١٣٦٦ / ١٩٢٠.
+   مفيش عرض ثابت، ومفيش سكرول أفقي.
+   ============================================================================ */
+
+.tm-sound-group {
+  min-width: 0;
+}
+
+.tm-sound-group .tm-set-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 0 10px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.tm-set-sub {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tm-packrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  min-width: 0;
+}
+
+.tm-testrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  min-width: 0;
+}
+
+.tm-testrow2 {
+  margin-top: 8px;
+}
+
+.tm-chip {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tm-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel-2));
+}
+
+.tm-chip:active {
+  transform: scale(.97);
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel-2));
+}
+
+@media (max-width: 940px) {
+  .tm-sound-group .tm-set-head { padding: 12px 0 8px; }
+  .tm-set-sub { font-size: 11.5px; }
+  .tm-chip { font-size: 12.5px; padding: 10px 12px; min-height: 40px; }
+}
+
+@media (max-width: 430px) {
+  .tm-packrow { gap: 6px; }
+  .tm-chip { padding: 10px 10px; }
+}
+
+/* على الموبايل الضيق: الأربع مجموعات ٢×٢ عشان مفيش سيب واحد لوحده */
+@media (max-width: 520px) {
+  .tm-packrow { gap: 8px; }
+  .tm-packrow .chip { flex: 1 1 calc(50% - 4px); text-align: center; }
+}

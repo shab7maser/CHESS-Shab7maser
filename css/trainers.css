@@ -1,0 +1,85 @@
+/* ============ تدريب متقدم — تحدي الألغاز / عينك على الرقعة / خمّن النقلة ============ */
+.tr-page { max-width: 980px; }
+.tr-head { margin-bottom: 12px; }
+.tr-back { margin-bottom: 6px; font-size: 13px; }
+
+.tr-main { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 860px) {
+  .tr-main { grid-template-columns: auto 300px; justify-content: center; }
+}
+
+.tr-board { width: min(480px, 62vh); aspect-ratio: 1 / 1; margin: 0 auto; }
+.tr-board .board-host { width: 100%; height: 100%; }
+@media (max-width: 859px) {
+  .tr-board { width: min(100%, 62vh); }
+}
+
+.tr-side { min-width: 0; }
+.tr-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tr-card-title { font-weight: 750; font-size: 15px; }
+.tr-times { margin: 0; }
+.tr-go { width: 100%; justify-content: center; }
+.tr-note { font-size: 12.5px; color: var(--muted); text-align: center; }
+
+.tr-hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.tr-stat {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 8px 4px; display: flex; flex-direction: column; gap: 2px;
+}
+.tr-lab { font-size: 11.5px; color: var(--muted); }
+.tr-val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.tr-status { font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+.tr-status.good { color: var(--accent); font-weight: 650; }
+.tr-status.bad { color: var(--danger); font-weight: 650; }
+.tr-status .tr-why { font-weight: 450; color: var(--text); }
+
+.tr-qmeta { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tr-question { font-size: 17px; font-weight: 780; line-height: 1.5; }
+.tr-opts { display: flex; flex-direction: column; gap: 8px; }
+.tr-opt {
+  font: inherit; font-size: 15px; font-weight: 700; text-align: center;
+  padding: 11px 12px; border-radius: 12px;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text);
+  cursor: pointer; transition: .16s var(--ease);
+}
+.tr-opt:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.tr-opt:disabled { cursor: default; opacity: .9; }
+.tr-opt.ok { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.tr-opt.bad { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.tr-why { margin-top: 6px; font-size: 13px; line-height: 1.8; }
+.tr-why-lab {
+  display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--accent);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 8px; margin-inline-end: 4px;
+}
+.tr-foot { display: flex; justify-content: flex-end; }
+.tr-next { min-width: 110px; justify-content: center; }
+
+.tr-end { align-items: center; text-align: center; gap: 6px; padding: 22px 16px; }
+.tr-end-lab { font-size: 12.5px; letter-spacing: .3px; color: var(--muted); }
+.tr-end-score { font-size: 52px; font-weight: 850; line-height: 1.05; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tr-end-of { font-size: 24px; color: var(--muted); font-weight: 700; }
+.tr-end-sub { font-size: 13.5px; color: var(--muted); }
+.tr-end-best { font-size: 14px; margin-top: 4px; }
+.tr-new { font-size: 12.5px; color: var(--gold); font-weight: 750; }
+.tr-end-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+
+/* الإجابة على الرقعة */
+.sq.tr-ok { box-shadow: inset 0 0 0 4px var(--accent); }
+.sq.tr-bad { box-shadow: inset 0 0 0 4px var(--danger); }
+.sq.tr-ok::after, .sq.tr-bad::after {
+  content: ""; position: absolute; inset: 0;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.sq.tr-bad::after { background: color-mix(in srgb, var(--danger) 26%, transparent); }
+
+@media (max-width: 620px) {
+  .tr-card { padding: 13px; }
+  .tr-question { font-size: 16px; }
+  .tr-end-score { font-size: 44px; }
+  .tr-opt { padding: 12px; }
+}

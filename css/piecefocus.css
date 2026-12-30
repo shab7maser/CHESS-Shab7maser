@@ -1,0 +1,203 @@
+/* «عدة الرقعة» — ستايل الصفحتين الجداد (إحصاءات القطع + بطاقة اللاعب)
+   ووضع التركيز. ملف مستقل، بيستخدم متغيرات الثيم اللي في app.css بس. */
+
+/* ================= صفحة الإحصاءات ================= */
+.pf-page { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.pf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pf-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  max-width: 100%;
+}
+.pf-chip b { color: var(--text); font-weight: 800; }
+
+.pf-sec {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  min-width: 0;
+}
+.pf-sec-t { margin: 0; font-size: 17px; font-weight: 800; }
+.pf-sec-s { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.pf-rows { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.pf-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  min-width: 0;
+}
+.pf-glyph { font-size: 20px; line-height: 1; color: var(--accent); text-align: center; }
+.pf-name {
+  font-weight: 700; font-size: 14px; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pf-val { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-val small { font-weight: 600; font-size: 11.5px; color: var(--muted); margin-inline-start: 4px; }
+
+.pf-bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  overflow: hidden;
+}
+.pf-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(to left, var(--accent), var(--accent-2));
+}
+
+.pf-none { margin: 0; font-size: 13px; color: var(--muted); }
+
+.pf-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 28px 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+}
+.pf-empty .btn { min-height: 42px; }
+
+/* ================= صفحة البطاقة ================= */
+.pf-card-page { align-items: center; }
+.pf-card-page .page-head { width: 100%; }
+
+.pf-card-wrap { display: grid; place-items: center; width: 100%; }
+.pf-card-wrap canvas {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 20px;
+  background: #0b0f14;
+  box-shadow: var(--shadow), 0 0 0 1px var(--line-2);
+}
+
+.pf-card-actions { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; max-width: 420px; }
+.pf-card-actions .btn { flex: 1 1 160px; min-width: 0; }
+
+.pf-hint { margin: 0; font-size: 12.5px; color: var(--muted); max-width: 460px; text-align: center; }
+
+/* لينكات الإحصاءات القديمة */
+.pf-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-links .btn { flex: 1 1 170px; min-width: 0; }
+
+/* ================= وضع التركيز ================= */
+body.pf-focus {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #05080c;
+}
+body.pf-focus .bg-deco,
+body.pf-focus .topbar,
+body.pf-focus .site-footer,
+body.pf-focus .game-side,
+body.pf-focus .toasts { display: none !important; }
+
+body.pf-focus > #view { height: 100%; min-height: 0; overflow: hidden; }
+
+body.pf-focus .page.game-page {
+  max-width: none;
+  height: 100dvh;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  animation: none;
+}
+body.pf-focus .game-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+}
+body.pf-focus .game-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px;
+  gap: 4px;
+}
+body.pf-focus .board-wrap { flex: 1 1 auto; min-height: 0; }
+
+body.pf-focus .pbar,
+body.pf-focus .pbar.active {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 2px 10px;
+  justify-content: center;
+  min-height: 0;
+}
+body.pf-focus .pbar .pdot,
+body.pf-focus .pbar .pname,
+body.pf-focus .pbar .pbadge { display: none; }
+body.pf-focus .pbar .clock {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text);
+}
+body.pf-focus .pbar .clock.low { color: var(--danger); }
+
+/* زرار الخروج — هو الحاجة الوحيدة حوالين الرقعة */
+.pf-exit {
+  position: fixed;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 260;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(10, 14, 20, .74);
+  color: #e8eef5;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  max-width: calc(100vw - 20px);
+}
+.pf-exit:hover { background: rgba(24, 34, 46, .92); }
+.pf-exit-k {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: #b9c6d4;
+}
+
+.pf-exit-x { font-size: 14px; line-height: 1; }
+
+@media (max-width: 620px) {
+  /* على الموبايل الزرار بيبقى أيقونة صغيرة، عشان مايغطّيش ساعة الخصم */
+  .pf-exit { padding: 0; width: 36px; height: 36px; justify-content: center; gap: 0; }
+  .pf-exit-t, .pf-exit-k { display: none; }
+  .pf-sec { padding: 13px; }
+  .pf-sec-t { font-size: 16px; }
+  .pf-row { padding: 8px 10px; }
+  .pf-exit { top: 8px; inset-inline-end: 8px; }
+  body.pf-focus .pbar .clock { font-size: 18px; }
+}

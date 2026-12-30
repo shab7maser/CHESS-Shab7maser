@@ -1,0 +1,85 @@
+/* «شرح الموقع» — the line under a page title and the settings block that lists
+   every section. Only .sd-* names are used, so nothing else on the site is
+   affected: the line reuses the site's own .page-sub typography and adds a
+   readable width, and the block reuses .set-group / .set-lab. */
+
+.sd-sub {
+  max-width: 68ch;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* ---------- the settings block ---------- */
+.sd-group { padding: 14px 16px 10px; }
+.sd-group .sd-head { padding: 0 0 10px; border-bottom: 1px solid var(--line-1, rgba(127,127,127,.18)); margin-bottom: 10px; }
+
+.sd-grp { border: 0; margin: 0 0 8px; padding: 0; }
+.sd-grp > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  background: var(--panel-2, rgba(127,127,127,.08));
+  border: 1px solid var(--line-1, rgba(127,127,127,.18));
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.sd-grp > summary::-webkit-details-marker { display: none; }
+.sd-grp > summary:hover { border-color: var(--accent, #34d399); }
+.sd-grp[open] > summary { border-color: var(--accent, #34d399); }
+.sd-ic { font-size: 15px; line-height: 1; opacity: .85; flex: 0 0 auto; }
+.sd-n {
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--panel-3, rgba(127,127,127,.14));
+  border-radius: 999px;
+  padding: 2px 8px;
+  flex: 0 0 auto;
+}
+
+.sd-rows { display: grid; gap: 6px; padding: 8px 2px 2px; }
+.sd-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid transparent;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.sd-row:hover, .sd-row:focus-visible {
+  background: var(--panel-2, rgba(127,127,127,.08));
+  border-color: var(--line-2, rgba(127,127,127,.28));
+  outline: none;
+}
+.sd-g { font-size: 16px; line-height: 1.35; opacity: .8; text-align: center; }
+.sd-tx { min-width: 0; }
+.sd-tx b { display: block; font-size: 13.8px; font-weight: 700; margin-bottom: 3px; color: var(--text); }
+.sd-tx span { display: block; font-size: 12.8px; line-height: 1.75; color: var(--muted); }
+.sd-go {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent, #34d399);
+  white-space: nowrap;
+  align-self: center;
+  padding-inline-start: 4px;
+}
+
+/* phones: the icon column would squeeze the text, so it drops out and the
+   link moves to the end of the row */
+@media (max-width: 560px) {
+  .sd-group { padding: 12px 10px 8px; }
+  .sd-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .sd-g { display: none; }
+  .sd-tx span { font-size: 12.4px; }
+}

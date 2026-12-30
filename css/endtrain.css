@@ -1,0 +1,198 @@
+/* «تدريب إضافي» — ستايل الحزمة: النهايات المتولّدة، كارت الكوتش اليومي،
+   والتلميح البصري (إطار نابض + سهم). كل الألوان من متغيّرات الموقع عشان
+   الثيمات الفاتح والغامق يشتغلوا زي ما هما. */
+
+/* ============ صفحة القسم ============ */
+.et-page { --et-gap: 14px; }
+
+.et-hero { margin-bottom: 18px; }
+.et-h1 { font-size: 26px; margin: 0 0 6px; font-weight: 800; letter-spacing: -.2px; }
+.et-sub { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; line-height: 1.6; }
+
+.et-bar {
+  height: 8px; border-radius: 99px; background: var(--panel-3);
+  overflow: hidden; margin-bottom: 8px;
+}
+.et-bar > i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width .5s var(--ease);
+}
+.et-bar-lab { color: var(--muted); font-size: 13px; font-weight: 650; }
+
+.et-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--et-gap);
+  margin-bottom: 18px;
+}
+.et-card {
+  display: flex; gap: 12px; align-items: stretch; text-align: start;
+  font: inherit; color: var(--text); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: var(--r-md); padding: 12px;
+  transition: .18s var(--ease); min-width: 0;
+}
+.et-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow); }
+.et-card.is-done { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.et-card-board { flex: 0 0 auto; width: 84px; }
+.et-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.et-card-title { font-weight: 800; font-size: 15px; }
+.et-card-sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.et-card-foot { margin-top: auto; font-size: 12px; font-weight: 700; color: var(--accent-2); }
+
+.et-mini {
+  display: grid; grid-template-columns: repeat(8, 1fr);
+  width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--line-2);
+}
+.et-mc { position: relative; display: block; }
+.et-mc.l { background: var(--board-light); }
+.et-mc.d { background: var(--board-dark); }
+.et-mc > svg { width: 100%; height: 100%; display: block; }
+
+/* ============ كارت الكوتش ============ */
+.et-coach {
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  padding: 14px;
+  box-shadow: var(--glow);
+  min-width: 0;
+}
+.et-coach.is-done { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.et-coach-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.et-badge {
+  font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.et-streak { font-size: 12.5px; font-weight: 700; color: var(--gold); }
+.et-coach-body { margin-bottom: 10px; }
+.et-tip { margin: 0 0 6px; font-size: 14px; line-height: 1.65; }
+.et-from { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.et-goal { margin: 0; color: var(--muted); font-size: 13px; }
+.et-coach-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.et-coach-btn { min-width: 0; }
+.et-done { font-size: 12.5px; font-weight: 700; color: var(--accent); }
+
+.et-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+.et-linkcard {
+  display: flex; gap: 12px; align-items: center; text-align: start;
+  font: inherit; color: var(--text); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: var(--r-md); padding: 14px; min-width: 0;
+  transition: .18s var(--ease);
+}
+.et-linkcard:hover { transform: translateY(-2px); border-color: var(--accent); }
+.et-link-glyph { font-size: 26px; line-height: 1; color: var(--accent); }
+.et-link-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.et-link-title { font-weight: 800; font-size: 15px; }
+.et-link-sub { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+/* ============ صفحة الوضع / الكوتش ============ */
+.et-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.et-back {
+  font: inherit; font-weight: 650; font-size: 13px; cursor: pointer;
+  color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2);
+  border-radius: 99px; padding: 6px 12px;
+}
+.et-back:hover { border-color: var(--accent); }
+.et-crumb { color: var(--muted); font-size: 12.5px; font-weight: 650; }
+
+.et-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 18px;
+  align-items: start;
+}
+.et-boardwrap {
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  min-width: 0;
+}
+.et-boardwrap .board-host { width: 100% !important; height: 100% !important; }
+
+.et-side {
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: var(--r-md); padding: 14px; min-width: 0;
+}
+.et-side-lab { font-size: 12px; font-weight: 800; color: var(--muted); }
+.et-levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.et-chip {
+  font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
+  padding: 7px 13px; border-radius: 99px;
+  border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text);
+  transition: .16s var(--ease);
+}
+.et-chip:hover { border-color: var(--accent); }
+.et-chip.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink); border-color: transparent;
+}
+.et-status {
+  font-size: 14px; font-weight: 650; line-height: 1.6;
+  padding: 10px 12px; border-radius: var(--r-sm);
+  background: var(--panel-2); border: 1px solid var(--line);
+  min-height: 44px;
+}
+.et-status.is-ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.et-status.is-bad { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.et-counter {
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  font-size: 12.5px; font-weight: 700; color: var(--muted);
+}
+.et-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.et-actions .btn { flex: 1 1 auto; }
+.et-rec { color: var(--gold); font-weight: 700; font-size: 13.5px; margin: 4px 0 0; }
+
+/* ============ التلميح البصري ============ */
+.et-hintlayer {
+  position: absolute; inset: 0; z-index: 9;
+  pointer-events: none;
+  animation: etHintIn .18s ease-out;
+}
+.et-hintlayer > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@keyframes etHintIn { from { opacity: 0; } to { opacity: 1; } }
+
+.et-hint-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: .075;
+  animation: etRing 1.05s ease-in-out infinite;
+}
+@keyframes etRing {
+  0%, 100% { stroke-opacity: .95; stroke-width: .07; }
+  50% { stroke-opacity: .35; stroke-width: .13; }
+}
+.et-hint-arrow {
+  stroke: var(--accent-2);
+  stroke-width: .085;
+  stroke-linecap: round;
+  animation: etArrow 1.05s ease-in-out infinite;
+}
+.et-hint-head { fill: var(--accent-2); animation: etArrow 1.05s ease-in-out infinite; }
+@keyframes etArrow { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+/* الرقعة لازم تكون مرجع للمستوى المطلق */
+.board-host, .pz-board { position: relative; }
+
+/* ============ موبايل ============ */
+@media (max-width: 940px) {
+  .et-layout { grid-template-columns: minmax(0, 1fr); }
+  .et-boardwrap { max-width: min(100%, 74vh); }
+}
+@media (max-width: 520px) {
+  .et-h1 { font-size: 22px; }
+  .et-sub { font-size: 13.5px; }
+  .et-grid { grid-template-columns: minmax(0, 1fr); }
+  .et-card-board { width: 72px; }
+  .et-home { grid-template-columns: minmax(0, 1fr); }
+  .et-boardwrap { max-width: 100%; }
+  .et-side { padding: 12px; }
+  .et-actions .btn { flex: 1 1 100%; }
+}

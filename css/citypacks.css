@@ -1,0 +1,284 @@
+/* ============================================================================
+   CITY LOOKS (v47) — the ground and the scene for «إسكندرية», «القاهرة»,
+   «الجيزة» and the rebuilt «الزجاجي».  The pieces live in js/citypacks.js.
+
+   The ground is not a flat 8x8 of two colours: every look is a material.
+   Alexandria  = fishing net pulled over sand, rope frame on a wooden pier
+   Cairo       = asphalt, painted road lines, neon rim
+   Giza        = golden sand with carved stone slabs and hieroglyphs
+   Glass       = separate glass panels with lit edges on a dark crystal bed
+   Everything is CSS and inline SVG: no images, no fonts, no network.
+   ============================================================================ */
+
+/* ---- the four piece sets: one <use> per set inside every piece svg ---- */
+svg[data-ps="alex"] .pz > use[data-s="alex"],
+svg[data-ps="cairo"] .pz > use[data-s="cairo"],
+svg[data-ps="giza"] .pz > use[data-s="giza"] { display: inline; }
+
+/* a rim so the dark figures keep their edge on their own ground */
+svg[data-ps="alex"], svg[data-ps="cairo"], svg[data-ps="giza"] {
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .34));
+}
+.pc-b svg[data-ps="alex"], .th-mini .pc-b svg[data-ps="alex"] {
+  filter: drop-shadow(0 0 1px rgba(226, 250, 255, .85)) drop-shadow(0 2px 2px rgba(0, 0, 0, .38));
+}
+.pc-b svg[data-ps="cairo"], .th-mini .pc-b svg[data-ps="cairo"] {
+  filter: drop-shadow(0 0 1.1px rgba(230, 250, 255, .9)) drop-shadow(0 2px 2px rgba(0, 0, 0, .4));
+}
+.pc-b svg[data-ps="giza"], .th-mini .pc-b svg[data-ps="giza"] {
+  filter: drop-shadow(0 0 1px rgba(255, 246, 220, .85)) drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
+}
+.pc-w svg[data-ps="cairo"], .th-mini .pc-w svg[data-ps="cairo"] {
+  filter: drop-shadow(0 0 1px rgba(10, 16, 20, .9)) drop-shadow(0 2px 2px rgba(0, 0, 0, .3));
+}
+/* the glass pieces are lit from inside */
+svg[data-ps="glass"] { filter: drop-shadow(0 0 2px rgba(120, 220, 255, .5)) drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.pc-b svg[data-ps="glass"], .th-mini .pc-b svg[data-ps="glass"] {
+  filter: drop-shadow(0 0 2.4px rgba(160, 240, 255, .65)) drop-shadow(0 2px 2px rgba(0, 0, 0, .4));
+}
+
+/* ============================================================================
+   1) إسكندرية — a fishing net pulled over sand, knots at every crossing,
+      the board stands on a wooden pier
+   ============================================================================ */
+[data-board="alex"] { --board-light: #f2e2bb; --board-dark: #0f6f8a; }
+[data-board="alex"] .board-host {
+  border-radius: 10px;
+  background-color: #ecdcb4;
+  background-image:
+    radial-gradient(circle at 0 0, rgba(104, 74, 34, .95) 0 1.7px, transparent 2.4px),
+    radial-gradient(circle at 100% 0, rgba(104, 74, 34, .95) 0 1.7px, transparent 2.4px),
+    repeating-linear-gradient(45deg, rgba(112, 82, 40, .62) 0 1.5px, transparent 1.5px 50%),
+    repeating-linear-gradient(-45deg, rgba(112, 82, 40, .62) 0 1.5px, transparent 1.5px 50%),
+    radial-gradient(140% 100% at 18% 0%, rgba(255, 250, 232, .85), transparent 62%),
+    linear-gradient(162deg, #f4e7c4 0%, #e6d0a2 55%, #d8bd8b 100%);
+  background-size: 12.5% 12.5%, 12.5% 12.5%, 12.5% 12.5%, 12.5% 12.5%, 100% 100%, 100% 100%;
+  box-shadow:
+    0 0 0 6px #7c5731, 0 0 0 7.5px #3f2812, 0 0 0 9px #8d6a44,
+    0 16px 34px rgba(0, 0, 0, .46), inset 0 0 0 1px rgba(255, 248, 226, .4);
+}
+[data-board="alex"] .sq { border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(118, 86, 42, .28); }
+[data-board="alex"] .sq-light,
+[data-board="alex"] .th-grid i,
+.th-mini[data-board="alex"] i { background-color: rgba(255, 247, 222, .30); }
+[data-board="alex"] .sq-dark,
+[data-board="alex"] .th-grid i.d,
+.th-mini[data-board="alex"] i.d { background-color: rgba(11, 84, 108, .30); }
+[data-board="alex"] .sq-light .coord { color: #6b4f22; }
+[data-board="alex"] .sq-dark .coord { color: #eaf7fb; }
+[data-board="alex"] .th-preview,
+.th-mini[data-board="alex"] {
+  background-color: #ecdcb4;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(112, 82, 40, .55) 0 1.2px, transparent 1.2px 50%),
+    repeating-linear-gradient(-45deg, rgba(112, 82, 40, .55) 0 1.2px, transparent 1.2px 50%),
+    linear-gradient(162deg, #f4e7c4, #ddc394);
+  background-size: 12.5% 12.5%, 12.5% 12.5%, 100% 100%;
+  box-shadow: 0 0 0 3px #7c5731, 0 8px 20px rgba(0, 0, 0, .35);
+}
+
+/* ============================================================================
+   2) القاهرة — asphalt with grit, painted road lines, a neon rim
+   ============================================================================ */
+[data-board="cairo"] { --board-light: #6c757a; --board-dark: #454c51; }
+[data-board="cairo"] .board-host {
+  border-radius: 5px;
+  background-color: #4b5258;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 20%, rgba(0, 0, 0, .11) 20% 31%, transparent 31% 69%, rgba(0, 0, 0, .11) 69% 80%, transparent 80% 100%),
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, .06) 0 1.5px, transparent 1.5px 4px),
+    repeating-linear-gradient(28deg, rgba(0, 0, 0, .14) 0 2px, transparent 2px 6px),
+    radial-gradient(120% 90% at 80% 0%, rgba(90, 210, 230, .16), transparent 62%),
+    linear-gradient(162deg, #5e666c 0%, #495056 58%, #363c41 100%);
+  background-size: 100% 100%;
+  box-shadow:
+    0 0 0 3px #171c20, 0 0 0 12px #2b3238, 0 0 0 13px #12171a,
+    0 0 30px rgba(45, 200, 225, .32), 0 16px 32px rgba(0, 0, 0, .55),
+    inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+[data-board="cairo"] .sq { border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+[data-board="cairo"] .sq-light,
+[data-board="cairo"] .th-grid i,
+.th-mini[data-board="cairo"] i { background-color: rgba(228, 236, 242, .17); }
+[data-board="cairo"] .sq-dark,
+[data-board="cairo"] .th-grid i.d,
+.th-mini[data-board="cairo"] i.d { background-color: rgba(4, 8, 11, .26); }
+[data-board="cairo"] .sq-light .coord { color: #cfd8dd; }
+[data-board="cairo"] .sq-dark .coord { color: #eaf2f6; }
+/* the painted lines: a solid edge and a dashed lane line along the asphalt */
+[data-board="cairo"] .board-grid,
+[data-board="cairo"] .th-grid {
+  background-image:
+    repeating-linear-gradient(90deg, rgba(247, 208, 74, .78) 0 18px, transparent 18px 38px),
+    repeating-linear-gradient(90deg, rgba(236, 242, 246, .5) 0 10px, transparent 10px 24px);
+  background-size: 100% 3px, 100% 2px;
+  background-position: 0 100%, 0 0;
+  background-repeat: no-repeat;
+}
+[data-board="cairo"] .th-preview,
+.th-mini[data-board="cairo"] {
+  background-color: #4b5258;
+  background-image:
+    repeating-linear-gradient(28deg, rgba(0, 0, 0, .16) 0 1.6px, transparent 1.6px 5px),
+    linear-gradient(162deg, #5e666c, #3a4045);
+  background-size: 100% 100%;
+  box-shadow: 0 0 0 3px #171c20, 0 0 0 5px #2b3238, 0 0 16px rgba(45, 200, 225, .25), 0 8px 20px rgba(0, 0, 0, .45);
+}
+
+/* ============================================================================
+   3) الجيزة — golden sand over carved stone slabs, hieroglyphs cut into it
+   ============================================================================ */
+[data-board="giza"] { --board-light: #f0d9a4; --board-dark: #b98d4d; }
+[data-board="giza"] .board-host {
+  border-radius: 8px;
+  background-color: #d9b573;
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2040%2040%27%3E%3Cg%20transform%3D%27translate%2820%2020%29%20scale%280.46%29%20translate%28-20%20-20%29%27%20fill%3D%27none%27%20stroke%3D%27%237d521f%27%20stroke-opacity%3D%270.26%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%279%27%20r%3D%272.6%27%2F%3E%3Cpath%20d%3D%27M11%2012v9M7.4%2015h7.2%27%2F%3E%3Cpath%20d%3D%27M26%206.5c3.4%200%205.4%202%205.4%204.6M26%2011.1c3.4%200%205.4-2%205.4-4.6M26%208.8h5.4%27%2F%3E%3Cpath%20d%3D%27M7%2028q3.2-4.4%206.4%200t6.4%200%27%2F%3E%3Cpath%20d%3D%27M24%2024.5h7l-1.2%204h-4.6z%27%2F%3E%3Cpath%20d%3D%27M25%2033.5l2.6%204%202.6-4z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20400%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%236a4718%27%20stroke-opacity%3D%270.22%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-6%2096%20L64%20108%20L118%2092%20L186%20116%20L262%2098%20L330%20122%20L406%20108%27%2F%3E%3Cpath%20d%3D%27M118%2092%20L128%20140%20L112%20176%27%2F%3E%3Cpath%20d%3D%27M262%2098%20L252%20150%20L268%20196%20L258%20236%27%2F%3E%3Cpath%20d%3D%27M-6%20262%20L58%20250%20L96%20268%20L150%20254%27%2F%3E%3Cpath%20d%3D%27M330%20122%20L322%20176%20L344%20214%20L336%20268%27%2F%3E%3Cpath%20d%3D%27M186%20116%20L196%20168%20L180%20210%20L192%20258%20L180%20306%27%2F%3E%3Cpath%20d%3D%27M-6%20340%20L70%20330%20L140%20348%20L210%20332%20L286%20352%20L360%20336%20L406%20344%27%2F%3E%3Cpath%20d%3D%27M96%20268%20L104%20316%20L92%20356%27%2F%3E%3Cpath%20d%3D%27M268%20236%20L286%20288%20L274%20336%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    radial-gradient(150% 110% at 16% 0%, rgba(255, 249, 224, .85), transparent 58%),
+    repeating-linear-gradient(74deg, rgba(146, 104, 44, .16) 0 1px, transparent 1px 7px),
+    linear-gradient(162deg, #eccd93 0%, #d5ac6a 52%, #bd914e 100%);
+  background-size: 100% 100%, 12.5% 12.5%, 100% 100%, 100% 100%, 100% 100%;
+  box-shadow:
+    0 0 0 7px #c19450, 0 0 0 8.5px #6a4718, 0 0 0 10px #a97e3e,
+    0 16px 32px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 244, 210, .45);
+}
+[data-board="giza"] .sq {
+  border-radius: 3px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 250, 226, .5), inset -1.5px -1.5px 0 rgba(96, 64, 20, .3);
+}
+[data-board="giza"] .sq-light,
+[data-board="giza"] .th-grid i,
+.th-mini[data-board="giza"] i { background-color: rgba(255, 243, 206, .58); }
+[data-board="giza"] .sq-dark,
+[data-board="giza"] .th-grid i.d,
+.th-mini[data-board="giza"] i.d { background-color: rgba(150, 106, 46, .42); }
+[data-board="giza"] .sq-light .coord { color: #7a5a24; }
+[data-board="giza"] .sq-dark .coord { color: #fdf4dc; }
+[data-board="giza"] .th-preview,
+.th-mini[data-board="giza"] {
+  background-color: #d9b573;
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%237d521f%27%20stroke-opacity%3D%270.30%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2714%27%20cy%3D%279%27%20r%3D%273%27%2F%3E%3Cpath%20d%3D%27M14%2013v16M9%2017h10%27%2F%3E%3Cpath%20d%3D%27M34%2012c5%200%208%203%208%207M34%2019c5%200%208-3%208-7M34%2015.5h8%27%2F%3E%3Cpath%20d%3D%27M8%2034h12l-2%206H10z%27%2F%3E%3Cpath%20d%3D%27M30%2033l4%208%204-8z%27%2F%3E%3Cpath%20d%3D%27M42%2034c4-3%209-3%2013%200c-4%203-9%203-13%200z%27%2F%3E%3Cpath%20d%3D%27M10%2046q4-6%208%200t8%200%27%2F%3E%3Cpath%20d%3D%27M34%2042v12M30%2047h8%27%2F%3E%3Cpath%20d%3D%27M50%2044l3%205%203-5%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    linear-gradient(162deg, #eccd93, #c79b57);
+  background-size: 25% 25%, 100% 100%;
+  box-shadow: 0 0 0 3px #c19450, 0 8px 20px rgba(0, 0, 0, .4);
+}
+
+/* ============================================================================
+   4) الزجاجي — separate glass panels on a dark crystal bed, lit edges
+   ============================================================================ */
+[data-board="glass"] { --board-light: rgba(232, 252, 255, .6); --board-dark: rgba(42, 104, 134, .55); }
+[data-board="glass"] .board-host {
+  border-radius: 14px;
+  background-color: #08202c;
+  background-image:
+    radial-gradient(130% 90% at 18% 0%, rgba(150, 235, 255, .24), transparent 60%),
+    radial-gradient(100% 80% at 88% 100%, rgba(110, 200, 255, .2), transparent 62%),
+    linear-gradient(162deg, #0e2c3c 0%, #071a25 60%, #04121a 100%);
+  box-shadow:
+    0 0 0 2px rgba(196, 242, 255, .55), 0 0 0 9px rgba(18, 62, 84, .6),
+    0 0 34px rgba(90, 220, 255, .3), 0 16px 34px rgba(0, 0, 0, .55),
+    inset 0 0 44px rgba(120, 220, 255, .14);
+}
+[data-board="glass"] .sq {
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(210, 248, 255, .45), inset 0 1.5px 2px rgba(255, 255, 255, .55);
+}
+[data-board="glass"] .sq-light,
+[data-board="glass"] .th-grid i,
+.th-mini[data-board="glass"] i {
+  background-color: rgba(222, 249, 255, .34);
+  background-image: linear-gradient(148deg, rgba(255, 255, 255, .6), rgba(150, 224, 250, .3) 48%, rgba(70, 160, 200, .26));
+}
+[data-board="glass"] .sq-dark,
+[data-board="glass"] .th-grid i.d,
+.th-mini[data-board="glass"] i.d {
+  background-color: rgba(12, 62, 88, .6);
+  background-image: linear-gradient(148deg, rgba(96, 190, 228, .34), rgba(14, 56, 80, .58) 58%, rgba(4, 20, 32, .68));
+}
+[data-board="glass"] .sq-light .coord { color: #4d8ba6; }
+[data-board="glass"] .sq-dark .coord { color: #dff6ff; }
+[data-board="glass"] .th-preview,
+.th-mini[data-board="glass"] {
+  background-color: #0b2532;
+  background-image:
+    radial-gradient(120% 90% at 20% 0%, rgba(150, 235, 255, .26), transparent 60%),
+    linear-gradient(162deg, #10303f, #05161f);
+  background-size: 100% 100%;
+  box-shadow: 0 0 0 2px rgba(196, 242, 255, .5), 0 0 16px rgba(90, 220, 255, .25), 0 8px 20px rgba(0, 0, 0, .5);
+}
+
+/* ============================================================================
+   5) the scene behind the page (inline SVG, see js/citypacks.js)
+   ============================================================================ */
+.city-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  display: none;
+  pointer-events: none;
+  z-index: 1;
+}
+html[data-board="alex"] #cityAlex,
+html[data-board="cairo"] #cityCairo,
+html[data-board="giza"] #cityGiza,
+html[data-board="glass"] #cityGlass { display: block; }
+html[data-theme="dark"] .city-scene { opacity: .82; }
+html[data-theme="classic"] .city-scene,
+html[data-theme="night"] .city-scene { opacity: .8; }
+html[data-theme="light"] .city-scene { opacity: .95; }
+@media (min-width: 900px) {
+  html[data-theme="dark"] .city-scene { opacity: .78; }
+}
+
+/* ============================================================================
+   6) settings: one card per city — pieces + ground + scene in one tap
+   ============================================================================ */
+.cp-row .cp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+}
+.cp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 6px 7px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform .15s var(--ease), border-color .15s var(--ease);
+}
+.cp-card:hover { transform: translateY(-1px); }
+.cp-card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 8px 20px rgba(0, 0, 0, .28);
+}
+.cp-mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  width: 100%;
+  max-width: 84px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.cp-mini.th-mini { max-width: 84px; }
+.cp-mini i { display: block; }
+.cp-mini .pc { width: 25%; height: 25%; pointer-events: none; }
+.cp-name { font-size: 11.5px; font-weight: 650; line-height: 1.2; text-align: center; }
+@media (max-width: 460px) {
+  .cp-row .cp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

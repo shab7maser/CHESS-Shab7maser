@@ -1,0 +1,348 @@
+/* «مدرب شخصي» + «قارن نفسك قبل شهر» — css/coachplus.css
+   ملف مستقل، بيستخدم متغيرات الثيم اللي في css/app.css بس
+   (--panel, --panel-2, --panel-3, --line, --line-2, --muted, --text,
+   --accent, --accent-2, --accent-ink, --gold, --danger, --r-md, --r-lg, --ease).
+   كل الكلاسات بتبدأ بـ cp- عشان ماتتعارضش مع أي حاجة موجودة.
+   القاعدة: صفر تمرير أفقي — كل حاجة min-width:0 وبتلف لو المساحة ضاقت. */
+
+/* ============ كارت المدرب ============ */
+.cp-card {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 15px 18px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(520px 180px at 100% 0%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--panel), var(--panel-2));
+  color: var(--text, inherit);
+  overflow: hidden;
+  animation: fadeUp .35s var(--ease);
+}
+.cp-card::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+}
+.cp-card.is-done::before { background: var(--accent); }
+
+.cp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin: 0 0 10px;
+}
+.cp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  color: var(--accent);
+  min-width: 0;
+}
+.cp-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+.cp-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.cp-body { min-width: 0; }
+.cp-title {
+  margin: 0 0 6px;
+  font-size: clamp(16.5px, 2.1vw, 20px);
+  line-height: 1.45;
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.cp-why {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--muted);
+  max-width: 66ch;
+  overflow-wrap: anywhere;
+}
+.cp-why-lab {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--accent-2);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 35%, transparent);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-inline-end: 4px;
+}
+
+/* الأرقام اللي اتبنت عليها المهمة */
+.cp-ev {
+  margin: 10px 0 0;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  min-width: 0;
+}
+.cp-ev > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+.cp-ev > summary::-webkit-details-marker { display: none; }
+.cp-ev > summary::before {
+  content: "▸";
+  font-size: 11px;
+  color: var(--accent);
+  transition: transform .18s var(--ease);
+}
+.cp-ev[open] > summary::before { transform: rotate(90deg); }
+.cp-ev > summary:hover { color: var(--text); }
+.cp-ev-body { margin-top: 8px; min-width: 0; }
+.cp-ev-head,
+.cp-ev-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.6em 4.6em;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12.5px;
+  min-width: 0;
+}
+.cp-ev-head {
+  color: var(--muted);
+  font-size: 11px;
+  border-bottom: 1px solid var(--line);
+}
+.cp-ev-head span:not(:first-child) { text-align: center; }
+.cp-ev-row + .cp-ev-row { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.cp-ev-lab { color: var(--muted); overflow-wrap: anywhere; }
+.cp-ev-now { text-align: center; font-weight: 800; color: var(--text); }
+.cp-ev-old { text-align: center; color: var(--muted); }
+
+/* الأزرار */
+.cp-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  min-width: 0;
+}
+.cp-btn {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  border-radius: 12px;
+  padding: 9px 16px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: .18s var(--ease);
+  max-width: 100%;
+}
+.cp-btn.go {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.cp-btn.go:hover { filter: brightness(1.06); }
+.cp-btn.ghost {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  border-color: var(--line-2);
+  color: var(--text);
+}
+.cp-btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+.cp-btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.cp-arw { font-size: 13px; }
+
+.cp-streak {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold, #fbbf24);
+  border: 1px solid color-mix(in srgb, var(--gold, #fbbf24) 32%, transparent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+/* الحالة المكتملة */
+.cp-done-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.cp-done-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 800;
+}
+.cp-done-box .cp-title { margin-top: 2px; }
+
+/* ============ قسم المقارنة ============ */
+.cp-cmp {
+  min-width: 0;
+  margin: 16px 0 4px;
+  padding: 15px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  animation: fadeUp .35s var(--ease);
+}
+.cp-cmp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin: 0 0 4px;
+}
+.cp-cmp-title {
+  margin: 0;
+  font-size: clamp(15.5px, 1.9vw, 18px);
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.cp-cmp-sub {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.cp-cmp-legend {
+  margin: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  opacity: .9;
+}
+.cp-cmp-grid { display: grid; gap: 0; min-width: 0; }
+.cp-cmp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 4.4em;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 0;
+  min-width: 0;
+}
+.cp-cmp-row + .cp-cmp-row { border-top: 1px solid var(--line); }
+.cp-cmp-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cp-cmp-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.cp-cmp-vals {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cp-cmp-now { font-size: 16px; font-weight: 800; color: var(--text); }
+.cp-cmp-old { font-size: 13px; font-weight: 600; color: var(--muted); }
+.cp-cmp-arw { font-size: 11px; line-height: 1; }
+.cp-cmp-arw.good { color: var(--accent); }
+.cp-cmp-arw.bad { color: var(--danger); }
+.cp-cmp-arw.flat { color: var(--muted); }
+.cp-cmp-diff {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border-radius: 9px;
+  padding: 3px 6px;
+  border: 1px solid var(--line-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cp-cmp-diff.good {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.cp-cmp-diff.bad {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 38%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+.cp-cmp-empty {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.cp-cmp-foot {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--muted);
+  opacity: .8;
+}
+
+/* ============ الشاشات الضيقة ============ */
+@media (max-width: 520px) {
+  .cp-card, .cp-cmp { padding: 13px 14px; border-radius: var(--r-md); }
+  .cp-cmp-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+  .cp-cmp-lab { grid-column: 1 / -1; }
+  .cp-cmp-diff { justify-self: end; }
+  .cp-ev-head, .cp-ev-row { grid-template-columns: minmax(0, 1fr) 4em 4em; font-size: 12px; }
+  .cp-btn { flex: 1 1 auto; justify-content: center; }
+  .cp-streak { order: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-card, .cp-cmp { animation: none; }
+}

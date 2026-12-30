@@ -514,6 +514,18 @@ body.game-mode .game-page { height: 100%; }
   letter-spacing: .5px;
 }
 .clock.low { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--panel-3)); }
+/* the increment that comes back after every move, e.g. +3 */
+.clock-inc {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.6;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  font-variant-numeric: tabular-nums;
+}
 
 .game-side {
   background: var(--panel);
@@ -877,6 +889,8 @@ svg[data-ps="night"] { filter: drop-shadow(0 0 4px rgba(140, 170, 255, .35)); }
 .hmoves { font-size: 12px; color: var(--muted); }
 .hist-empty { color: var(--muted); padding: 40px 0; text-align: center; }
 .hist-foot { margin-top: 16px; }
+.hist-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.hist-tools .btn { padding: 9px 14px; font-size: 13px; }
 
 /* ============ analysis ============ */
 .an-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -1063,3 +1077,206 @@ body.game-mode.analysis-mode .game-page { height: auto; }
 }
 /* the rank/file letters read too faintly on the dark boards */
 .coord { opacity: .82; }
+
+
+/* ============================================================================
+   STYLE PACK (pieces + boards + backgrounds) - added on top of the file.
+   Four new piece sets are drawn from scratch in js/pieces.js (different
+   shapes, not recolours); the board skins and the page backgrounds live here.
+   ============================================================================ */
+
+/* ---- new piece sets: each set is its own drawing ---- */
+svg[data-ps="round"] .pz > use[data-s="round"],
+svg[data-ps="carved"] .pz > use[data-s="carved"],
+svg[data-ps="marble"] .pz > use[data-s="marble"],
+svg[data-ps="line"] .pz > use[data-s="line"] { display: inline; }
+
+/* shadows, one per set, so the depth matches the drawing */
+svg[data-ps="round"] { filter: drop-shadow(0 3px 2px rgba(6, 12, 18, .32)); }
+svg[data-ps="carved"] { filter: drop-shadow(0 3px 3px rgba(38, 20, 4, .34)); }
+svg[data-ps="marble"] { filter: drop-shadow(0 3px 3px rgba(18, 28, 24, .3)); }
+svg[data-ps="line"] { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .16)); }
+
+/* the pale sets need a dark rim to read on the light squares */
+.pc-w svg[data-ps="round"], .pc-w svg[data-ps="carved"], .pc-w svg[data-ps="marble"] {
+  filter: drop-shadow(0 0 1.2px rgba(12, 22, 32, .9)) drop-shadow(0 2px 2px rgba(0, 0, 0, .22));
+}
+
+/* ---- new boards ---- */
+[data-board="round"]  { --board-light: #f5efe2; --board-dark: #a8bda7; }
+[data-board="carved"] { --board-light: #f1ddc2; --board-dark: #c9a173; }
+[data-board="marble"] { --board-light: #f6f7f3; --board-dark: #b3bdb4; }
+[data-board="line"]   { --board-light: #fbfbf8; --board-dark: #d7dee3; }
+
+/* light wood grain on the carved board */
+[data-board="carved"] .sq-light,
+[data-board="carved"] .th-grid i,
+[data-board="carved"] .th-mini i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%238a5a24%27%20stroke-opacity%3D%270.2%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M0%2017C18%2013%2034%2021%2052%2017%2070%2013%2084%2019%20100%2016%27%2F%3E%3Cpath%20d%3D%27M0%2049C18%2045%2034%2053%2052%2049%2070%2045%2084%2051%20100%2048%27%2F%3E%3Cpath%20d%3D%27M0%2081C18%2077%2034%2085%2052%2081%2070%2077%2084%2083%20100%2080%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="carved"] .sq-dark,
+[data-board="carved"] .th-grid i.d,
+[data-board="carved"] .th-mini i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%234a2c10%27%20stroke-opacity%3D%270.2%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M0%2017C18%2013%2034%2021%2052%2017%2070%2013%2084%2019%20100%2016%27%2F%3E%3Cpath%20d%3D%27M0%2049C18%2045%2034%2053%2052%2049%2070%2045%2084%2051%20100%2048%27%2F%3E%3Cpath%20d%3D%27M0%2081C18%2077%2034%2085%2052%2081%2070%2077%2084%2083%20100%2080%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* marble veins, soft and light on both squares */
+[data-board="marble"] .sq-light,
+[data-board="marble"] .th-grid i,
+[data-board="marble"] .th-mini i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%2378857a%27%20stroke-opacity%3D%270.3%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-8%2076C14%2064%2022%2050%2040%2042%2058%2034%2066%2020%2084%208%27%2F%3E%3Cpath%20d%3D%27M-6%2028C14%2034%2024%2046%2042%2050%2060%2054%2070%2068%2092%2072%27%2F%3E%3Cpath%20d%3D%27M30%20-8C34%2010%2031%2024%2041%2036%27%2F%3E%3Cpath%20d%3D%27M70%20108C68%2092%2074%2078%2068%2062%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="marble"] .sq-dark,
+[data-board="marble"] .th-grid i.d,
+[data-board="marble"] .th-mini i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23e8f1ea%27%20stroke-opacity%3D%270.3%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-8%2076C14%2064%2022%2050%2040%2042%2058%2034%2066%2020%2084%208%27%2F%3E%3Cpath%20d%3D%27M-6%2028C14%2034%2024%2046%2042%2050%2060%2054%2070%2068%2092%2072%27%2F%3E%3Cpath%20d%3D%27M30%20-8C34%2010%2031%2024%2041%2036%27%2F%3E%3Cpath%20d%3D%27M70%20108C68%2092%2074%2078%2068%2062%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* the line board: fine hairlines, no weight on the eyes */
+[data-board="line"] .sq-light,
+[data-board="line"] .th-grid i,
+[data-board="line"] .th-mini i {
+  background-color: var(--board-light);
+  background-image: repeating-linear-gradient(45deg, rgba(120, 140, 155, .16) 0 1px, transparent 1px 7px);
+}
+[data-board="line"] .sq-dark,
+[data-board="line"] .th-grid i.d,
+[data-board="line"] .th-mini i.d {
+  background-color: var(--board-dark);
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .3) 0 1px, transparent 1px 7px);
+}
+
+/* the round board is a quiet two-tone; just a hint of light in the corner */
+[data-board="round"] .sq-light,
+[data-board="round"] .th-grid i,
+[data-board="round"] .th-mini i {
+  background-image: radial-gradient(circle at 26% 22%, rgba(255, 255, 255, .5), transparent 70%);
+}
+
+/* ---- page backgrounds (settings -> خلفية الصفحة) ---- */
+html[data-pagebg="soft"] .bg-deco {
+  background:
+    radial-gradient(880px 620px at 10% -12%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 66%),
+    radial-gradient(760px 540px at 90% -2%, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 68%),
+    radial-gradient(700px 700px at 50% 108%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 66%);
+}
+html[data-pagebg="soft"] .bg-deco::after {
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 16%, transparent) 1.2px, transparent 1.7px);
+  background-size: 16px 16px;
+  background-position: 0 0;
+  opacity: 1;
+  mask-image: radial-gradient(circle at 50% 18%, black 18%, transparent 92%);
+}
+html[data-pagebg="grid"] .bg-deco {
+  background:
+    radial-gradient(1000px 620px at 18% -14%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 66%),
+    radial-gradient(700px 560px at 94% 6%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 68%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 62%);
+}
+html[data-pagebg="grid"] .bg-deco::after {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 0 0;
+  opacity: 1;
+  mask-image: radial-gradient(circle at 50% 20%, black 20%, transparent 94%);
+}
+html[data-pagebg="lines"] .bg-deco {
+  background:
+    radial-gradient(900px 560px at 78% -10%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 66%),
+    linear-gradient(200deg, var(--bg-2), var(--bg) 70%);
+}
+html[data-pagebg="lines"] .bg-deco::after {
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--text) 12%, transparent) 0 1.2px, transparent 1.2px 10px);
+  background-size: auto;
+  background-position: 0 0;
+  opacity: 1;
+  mask-image: radial-gradient(circle at 50% 24%, black 20%, transparent 92%);
+}
+
+/* ---- smoother motion: a short slide, a light pulse on a capture ---- */
+.pc { transition: transform .14s cubic-bezier(.22, .8, .3, 1), opacity .16s ease; }
+.pc-moved svg { animation: pzSlide .15s cubic-bezier(.22, .8, .3, 1); }
+.pc-gone svg { animation: pzCapture .17s ease-out both; }
+@keyframes pzSlide {
+  0% { transform: scale(.97); }
+  55% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes pzCapture {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.12); opacity: .85; }
+  100% { transform: scale(.72); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc { transition: none; }
+  .pc-moved svg, .pc-gone svg { animation: none; }
+}
+
+/* ============ player points ============ */
+.stat-points .stat-num { color: var(--accent); }
+.res-points { font-size: 14px; font-weight: 700; margin: 8px 0 2px; letter-spacing: .01em; }
+.res-points.up { color: var(--accent); }
+.res-points.down { color: var(--danger); }
+#btnGift { font-size: 12.5px; }
+.hpts { flex: 0 0 auto; align-self: center; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+.hpts.up { color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.hpts.down { color: var(--danger); background: color-mix(in srgb, var(--danger) 15%, transparent); }
+.pts-graph { width: 100%; height: 90px; display: block; margin: 6px 0 2px; }
+
+/* ============ logo picker (settings) ============ */
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+.logo-opt {
+  font: inherit; color: var(--muted); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 9px 4px 7px; border-radius: 13px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  transition: .16s var(--ease);
+}
+.logo-opt svg { display: block; width: 46px; height: 46px; }
+.logo-name { font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; }
+.logo-opt:hover { border-color: var(--accent); transform: translateY(-1px); }
+.logo-opt.on {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  color: var(--text);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+}
+@media (max-width: 520px) {
+  .logo-grid { grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .logo-opt { padding: 8px 2px 6px; }
+  .logo-opt svg { width: 40px; height: 40px; }
+  .logo-name { font-size: 10px; }
+}
+
+/* شريط التنقل كبر مع الصفحات الجديدة (مهام، تقرير، بطولة): يفضل في سطر واحد
+   ويصغر شويه على الشاشات المتوسطة، ولو لسه مش داخل بيسحب بالعرض بدل ما يكسر الصفحة */
+.nav { min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav button { flex: 0 0 auto; white-space: nowrap; }
+@media (min-width: 621px) and (max-width: 1500px) {
+  .nav { gap: 3px; }
+  .nav button { padding: 7px 9px; font-size: 13px; }
+  .brand-tag { display: none; }
+}

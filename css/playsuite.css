@@ -1,0 +1,178 @@
+/* «حزمة اللعب» (play suite) — styles for js/playsuite.js.
+   RTL first, works on 390px, uses the site's own theme tokens so both the
+   dark and the light theme (and every style pack) keep working. */
+
+.ps-hide { display: none !important; }
+
+/* ==================== 1) time control picker ==================== */
+.ps-time {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin: 0 0 14px;
+}
+.ps-time-head {
+  display: flex; align-items: baseline; gap: 10px;
+  justify-content: space-between; margin-bottom: 10px;
+}
+.ps-time-title { font-weight: 750; font-size: 14.5px; }
+.ps-time-val {
+  font-size: 12.5px; font-weight: 800; color: var(--accent);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.ps-time-groups { display: grid; gap: 8px; }
+.ps-tgroup { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; }
+.ps-tlab {
+  flex: 0 0 auto; width: 70px; white-space: nowrap;
+  font-size: 12px; font-weight: 650; color: var(--muted);
+}
+.ps-tchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-tchip {
+  font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
+  padding: 9px 13px; min-height: 34px;
+  border-radius: 999px; cursor: pointer;
+  background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line-2);
+  transition: background .16s var(--ease), border-color .16s var(--ease);
+}
+.ps-tchip:hover { border-color: var(--accent); }
+.ps-tchip.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink); border-color: transparent;
+}
+.ps-custom { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.ps-custom[hidden] { display: none; }
+.ps-custom label {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; color: var(--muted);
+}
+.ps-custom input {
+  width: 76px; padding: 7px 9px; border-radius: 10px;
+  border: 1px solid var(--line-2); background: var(--panel-2);
+  color: var(--text); font: inherit; font-size: 13.5px;
+}
+.ps-time-note { font-size: 11.5px; line-height: 1.55; color: var(--muted); margin-top: 9px; }
+
+/* ==================== 2) evaluation bar beside the board ==================== */
+.game-main > .ps-row {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: flex; align-items: stretch; justify-content: center; gap: 8px;
+}
+.ps-row > .board-wrap { flex: 1 1 auto; width: auto; min-width: 0; }
+.ps-row { justify-content: center; }
+.ps-eval {
+  flex: 0 0 auto; width: 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 1px 0;
+}
+.ps-eval-num {
+  font-size: 10px; font-weight: 800; line-height: 1.6;
+  font-variant-numeric: tabular-nums; direction: ltr;
+  min-width: 24px; text-align: center;
+  padding: 1px 3px; border-radius: 6px;
+  color: #f2f2ea; background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, .18);
+}
+.ps-eval-num.neg { color: #12140f; background: #e9e9e0; border-color: rgba(0, 0, 0, .18); }
+.ps-eval-track {
+  flex: 1 1 auto; min-height: 40px; width: 10px;
+  position: relative; overflow: hidden;
+  border-radius: 6px; background: #1b1b1b;
+  border: 1px solid var(--line-2);
+}
+.ps-eval-fill {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(#fdfdf8, #dcdcd2);
+  transition: height .28s var(--ease);
+}
+@media (min-width: 941px) {
+  .ps-time-groups { grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+}
+/* the inline pixel column fitBoard() writes would cut the bar off: let the
+   column breathe while the bar is on */
+@media (min-width: 941px) {
+  body.ps-eval-on .game-layout { grid-template-columns: minmax(0, 1fr) 320px !important; }
+}
+
+.ps-arrow {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 6;
+}
+.ps-arrow-line { stroke: rgba(52, 211, 153, .88); stroke-width: .135; stroke-linecap: round; }
+.ps-arrow-head { fill: rgba(52, 211, 153, .88); }
+[data-theme="light"] .ps-arrow-line { stroke: rgba(15, 157, 110, .9); }
+[data-theme="light"] .ps-arrow-head { fill: rgba(15, 157, 110, .9); }
+
+/* ==================== 3) beginner warning ==================== */
+/* it sits in the side panel (next to the board on a laptop, a floating strip
+   at the bottom of the phone screen), so it never hides the board itself */
+.ps-warn {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 9px 11px; border-radius: 12px;
+  font-size: 13px; line-height: 1.4; color: var(--text);
+  background: color-mix(in srgb, var(--gold) 20%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .34);
+  animation: ps-warn-in .18s var(--ease);
+  margin-bottom: 10px;
+}
+.ps-warn-ico { font-size: 14px; line-height: 1; }
+.ps-warn-txt { font-weight: 750; }
+.ps-warn-acts { margin-inline-start: auto; display: flex; gap: 6px; }
+.ps-warn .btn { padding: 7px 12px; font-size: 12.5px; min-height: 34px; }
+@keyframes ps-warn-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* ==================== 4) replay modal ==================== */
+.ps-replay-overlay .modal { width: min(520px, 100%); }
+.ps-replay {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  align-items: flex-start; justify-content: center;
+}
+.ps-rb-board {
+  position: relative; flex: 0 0 auto;
+  border-radius: 10px; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+.ps-rb-side { flex: 1 1 190px; min-width: 170px; display: flex; flex-direction: column; gap: 10px; }
+.ps-rb-move {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13px;
+}
+.ps-rb-num { color: var(--muted); font-variant-numeric: tabular-nums; direction: ltr; }
+.ps-rb-san { font-weight: 800; font-size: 15px; }
+.ps-rb-range {
+  width: 100%; height: 24px; margin: 0;
+  accent-color: var(--accent); cursor: pointer;
+}
+.ps-rb-row { display: flex; gap: 8px; }
+.ps-rb-row .btn { flex: 1 1 auto; }
+.ps-rb-speed { display: flex; gap: 6px; }
+.ps-rb-speed .ps-tchip { flex: 1 1 0; text-align: center; }
+
+/* ==================== 5) settings rows + clock cue ==================== */
+.ps-setgroup .set-hint { margin: -8px 0 10px; }
+.clock.ps-low { color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--panel-3)); }
+
+/* ==================== small screens ==================== */
+@media (max-width: 940px) {
+  .game-side .side-actions { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+  .ps-warn {
+    position: fixed; inset-inline: 8px; bottom: 10px; z-index: 70;
+    margin: 0; box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  }
+}
+@media (max-width: 620px) {
+  .ps-time { padding: 11px 12px; }
+  .ps-tlab { width: 66px; font-size: 11px; }
+  .ps-tchip { padding: 8px 11px; font-size: 12.5px; }
+  .ps-eval { width: 22px; }
+  .ps-eval-track { width: 8px; }
+  .ps-eval-num { font-size: 9px; min-width: 21px; }
+  .ps-warn { inset-inline: 6px; bottom: 8px; padding: 8px 9px; font-size: 12.5px; }
+  .ps-warn .btn { padding: 6px 10px; font-size: 12px; }
+  .ps-rb-side { flex-basis: 100%; }
+}

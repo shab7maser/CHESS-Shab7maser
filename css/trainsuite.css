@@ -1,0 +1,205 @@
+/* ============================================================================
+   trainsuite.css — حزمة «التدريب الذكي» (مدرّب الافتتاحيات + التمارين +
+   ورقة التدريب + مات ٣ اليومي + خطة الأسبوع). كل الكلاسات بادئتها ts-
+   عشان مفيش تعارض مع أي ملف تاني في الموقع.
+   ========================================================================== */
+
+.ts-page { max-width: 1040px; }
+.ts-head { margin-bottom: 14px; }
+.ts-back { margin-bottom: 4px; font-size: 13px; }
+.ts-dim { color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.ts-note {
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r-md);
+  padding: 12px 14px; font-size: 13.5px; line-height: 1.8; color: var(--muted); margin-bottom: 14px;
+}
+.ts-statline { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+
+.ts-cards {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  align-items: start;
+}
+.ts-span2 { grid-column: span 2; }
+@media (max-width: 720px) { .ts-span2 { grid-column: span 1; } }
+
+.ts-card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  min-width: 0;
+}
+.ts-card-title { font-weight: 750; font-size: 15px; }
+
+/* ---------- أنواع الأخطاء ---------- */
+.ts-typelist { display: flex; flex-direction: column; gap: 9px; }
+.ts-type-row {
+  display: grid; align-items: center; gap: 8px;
+  grid-template-columns: minmax(74px, auto) minmax(0, 1fr) auto auto;
+}
+.ts-type-name { font-size: 13.5px; font-weight: 650; white-space: nowrap; }
+.ts-type-bar {
+  height: 8px; border-radius: 99px; background: var(--panel-3); overflow: hidden; display: block;
+}
+.ts-type-bar > i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+.ts-type-n { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.ts-type-go { padding: 6px 10px; font-size: 12px; }
+@media (max-width: 430px) {
+  .ts-type-row { grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: auto; }
+  .ts-type-bar { grid-column: 1 / -1; }
+  .ts-type-n { grid-column: 1 / 2; }
+  .ts-type-go { grid-column: 2 / 3; grid-row: 1 / 2; }
+}
+
+/* ---------- خطة الأسبوع ---------- */
+.ts-plan { display: flex; flex-direction: column; gap: 6px; }
+.ts-plan-row {
+  display: grid; align-items: center; gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 7px 9px; font-size: 12.5px;
+}
+.ts-plan-row.today { border-color: var(--accent); box-shadow: var(--glow); }
+.ts-plan-row.done { opacity: .62; }
+.ts-plan-day { color: var(--muted); white-space: nowrap; }
+.ts-plan-type { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-plan-n { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ts-plan-tick {
+  font: inherit; font-size: 11.5px; padding: 3px 8px; border-radius: 8px;
+  border: 1px solid var(--line-2); background: transparent; color: var(--muted); cursor: pointer;
+}
+.ts-plan-tick:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- كارت الخطة في الرئيسية ---------- */
+.ts-homeplan {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: start;
+  margin: 14px 0 0; padding: 13px 16px; cursor: pointer; font: inherit;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-lg);
+  color: var(--text);
+}
+.ts-homeplan:hover { border-color: var(--accent); }
+.ts-hp-title { font-size: 12px; color: var(--muted); }
+.ts-hp-line { font-size: 14.5px; font-weight: 700; }
+
+/* ---------- مدرّب الافتتاحيات (جوه صفحة اللعب) ---------- */
+.ts-coach {
+  margin-top: 8px; padding: 9px 12px; border-radius: 12px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.7; color: var(--muted);
+}
+.ts-coach.book { border-color: color-mix(in srgb, var(--accent) 34%, transparent); }
+.ts-coach.left { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.ts-coach-title { font-weight: 700; color: var(--text); font-size: 12.5px; margin-bottom: 2px; }
+.ts-coach-line { color: var(--text); }
+.ts-coach.left .ts-coach-title { color: var(--gold); }
+.ts-coach-line.ts-dim { color: var(--muted); }
+
+/* ---------- التمارين ---------- */
+.ts-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ts-chips .chip b { font-weight: 800; margin-inline-start: 3px; }
+.ts-ex-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 860px) {
+  .ts-ex-grid { grid-template-columns: auto 320px; justify-content: center; }
+}
+.ts-board { width: min(480px, 62vh); aspect-ratio: 1 / 1; margin: 0 auto; }
+.ts-board .board-host { width: 100%; height: 100%; }
+@media (max-width: 859px) { .ts-board { width: min(100%, 62vh); } }
+.ts-side { min-width: 0; }
+.ts-ex-num { font-size: 12px; color: var(--muted); }
+.ts-ex-ask { font-weight: 750; font-size: 15px; line-height: 1.6; }
+.ts-ex-from { font-size: 12.5px; color: var(--muted); }
+.ts-status { font-size: 13.5px; line-height: 1.85; color: var(--muted); min-height: 1em; }
+.ts-status.good { color: var(--accent); }
+.ts-status.good b { color: var(--accent); }
+.ts-status.bad { color: var(--danger); }
+.ts-status b { font-weight: 750; }
+.ts-ex-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ts-ex-actions .btn { flex: 1 1 130px; justify-content: center; }
+
+/* ---------- ورقة التدريب ---------- */
+.ts-sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.ts-print-hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.ts-sheet {
+  background: #ffffff; color: #14181d;
+  border-radius: 14px; padding: 26px 24px; border: 1px solid var(--line-2);
+  box-shadow: var(--shadow);
+  font-size: 13px; line-height: 1.75;
+}
+.ts-sheet-head { border-bottom: 2px solid #0f9d6e; padding-bottom: 10px; margin-bottom: 14px; }
+.ts-sheet-brand { font-size: 12px; color: #0f9d6e; font-weight: 700; letter-spacing: .3px; }
+.ts-sheet-title { font-size: 22px; font-weight: 800; margin: 2px 0; }
+.ts-sheet-meta { font-size: 12px; color: #5b6673; }
+.ts-sheet-h {
+  font-size: 15px; font-weight: 800; margin: 18px 0 8px; padding-bottom: 4px;
+  border-bottom: 1px solid #e3e7ec; color: #14181d;
+}
+.ts-sheet-table { width: 100%; border-collapse: collapse; }
+.ts-sheet-table td { padding: 7px 6px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+.ts-td-n { width: 22px; color: #8b96a2; font-variant-numeric: tabular-nums; }
+.ts-td-type { width: 92px; }
+.ts-td-mv { width: 110px; }
+.ts-td-why { font-size: 12.5px; }
+.ts-sheet .ts-dim { color: #5b6673; }
+.ts-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  background: #eef1f4; color: #3d4854; white-space: nowrap;
+}
+.ts-tag-fork { background: #e6f4ff; color: #0b5f8a; }
+.ts-tag-pin { background: #f1ecff; color: #4b3391; }
+.ts-tag-hang { background: #fff2e0; color: #8a5300; }
+.ts-tag-check { background: #ffe9e9; color: #8f2020; }
+.ts-tag-material { background: #e9f7ee; color: #1d6b3a; }
+.ts-sheet-exgroup { margin-bottom: 12px; }
+.ts-sheet-extype { font-weight: 800; font-size: 13px; margin: 6px 0; }
+.ts-sheet-exlist { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.ts-sheet-ex { display: flex; gap: 10px; align-items: flex-start; border: 1px solid #e6eaef; border-radius: 10px; padding: 8px; }
+.ts-sheet-extxt { font-size: 12px; min-width: 0; }
+.ts-mini { display: grid; grid-template-columns: repeat(8, 1fr); width: 96px; flex: 0 0 96px; border-radius: 6px; overflow: hidden; border: 1px solid #d7dde4; }
+.ts-mc { aspect-ratio: 1 / 1; display: block; position: relative; }
+.ts-mc.l { background: #f0d9b5; }
+.ts-mc.d { background: #b58863; }
+.ts-mc svg { width: 100%; height: 100%; display: block; }
+.ts-sheet-foot { margin-top: 18px; font-size: 11px; color: #8b96a2; text-align: center; }
+.ts-sheet .ts-plan-row { background: #f7f9fb; border-color: #e6eaef; color: #14181d; }
+.ts-sheet .ts-plan-day, .ts-sheet .ts-plan-n { color: #5b6673; }
+
+/* ---------- الطباعة ---------- */
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, body { background: #fff !important; }
+  .topbar, #site-footer, .toasts, .no-print, .bg-deco { display: none !important; }
+  .ts-page { max-width: none; }
+  .ts-sheet-page { padding: 0; }
+  .ts-sheet {
+    box-shadow: none; border: none; border-radius: 0; padding: 0; margin: 0;
+    font-size: 11.5pt; line-height: 1.6;
+  }
+  .ts-sheet-h { page-break-after: avoid; }
+  .ts-sheet-ex, .ts-sheet-table tr, .ts-plan-row { page-break-inside: avoid; }
+  .ts-sheet-table td { padding: 5px 4px; }
+  .ts-mini { width: 78px; flex-basis: 78px; }
+}
+
+/* ---------- الورقة على الموبايل: صفوف مكدّسة بدل جدول مضغوط ---------- */
+@media (max-width: 560px) {
+  .ts-sheet { padding: 18px 14px; font-size: 12.5px; }
+  .ts-sheet-title { font-size: 19px; }
+  .ts-sheet-table tr {
+    display: grid; gap: 4px 8px;
+    grid-template-columns: auto 1fr;
+    padding: 9px 0; border-bottom: 1px solid #eef1f4;
+  }
+  .ts-sheet-table td { display: block; padding: 0; border: none; width: auto; }
+  .ts-td-n { grid-column: 1; grid-row: 1; font-weight: 800; color: #8b96a2; }
+  .ts-td-type { grid-column: 2; grid-row: 1; }
+  .ts-td-mv { grid-column: 1 / -1; grid-row: 2; }
+  .ts-td-why { grid-column: 1 / -1; grid-row: 3; }
+  .ts-sheet-ex { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ts-mini { width: 100%; max-width: 132px; flex: none; }
+  .ts-sheet-exlist { grid-template-columns: minmax(0, 1fr); }
+  .ts-sheet-meta { font-size: 11.5px; }
+  .ts-plan-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .ts-plan-tick { font-size: 11px; }
+}

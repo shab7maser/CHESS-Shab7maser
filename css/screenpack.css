@@ -1,0 +1,213 @@
+/* «ملء الشاشة + شكل التابلت» — v74
+   كل حاجة هنا متحوّطة تحت html.sp-* (كلاسات بيحطها js/screenpack.js) أو تحت
+   كلاسات الموقع نفسها (.game-page/.game-side/...) وجوه الشاشة دي بس، عشان
+   مفيش قاعدة قديمة تتغير ولا حاجة على الصفحة تتحرك من غير ما نطلبها.
+   مفيش أي مكتبة ولا ملف خارجي. */
+
+/* ============ ١) زرار ملء الشاشة + شريط الأدوات في الفول سكرين ============ */
+
+/* الزرار بيدخل جوه .side-actions (نفس شكل أزرار اللعب) عشان يبان أصلي */
+.side-actions .sp-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 650;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+.side-actions .sp-fs-btn .sp-ico { font-size: 15px; line-height: 1; }
+html.sp-fs .side-actions .sp-fs-btn { background: var(--panel-3); }
+
+/* الشريط اللي بيطلع في الفول سكرين مكان الشريط الجانبي المخفي */
+.sp-fsbar { display: none; }
+
+html.sp-fs .sp-fsbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 4px 2px 0;
+  flex-wrap: wrap;
+}
+.sp-fsbar .sp-fsbar-btn {
+  flex: 1 1 auto;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.sp-fsbar .sp-fsbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sp-fsbar .sp-fsbar-btn:active { transform: scale(.98); }
+.sp-fsbar .sp-fsbar-btn { white-space: nowrap; }
+.sp-fsbar .sp-fsbar-btn.sp-exit { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); border-color: transparent; }
+
+/* ============ ٢) ملء الشاشة ============ */
+html.sp-fs, html.sp-fs body { height: 100%; overflow: hidden; }
+
+/* الشريط العلوي والفوتر والشريط الجانبي كله برة الشاشة */
+html.sp-fs .topbar,
+html.sp-fs .site-footer,
+html.sp-fs .game-side { display: none !important; }
+
+html.sp-fs body.game-mode .page.game-page {
+  max-width: none;
+  padding: 0 !important;
+  height: 100dvh;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+html.sp-fs .game-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+  /* fitBoard بيكتب أعمدة inline؛ إحنا عايزين عمود واحد بس */
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+html.sp-fs .game-main { height: 100%; gap: 6px; }
+html.sp-fs .pbar { padding: 4px 10px; font-size: 13px; border-radius: 10px; }
+html.sp-fs .sp-fsbar .sp-fsbar-btn { min-height: 40px; }
+html.sp-fs .clock { font-size: 15px; padding: 2px 10px; }
+
+/* في الفول سكرين الأفقي: شريط الأدوات يقف جنب الرقعة (شمال في RTL) عشان
+   الرقعة تاخد الطول كله، والمساحة الفاضية جنبها بتستحمل الشريط */
+@media (min-width: 900px) and (orientation: landscape) {
+  html.sp-fs .game-main { position: relative; }
+  html.sp-fs .sp-fsbar {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    width: 136px;
+    padding: 0;
+    gap: 6px;
+  }
+  html.sp-fs .sp-fsbar .sp-fsbar-btn { width: 100%; flex: 0 0 auto; }
+  html.sp-fs .board-wrap { padding-inline-end: 144px; }
+}
+
+/* ============ ٣) شكل التابلت (٧٦٨–١١٨٠) ============ */
+html.sp-tablet .topbar-inner { padding: 8px 12px; gap: 10px; }
+html.sp-tablet .brand-tag { display: none; }
+html.sp-tablet .brand-text { display: none; }
+html.sp-tablet .nav { gap: 4px; }
+html.sp-tablet .nav button { padding: 9px 11px; font-size: 13.5px; }
+html.sp-tablet .icon-btn,
+html.sp-tablet .theme-btn { width: 40px; height: 40px; }
+
+/* أزرار أوضح للمس */
+html.sp-tablet .side-actions .btn,
+html.sp-tablet .side-actions .sp-fs-btn { min-height: 46px; font-size: 14.5px; }
+html.sp-tablet .game-side .btn { min-height: 44px; }
+html.sp-tablet .chip { min-height: 40px; }
+
+/* الرقعة تاخد أكبر مساحة ممكنة: بندخل الأشرطة والبادينج */
+html.sp-tablet body.game-mode .page.game-page { padding: 10px; }
+html.sp-tablet .pbar { padding: 6px 10px; font-size: 13px; }
+html.sp-tablet .game-main { gap: 6px; }
+
+/* التابلت الرأسي: الشريط الجانبي تحت الرقعة، فبنخليه رفيع */
+@media (max-width: 940px) {
+  html.sp-tablet .game-side { padding: 8px 10px; gap: 4px 8px; }
+  html.sp-tablet .side-status { font-size: 12.5px; }
+  html.sp-tablet .moves { max-height: 56px; }
+  html.sp-tablet .side-actions { gap: 6px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  html.sp-tablet .side-actions .btn,
+  html.sp-tablet .side-actions .sp-fs-btn { padding: 8px 3px; font-size: 12px; min-height: 42px; }
+  html.sp-tablet .side-actions .sp-fs-btn .sp-ico { font-size: 13px; }
+}
+
+/* على الشاشات العريضة الشريط الجانبي عمودين، فالزرار ياخد سطر كامل */
+@media (min-width: 941px) {
+  .side-actions .sp-fs-btn { grid-column: 1 / -1; }
+}
+
+/* التابلت الأفقي: رقعة يمين + لوحة تحكم شمال (RTL: العمود الأول يمين) */
+@media (min-width: 941px) {
+  html.sp-tablet .game-layout { gap: 14px; }
+  html.sp-tablet .game-side { padding: 14px; }
+}
+
+/* ============ ٤) مفتاح «تكبير الرقعة على التابلت» ============ */
+html.sp-zoom.sp-tablet body.game-mode .page.game-page { padding: 6px; }
+html.sp-zoom.sp-tablet .pbar { padding: 4px 10px; font-size: 12.5px; }
+html.sp-zoom.sp-tablet .game-side { padding: 6px 8px; gap: 4px 8px; }
+html.sp-zoom.sp-tablet .moves-wrap { display: none; }
+html.sp-zoom.sp-tablet .side-actions .btn,
+html.sp-zoom.sp-tablet .side-actions .sp-fs-btn { min-height: 40px; }
+html.sp-zoom.sp-tablet .takeback-note { display: none; }
+
+/* السويتش في الإعدادات: نفس شكل باقي الصفوف */
+.set-row.sp-setrow .set-lab { flex: 1 1 auto; min-width: 0; }
+.set-row.sp-setrow .set-hint { margin-top: 4px; }
+
+/* ============ ٥) الشاشات القصيرة (موبايل أفقي / ارتفاع صغير) ============ */
+/* هنا كان اللعب بيكسر: الرقعة بتاخد صفر مساحة لأن الشريط الجانبي واخد الطول كله */
+html.sp-short body.game-mode .page.game-page { padding: 6px 8px; }
+html.sp-short .game-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 32%) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  gap: 8px;
+}
+html.sp-short .game-main { grid-row: 1; grid-column: 1; gap: 4px; }
+html.sp-short .game-side {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  max-height: 100%;
+  overflow: auto;
+}
+html.sp-short .game-side .side-head { display: none; }
+html.sp-short .moves-wrap { display: none; }
+html.sp-short .takeback-note { display: none; }
+html.sp-short .side-actions { grid-template-columns: 1fr 1fr; gap: 5px; }
+html.sp-short .side-actions .btn,
+html.sp-short .side-actions .sp-fs-btn { padding: 6px 4px; font-size: 12px; min-height: 34px; }
+html.sp-short .pbar { padding: 3px 8px; font-size: 12px; border-radius: 9px; }
+html.sp-short .clock { font-size: 13px; padding: 1px 8px; }
+html.sp-short body.game-mode .topbar { display: none; }
+html.sp-short .topbar-inner { padding: 6px 8px; gap: 8px; }
+html.sp-short .brand-text { display: none; }
+html.sp-short .nav button { padding: 6px 8px; font-size: 12px; }
+
+/* في الفول سكرين على شاشة قصيرة: شريط الأدوات يبقى سطر واحد رفيع */
+html.sp-fs.sp-short .sp-fsbar { padding-top: 4px; gap: 6px; flex-wrap: nowrap; }
+html.sp-fs.sp-short .sp-fsbar .sp-fsbar-btn { min-height: 36px; font-size: 12px; padding: 0 6px; }
+
+/* ============ ٦) الشاشات العريضة: تخطيط اللعب مظبوط ============ */
+@media (min-width: 941px) {
+  body.game-mode .page.game-page { padding-top: 12px; padding-bottom: 8px; }
+  html.sp-tablet .pbar,
+  body.game-mode .pbar { padding: 6px 12px; font-size: 13.5px; }
+  body.game-mode .clock { font-size: 16px; padding: 2px 11px; }
+}
+
+/* احترام تقليل الحركة */
+@media (prefers-reduced-motion: reduce) {
+  .side-actions .sp-fs-btn, .sp-fsbar .sp-fsbar-btn { transition: none !important; }
+}

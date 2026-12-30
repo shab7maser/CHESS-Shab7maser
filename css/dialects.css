@@ -1,0 +1,127 @@
+/* ============================================================================
+   DIALECTS + FOLK LOOKS (v44) — the two new dialects (فلاحي / صعيدي) and the
+   two looks they bring with them: «أرض الفلاحين» and «أرض الصعايدة», plus the
+   «جلابية» piece sets (js/folkpacks.js).  Everything here is CSS and inline
+   SVG: no images, no web fonts, no network.  Loaded last, so it only adds.
+   ============================================================================ */
+
+/* ---- pieces: the two galabeya sets only show on their own name ---- */
+svg[data-ps="galabeya"] .pz > use[data-s="galabeya"],
+svg[data-ps="galabeyasd"] .pz > use[data-s="galabeyasd"] { display: inline; }
+
+/* a rim so neither colour sinks into the green / earth squares */
+.pc-b svg[data-ps="galabeya"], .pc-b svg[data-ps="galabeyasd"],
+.th-mini .pc-b svg[data-ps="galabeya"], .th-mini .pc-b svg[data-ps="galabeyasd"] {
+  filter: drop-shadow(0 0 0.9px rgba(255, 252, 235, .55)) drop-shadow(0 2px 2px rgba(0, 0, 0, .4));
+}
+.pc-w svg[data-ps="galabeya"], .pc-w svg[data-ps="galabeyasd"],
+.th-mini .pc-w svg[data-ps="galabeya"], .th-mini .pc-w svg[data-ps="galabeyasd"] {
+  filter: drop-shadow(0 0 1px rgba(24, 20, 10, .85)) drop-shadow(0 2px 2px rgba(0, 0, 0, .22));
+}
+
+/* ============================================================================
+   1) أرض الفلاحين — wheat light square, field green dark square
+   ============================================================================ */
+[data-board="farm"] { --board-light: #ecd9a6; --board-dark: #5d8043; }
+[data-board="farm"] .sq-light,
+[data-board="farm"] .th-grid i,
+.th-mini[data-board="farm"] i {
+  background-color: #ecd9a6;
+  background-image:
+    linear-gradient(158deg, #f6e8c2 0%, #e7d19a 62%, #dfc78d 100%),
+    repeating-linear-gradient(112deg, rgba(122, 96, 40, .10) 0 1px, transparent 1px 7px);
+  background-blend-mode: normal, multiply;
+}
+[data-board="farm"] .sq-dark,
+[data-board="farm"] .th-grid i.d,
+.th-mini[data-board="farm"] i.d {
+  background-color: #5d8043;
+  background-image:
+    linear-gradient(158deg, #6d9350 0%, #557a3d 62%, #4a6c34 100%),
+    repeating-linear-gradient(112deg, rgba(18, 40, 14, .16) 0 1px, transparent 1px 8px);
+  background-blend-mode: normal, multiply;
+}
+[data-board="farm"] .sq-light .coord { color: #6d5322; }
+[data-board="farm"] .sq-dark .coord { color: #eef6df; }
+/* the earth the board stands on: a furrowed soil rim hugging the board */
+[data-board="farm"] .board-host {
+  box-shadow: 0 0 0 8px #6f4c2c, 0 0 0 9px #3f2a14, 0 14px 30px rgba(0, 0, 0, .42),
+    inset 0 0 0 1px rgba(255, 236, 196, .18);
+  border-radius: 6px;
+}
+[data-board="farm"] .th-preview,
+.th-mini[data-board="farm"] {
+  background-color: #6f4c2c;
+  background-image: linear-gradient(180deg, rgba(255, 236, 196, .18), rgba(60, 38, 18, .36));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* ============================================================================
+   2) أرض الصعايدة — desert sand light square, earth dark square, green sprigs
+   ============================================================================ */
+[data-board="saidi"] { --board-light: #f1e2bd; --board-dark: #8a5f38; }
+[data-board="saidi"] .sq-light,
+[data-board="saidi"] .th-grid i,
+.th-mini[data-board="saidi"] i {
+  background-color: #f1e2bd;
+  background-image:
+    linear-gradient(158deg, #faf0d2 0%, #ecd9ab 60%, #e3ce9b 100%),
+    repeating-linear-gradient(74deg, rgba(120, 88, 42, .11) 0 1px, transparent 1px 9px);
+  background-blend-mode: normal, multiply;
+}
+[data-board="saidi"] .sq-dark,
+[data-board="saidi"] .th-grid i.d,
+.th-mini[data-board="saidi"] i.d {
+  background-color: #8a5f38;
+  background-image:
+    radial-gradient(120% 90% at 18% 12%, rgba(86, 122, 52, .34), transparent 62%),
+    radial-gradient(90% 70% at 88% 92%, rgba(46, 92, 34, .3), transparent 60%),
+    linear-gradient(158deg, #9a6d42 0%, #835934 60%, #744e2d 100%),
+    repeating-linear-gradient(74deg, rgba(28, 58, 20, .26) 0 1px, transparent 1px 10px);
+  background-blend-mode: normal, multiply;
+}
+[data-board="saidi"] .sq-light .coord { color: #7a5a2c; }
+[data-board="saidi"] .sq-dark .coord { color: #fdf3dd; }
+[data-board="saidi"] .board-host {
+  box-shadow: 0 0 0 8px #7d5836, 0 0 0 9px #3b2510, 0 14px 30px rgba(0, 0, 0, .42),
+    inset 0 0 0 1px rgba(255, 240, 210, .18);
+  border-radius: 6px;
+}
+[data-board="saidi"] .th-preview,
+.th-mini[data-board="saidi"] {
+  background-color: #7d5836;
+  background-image: linear-gradient(180deg, rgba(255, 240, 210, .2), rgba(58, 36, 16, .36));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* ============================================================================
+   3) the village / desert scene behind the page (inline SVG, see js/dialects.js)
+   ============================================================================ */
+.folk-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  overflow: visible;
+}
+html[data-board="farm"] .folk-scene,
+html[data-board="saidi"] .folk-scene { display: block; }
+html[data-board="farm"] #folkFarm,
+html[data-board="saidi"] #folkSaid { display: inline; }
+#folkFarm, #folkSaid { display: none; }
+.folk-scene { color: #7d9a63; opacity: .42; }
+html[data-theme="light"] .folk-scene { color: #5b7042; opacity: .34; }
+html[data-theme="classic"] .folk-scene,
+html[data-theme="dark"] .folk-scene { color: #9dbe86; opacity: .4; }
+html[data-board="saidi"] .folk-scene { color: #c9a86d; opacity: .45; }
+html[data-theme="light"] .folk-scene,
+html[data-theme="flat"] .folk-scene,
+html[data-theme="desert"] .folk-scene,
+html[data-theme="ice"] .folk-scene,
+html[data-theme="stone"] .folk-scene { color: #7d6a44; opacity: .36; }
+.folk-scene .thin { fill: none; stroke: currentColor; stroke-width: 2.0; stroke-linecap: round; stroke-linejoin: round; }
+.folk-scene .fillsoft { fill: currentColor; fill-opacity: .12; stroke: currentColor; stroke-width: 2.0; stroke-linejoin: round; }

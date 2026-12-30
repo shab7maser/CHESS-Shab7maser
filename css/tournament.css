@@ -1,0 +1,89 @@
+/* «بطولة الأسبوع» — ٨ أماكن خروج المغلوب */
+.page.ko-page { display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; max-width: 1100px; }
+
+.ko-head { display: flex; flex-direction: column; gap: 6px; }
+.ko-head h1 { margin: 0; font-size: 26px; }
+.ko-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.ko-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ko-pill {
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.ko-pill-gold { color: #f2c14e; border-color: color-mix(in srgb, #f2c14e 45%, transparent); }
+
+.ko-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border-radius: var(--r-lg);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.ko-card.ko-live { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ko-card.ko-won { border-color: color-mix(in srgb, #f2c14e 55%, transparent); }
+.ko-card.ko-lost { border-color: color-mix(in srgb, #ef7a6b 40%, transparent); }
+.ko-badge {
+  align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px; padding: 3px 10px;
+}
+.ko-big { font-size: 34px; line-height: 1; }
+.ko-card-t { font-size: 17px; font-weight: 800; }
+.ko-card-s { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+.ko-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+/* ---------- الجدول ---------- */
+.ko-bracket { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); padding: 14px; }
+.ko-rounds { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.ko-round { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ko-round-t { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .2px; }
+.ko-pairs { display: flex; flex-direction: column; gap: 8px; }
+
+.ko-pair {
+  border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  background: var(--panel-2); display: flex; flex-direction: column;
+}
+.ko-pair.is-you { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.ko-pair.is-live { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.ko-pair.is-done { opacity: .92; }
+
+.ko-slot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; min-width: 0; }
+.ko-slot + .ko-slot { border-top: 1px solid var(--line); }
+.ko-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ko-lv {
+  flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 7px;
+}
+.ko-slot.is-you .ko-name { color: var(--accent); }
+.ko-slot.is-win { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ko-slot.is-win .ko-name { font-weight: 800; }
+.ko-slot.is-lose .ko-name { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ko-slot.is-empty .ko-name { color: var(--muted); }
+
+.ko-champ {
+  border: 1px dashed var(--line-2); border-radius: 14px; padding: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  text-align: center; min-width: 0;
+}
+.ko-champ.is-empty { opacity: .6; }
+.ko-trophy { font-size: 26px; line-height: 1; }
+.ko-champ-n { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.ko-foot { margin: 0; font-size: 12px; color: var(--muted); }
+
+/* النتيجة جوه مودال نهاية الماتش */
+.ko-res-win { color: #f2c14e; font-weight: 800; margin: 8px 0 0; }
+.ko-res-out { color: #ef7a6b; font-weight: 700; margin: 8px 0 0; }
+.ko-res-next { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+
+/* شاشة أوسع: تلات دورات + الكأس جنب بعض */
+@media (min-width: 820px) {
+  .ko-rounds { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(120px, .8fr); align-items: start; }
+  .ko-round:nth-child(2) .ko-pairs { justify-content: space-around; height: 100%; }
+  .ko-round:nth-child(3) .ko-pairs { justify-content: center; height: 100%; }
+  .ko-rounds > .ko-round { height: 100%; }
+  .ko-champ { align-self: center; }
+}
+@media (min-width: 820px) and (max-width: 1100px) {
+  .ko-name { font-size: 12.5px; }
+}

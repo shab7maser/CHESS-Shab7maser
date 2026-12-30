@@ -1,0 +1,172 @@
+/* ============================================================================
+   variants — تنسيق أوضاع اللعب البديلة وتحدي نفس الوضع.
+   كل الكلاسات بادئتها vx- عشان مفيش تعارض مع أي ملف تاني في الموقع.
+   ========================================================================== */
+.vx-page { max-width: 1080px; margin: 0 auto; }
+.vx-page .page-head, .vx-cards, .vx-setup, .vx-sec { max-width: 900px; margin-inline: auto; }
+.vx-page .page-title { margin-bottom: 4px; }
+
+/* ---------- كروت الأوضاع ---------- */
+.vx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.vx-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 12px 12px 14px; border-radius: var(--r-md); text-align: start;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  cursor: pointer; transition: border-color .18s var(--ease), transform .18s var(--ease), background .18s var(--ease);
+  min-width: 0;
+}
+.vx-card:hover { transform: translateY(-1px); border-color: var(--line-2); }
+.vx-card.on { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); box-shadow: var(--glow); }
+.vx-card-g { font-size: 22px; line-height: 1; color: var(--accent); }
+.vx-card-t { font-weight: 800; font-size: 15px; }
+.vx-card-d { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- الإعداد ---------- */
+.vx-setup { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.vx-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.vx-row-go { gap: 8px; }
+.vx-lab { font-size: 12.5px; color: var(--muted); font-weight: 700; flex: 0 0 auto; }
+.vx-setup .chip-row, .vx-fen-row .chip-row { flex-wrap: wrap; }
+
+/* ---------- الأقسام ---------- */
+.vx-sec { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; }
+.vx-sec-t { margin: 0 0 4px; font-size: 15.5px; }
+.vx-sec-s { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.vx-fen {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 46px;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2);
+  border-radius: 10px; padding: 9px 10px; font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.6; direction: ltr; text-align: left; margin-bottom: 8px;
+}
+.vx-fen-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; min-width: 0; }
+.vx-code-in {
+  flex: 1 1 200px; min-width: 0; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 10px; font-size: 12.5px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.vx-out { margin-top: 10px; min-width: 0; }
+.vx-out:empty { display: none; }
+.vx-wait { background: var(--panel-2); border: 1px dashed var(--line-2); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.7; }
+.vx-link {
+  margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--panel-3);
+  font-size: 11.5px; word-break: break-all; direction: ltr; text-align: left;
+  font-family: ui-monospace, Menlo, Consolas, monospace; max-height: 90px; overflow: auto;
+}
+.vx-err { background: color-mix(in srgb, var(--danger) 12%, transparent); border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent); color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 13px; line-height: 1.7; }
+
+/* ---------- المقارنة ---------- */
+.vx-cmp { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.vx-cmp-v { font-weight: 800; font-size: 14px; margin-bottom: 8px; color: var(--accent); }
+.vx-cmp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.vx-cmp-row:first-of-type { border-top: 0; }
+.vx-cmp-l { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-cmp-r { font-weight: 800; }
+.vx-cmp-r.win { color: var(--accent); }
+.vx-cmp-r.loss { color: var(--danger); }
+.vx-cmp-m { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- آخر الأوضاع ---------- */
+.vx-recent { display: flex; flex-direction: column; gap: 6px; }
+.vx-rec {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px 10px; color: var(--text); cursor: pointer; text-align: start; font-size: 13px;
+}
+.vx-rec:hover { border-color: var(--line-2); }
+.vx-rec-r { font-weight: 800; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line-2); }
+.vx-rec-r.win { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.vx-rec-r.loss { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.vx-rec-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-rec-m { font-size: 11.5px; color: var(--muted); }
+
+/* ---------- شاشة المباراة ---------- */
+.vx-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.vx-headmain { min-width: 0; flex: 1 1 auto; }
+.vx-title { display: flex; align-items: center; gap: 7px; font-size: 16px; min-width: 0; }
+.vx-title b { font-size: 17px; }
+.vx-glyph { color: var(--accent); font-size: 19px; line-height: 1; }
+.vx-lv { font-size: 11px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); padding: 1px 7px; border-radius: 99px; white-space: nowrap; }
+.vx-status { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.vx-icon { flex: 0 0 auto; padding: 6px 10px; min-width: 38px; }
+
+.vx-head { max-width: 880px; margin-inline: auto; }
+.vx-grid { display: grid; grid-template-columns: minmax(0, 560px) 300px; gap: 14px; align-items: start; justify-content: center; }
+.vx-main { --vxw: min(100%, 58vh, 520px); display: flex; flex-direction: column; gap: 8px; min-width: 0; align-items: center; }
+.vx-main .pbar { width: var(--vxw); max-width: 100%; }
+.vx-boardwrap { display: grid; place-items: center; width: var(--vxw); max-width: 100%; min-width: 0; }
+.vx-page .vx-board { width: var(--vxw); height: auto; aspect-ratio: 1 / 1; max-width: 100%; }
+
+.vx-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.vx-movehead { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 700; }
+.vx-live { color: var(--accent); font-size: 10px; }
+.vx-moves { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; max-height: 240px; overflow-y: auto; font-size: 13px; min-height: 44px; }
+.vx-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 8px 0; }
+.vx-mrow { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding: 2px 0; align-items: center; }
+.vx-mn { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.vx-ms { padding: 2px 6px; border-radius: 6px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vx-ms.on { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 700; }
+.vx-ms-empty { opacity: 0; }
+.vx-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vx-actions .btn { padding: 8px 6px; font-size: 12.5px; }
+.vx-ctrl { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.vx-ctrl .btn { padding: 7px 12px; font-size: 12.5px; }
+
+.vx-ck { margin-inline-start: auto; font-size: 11px; font-weight: 800; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); border-radius: 99px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+
+/* ---------- مربعات التل ---------- */
+.sq.vx-hill::before {
+  content: ""; position: absolute; inset: 14%;
+  border-radius: 7px; border: 2px dashed color-mix(in srgb, var(--gold) 85%, transparent);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- نتيجة المباراة ---------- */
+.vx-res {
+  border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--panel);
+  padding: 12px 14px; margin-bottom: 12px;
+}
+.vx-res.win { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.vx-res.loss { border-color: color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 7%, var(--panel)); }
+.vx-res-t { font-size: 19px; font-weight: 900; }
+.vx-res-s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.vx-res-n, .vx-res-mine { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.vx-res-a { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.vx-code {
+  margin-top: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px;
+  color: var(--muted); word-break: break-all; direction: ltr; text-align: left;
+}
+
+/* ---------- صفحة التحدي ---------- */
+.vx-chal-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px; }
+.vx-chal-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
+.vx-chal-rule { font-size: 12.5px; color: var(--muted); line-height: 1.7; margin: 6px 0 10px; }
+.vx-chal-board { display: grid; place-items: center; margin-bottom: 10px; }
+.vx-chal-board .vx-board { width: min(100%, 46vh, 380px); height: auto; aspect-ratio: 1 / 1; }
+.vx-chal-res { font-size: 13px; margin-bottom: 10px; }
+.vx-chal-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- السجل ---------- */
+.vx-hbadge {
+  display: inline-block; font-size: 10.5px; font-weight: 800; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 99px; padding: 0 7px; margin-inline-end: 6px; vertical-align: middle;
+}
+
+/* ---------- الموبايل ---------- */
+@media (max-width: 900px) {
+  .vx-grid { grid-template-columns: minmax(0, 1fr); }
+  .vx-main { --vxw: min(100%, 74vw, 440px); }
+  .vx-moves { max-height: 168px; }
+  .vx-side { max-width: 560px; margin-inline: auto; width: 100%; }
+}
+@media (max-width: 560px) {
+  .vx-cards { grid-template-columns: minmax(0, 1fr); }
+  .vx-card { flex-direction: row; align-items: center; gap: 10px; }
+  .vx-card-d { font-size: 11.5px; }
+  .vx-main { --vxw: 100%; }
+  .vx-sec { padding: 11px; }
+  .vx-head { gap: 6px; }
+  .vx-title { font-size: 14.5px; }
+  .vx-title b { font-size: 15px; }
+}

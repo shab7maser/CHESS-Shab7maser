@@ -1,0 +1,195 @@
+/* «لغز اليوم» — كارت اللغز في الصفحة الرئيسية + نافذة حل على رقعة حقيقية.
+   ألوان الكارت من متغيّرات الموقع (css/app.css)، ومقاسات المربعات بتخلي
+   مساحة اللمس ٤٠px+ على الموبايل. الملف مقتصر على نفسه: مفيش أي تعديل على
+   ملفات الموقع التانية — الكارت بيتزرع بلَفّ App.renderHome وقت التشغيل. */
+
+.pz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  position: relative;
+  overflow: hidden;
+}
+.pz-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px 160px at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+}
+.pz-card.is-solved { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+.pz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pz-badge {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .2px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: 999px;
+  padding: 4px 11px;
+  white-space: nowrap;
+}
+.pz-streak { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.pz-body { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pz-diagram { flex: 0 0 auto; width: 140px; }
+.pz-info { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pz-action { flex: 0 0 100%; }
+.pz-name { font-size: 15.5px; font-weight: 750; }
+.pz-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pz-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.pz-turn { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+.pz-open {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 18px;
+  font-size: 14px;
+}
+
+.pz-done { display: flex; flex-direction: column; gap: 4px; }
+.pz-done > span:first-child { font-size: 13px; font-weight: 700; color: var(--accent); }
+.pz-sol {
+  align-self: flex-start;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: .3px;
+  text-align: start;
+}
+
+/* ---------------- الرقعة المصغّرة ---------------- */
+.pz-mini {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+  direction: ltr;
+}
+.pz-msq { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+.pz-msq.is-light { background: var(--board-light); }
+.pz-msq.is-dark { background: var(--board-dark); }
+.pz-msq svg { width: 100%; height: 100%; display: block; min-width: 0; }
+.pz-glyph { font-size: 12px; line-height: 1; }
+.pz-glyph.is-w { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.pz-glyph.is-b { color: #1b2430; }
+
+/* ---------------- نافذة الحل ---------------- */
+.pz-overlay { padding: 12px; }
+.pz-modal {
+  width: min(420px, 100%);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+}
+.pz-mhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pz-mhead .modal-title { font-size: 18px; margin: 0; }
+.pz-x {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: .16s var(--ease);
+}
+.pz-x:hover { border-color: var(--accent); color: var(--accent); }
+.pz-mmeta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.pz-mgoal { font-weight: 700; color: var(--text); font-size: 12.5px; }
+
+.pz-board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  direction: ltr;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pz-sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pz-sq.is-light { background: var(--board-light); }
+.pz-sq.is-dark { background: var(--board-dark); }
+.pz-sq svg { width: 100%; height: 100%; display: block; pointer-events: none; min-width: 0; }
+.pz-sq.is-sel { box-shadow: inset 0 0 0 3px var(--accent); }
+.pz-sq.is-target::before {
+  content: "";
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(18, 42, 32, .38);
+}
+.pz-sq.is-capture::before {
+  width: 86%;
+  height: 86%;
+  background: transparent;
+  border: 3px solid rgba(180, 40, 40, .55);
+}
+.pz-sq.is-capture::after { content: ""; }
+
+.pz-msg { min-height: 21px; font-size: 13px; font-weight: 650; line-height: 1.45; }
+.pz-msg.is-bad { color: var(--danger); }
+.pz-msg.is-ok, .pz-msg.is-win { color: var(--accent); }
+.pz-msg.is-note { color: var(--muted); font-weight: 500; }
+
+.pz-mfoot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pz-hint-btn { min-height: 40px; padding: 9px 16px; font-size: 13px; }
+.pz-hint-btn[hidden] { display: none; }
+
+/* شاشات أوسع: الكارت بياخد مساحة أكبر والرقعة المصغّرة تكبر شوية */
+@media (min-width: 760px) {
+  .pz-card { padding: 18px 20px; }
+  .pz-body { gap: 18px; flex-wrap: nowrap; }
+  .pz-diagram { width: 168px; }
+  .pz-name { font-size: 16.5px; }
+  .pz-info { flex: 0 1 auto; }
+  .pz-action { flex: 0 0 auto; margin-inline-start: auto; }
+  .pz-open { width: auto; min-width: 150px; }
+}
+
+@media (max-width: 359px) {
+  .pz-diagram { width: 112px; }
+  .pz-body { gap: 10px; }
+}

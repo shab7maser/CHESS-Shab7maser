@@ -1,0 +1,66 @@
+/* شطرنج 960 (فيشر) + سحب القطع — v1
+   شارة الوضع، معاينة المربع أثناء السحب، وكارت الإعدادات. */
+
+/* شارة 960 في هيدر الماتش */
+.board-wrap { position: relative; }
+.c960-badge.c960-corner {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 6;
+  pointer-events: none;
+}
+.c960-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  color: #052e22;
+  background: linear-gradient(135deg, #34d399, #0f9d6e);
+  box-shadow: 0 2px 8px rgba(15, 157, 110, .35);
+  vertical-align: middle;
+}
+[data-theme="light"] .board-wrap { position: relative; }
+.c960-badge.c960-corner {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 6;
+  pointer-events: none;
+}
+.c960-badge { color: #06251b; }
+
+/* معاينة المربع اللي تحت الإصبع أثناء السحب */
+.sq.sq-over::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--accent, #34d399);
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: .85;
+}
+.sq.sq-over-bad::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgba(220, 80, 80, .55);
+  border-radius: 4px;
+  pointer-events: none;
+}
+.sq { position: relative; }
+
+/* كارت الإعدادات */
+.c960-group { margin-top: 14px; }
+.c960-group .set-hint { line-height: 1.7; }
+.c960-type .set-lab { margin-bottom: 2px; }
+
+@media (max-width: 420px) {
+  .c960-group .set-row { gap: 10px; }
+  .c960-type .chip-row { flex-wrap: wrap; }
+}

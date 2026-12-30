@@ -1,0 +1,154 @@
+/* v42 — شكل شريط فلترة السجل (js/histfilter.js). كل الكلاسات هنا بـhf- عشان
+   ماتصطدمش بأي ستايل موجود. الموبايل: الشرايط بتتزحلق أفقي، والباقي بيلف. */
+.hf-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+
+.hf-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.hf-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel);
+  transition: border-color .16s var(--ease), box-shadow .16s var(--ease);
+}
+.hf-search-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.hf-ico { flex: 0 0 auto; font-size: 15px; line-height: 1; color: var(--muted); }
+.hf-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+}
+.hf-search::placeholder { color: var(--muted); opacity: .85; }
+
+.hf-reset {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 7px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  transition: .16s var(--ease);
+  white-space: nowrap;
+}
+.hf-reset:hover { color: var(--accent); border-color: var(--accent); }
+
+.hf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.hf-chip {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  white-space: nowrap;
+  transition: .16s var(--ease);
+}
+.hf-chip:hover { color: var(--text); border-color: var(--accent); }
+.hf-chip.on {
+  color: var(--accent-ink);
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: var(--glow);
+}
+
+.hf-bottom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.hf-sorts {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel-3);
+}
+.hf-sort {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: .16s var(--ease);
+}
+.hf-sort:hover { color: var(--text); }
+.hf-sort.on {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .22);
+}
+.hf-count {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hf-none {
+  margin-top: 10px;
+  padding: 26px 14px;
+  text-align: center;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+.hf-none p { margin: 0 0 12px; font-size: 13.5px; }
+
+/* الصفوف اللي الفلتر شالها: بتختفي بس، ومحتواها زي ما هو */
+.hf-hide { display: none !important; }
+
+@media (max-width: 560px) {
+  .hf-bar { padding: 9px 10px; gap: 7px; }
+  /* على الموبايل الشرايط بتلف على سطرين بدل ما تتقص: كلها تبان من غير تمرير */
+  .hf-chips { gap: 5px; }
+  .hf-chip { padding: 6px 10px; font-size: 12px; }
+  .hf-sort { padding: 5px 8px; font-size: 11.5px; }
+  .hf-count { width: 100%; margin-inline-start: 0; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-chip, .hf-sort, .hf-reset, .hf-search-wrap { transition: none; }
+}

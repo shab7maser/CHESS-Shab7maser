@@ -1,0 +1,103 @@
+/* «تحضير النقلة» (premove) — the marks a prepared move wears in friend games.
+   Everything here is scoped to classes js/premove.js adds, so no existing
+   board rule changes. The colour is deliberately away from the gold of the
+   last-move highlight and from the green site accent. */
+
+.board-host {
+  --pm-accent: #7c5cff;
+  --pm-wash: rgba(124, 92, 255, .30);
+  --pm-wash-2: rgba(124, 92, 255, .10);
+}
+
+/* the piece that is being prepared, and the square it will land on */
+.sq.pm-src {
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--pm-accent) 90%, #fff 10%);
+  background-image: linear-gradient(var(--pm-wash), var(--pm-wash));
+}
+
+.sq.pm-dst {
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--pm-accent) 90%, #fff 10%);
+  background-image: repeating-linear-gradient(45deg, var(--pm-wash) 0 6px, var(--pm-wash-2) 6px 12px);
+}
+
+/* a prepared capture: the target square keeps a red ring */
+.sq.pm-dst.pm-cap {
+  box-shadow: inset 0 0 0 4px #ff5d73;
+}
+
+.pc.pm-pc {
+  z-index: 4;
+  animation: pmPulse 1.5s ease-in-out infinite;
+}
+
+.pc.pm-pc svg {
+  filter: drop-shadow(0 0 7px var(--pm-accent)) drop-shadow(0 2px 2px rgba(0, 0, 0, .28));
+}
+
+@keyframes pmPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .7; }
+}
+
+/* the arrow from the piece to its target */
+.pm-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.pm-arrow .pm-line {
+  fill: none;
+  stroke: var(--pm-accent);
+  stroke-width: .13;
+  stroke-linecap: round;
+  stroke-dasharray: .34 .2;
+  opacity: .92;
+}
+
+.pm-arrow .pm-head {
+  fill: var(--pm-accent);
+  opacity: .92;
+}
+
+/* the line in the game panel */
+.pm-note {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--pm-accent) 55%, var(--text));
+  background: color-mix(in srgb, var(--pm-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pm-accent) 36%, transparent);
+}
+
+.pm-note-mv {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+
+.pm-note-x {
+  font-weight: 500;
+  font-size: 11.5px;
+  opacity: .72;
+}
+
+/* the settings row */
+.pm-setrow-line {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc.pm-pc { animation: none; }
+}

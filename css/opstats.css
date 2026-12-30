@@ -1,0 +1,148 @@
+/* «أداؤك في الفتحات» — صفحة إحصاء لكل فتحة من مبارياته المحفوظة.
+   ملف مستقل: بيستخدم متغيرات الثيم اللي في app.css بس
+   (--panel, --panel-2, --line, --muted, --accent, --danger...) */
+
+.page.ops-page { display: flex; flex-direction: column; gap: 14px; padding-bottom: 34px; max-width: 1000px; }
+
+/* ---------- الرأس ---------- */
+.ops-head { display: flex; flex-direction: column; gap: 6px; }
+.ops-head h1 { margin: 0; font-size: 25px; font-weight: 800; letter-spacing: -.3px; }
+.ops-sub { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.ops-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+.ops-pill {
+  font-size: 11.5px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 10px;
+  font-variant-numeric: tabular-nums; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ops-pill.ok { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ops-pill.bad { color: #f97373; border-color: color-mix(in srgb, #f97373 42%, transparent); }
+
+/* ---------- كروت ---------- */
+.ops-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  border-radius: var(--r-lg);
+  padding: 14px 16px 13px;
+  min-width: 0;
+}
+.ops-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.ops-card-head b { display: block; font-size: 14.5px; font-weight: 800; }
+.ops-card-sub { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.55; }
+
+/* ---------- كروت الملخص ---------- */
+.ops-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+@media (min-width: 760px) { .ops-sum { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ops-kpi {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  padding: 11px 13px; border-radius: var(--r-md);
+  border: 1px solid var(--line); background: var(--panel-2);
+}
+.ops-kpi-lab { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.ops-kpi-val {
+  font-size: 18px; font-weight: 800; line-height: 1.4; color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+.ops-kpi-val.name { font-size: 14.5px; line-height: 1.55; }
+.ops-kpi-note { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+.ops-kpi.ok .ops-kpi-val { color: var(--accent); }
+.ops-kpi.bad .ops-kpi-val { color: #f97373; }
+
+/* ---------- صف الفتحة ---------- */
+.ops-list { display: flex; flex-direction: column; gap: 9px; }
+.ops-row {
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--panel-2); padding: 10px 12px 9px;
+  display: flex; flex-direction: column; gap: 7px; min-width: 0;
+}
+.ops-row.best { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ops-row.worst { border-color: color-mix(in srgb, #f97373 40%, transparent); }
+
+.ops-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.ops-rank {
+  flex: 0 0 auto; width: 20px; height: 20px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--line-2); font-variant-numeric: tabular-nums;
+}
+.ops-name {
+  flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.45;
+  overflow-wrap: break-word;
+}
+.ops-tag {
+  flex: 0 0 auto; font-size: 10.5px; font-weight: 700; border-radius: 999px;
+  padding: 2px 8px; border: 1px solid var(--line-2); color: var(--muted);
+}
+.ops-tag.best { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ops-tag.worst { color: #f97373; border-color: color-mix(in srgb, #f97373 40%, transparent); }
+.ops-score {
+  flex: 0 0 auto; font-size: 15px; font-weight: 800; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ops-score.ok { color: var(--accent); }
+.ops-score.bad { color: #f97373; }
+
+/* شريط النتايج: فوز / تعادل / خسارة */
+.ops-bar {
+  display: flex; height: 8px; width: 100%; min-width: 0;
+  border-radius: 999px; overflow: hidden; background: var(--panel-3);
+  border: 1px solid var(--line);
+}
+.ops-bar i { display: block; height: 100%; min-width: 0; }
+.ops-bar i.w { background: var(--accent); }
+.ops-bar i.d { background: color-mix(in srgb, var(--muted) 70%, transparent); }
+.ops-bar i.l { background: #f97373; }
+
+.ops-row-bot {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--muted); line-height: 1.6;
+}
+.ops-rec { font-variant-numeric: tabular-nums; }
+.ops-rec b { color: var(--text); font-weight: 700; }
+.ops-sep { opacity: .45; }
+.ops-last { font-variant-numeric: tabular-nums; }
+.ops-row-bot .btn { margin-inline-start: auto; padding: 5px 12px; font-size: 12px; }
+
+.ops-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.ops-legend .lg { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.ops-legend .lg.w { background: var(--accent); }
+.ops-legend .lg.d { background: color-mix(in srgb, var(--muted) 70%, transparent); }
+.ops-legend .lg.l { background: #f97373; margin-inline-start: 6px; }
+
+/* ---------- نصيحة ---------- */
+.ops-advice { display: flex; flex-direction: column; gap: 8px; }
+.ops-advice-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.ops-advice-ico { font-size: 18px; line-height: 1; color: var(--gold, #fbbf24); }
+.ops-advice-name { font-size: 14px; font-weight: 800; overflow-wrap: anywhere; }
+.ops-advice p { margin: 0; font-size: 13px; line-height: 1.85; color: var(--text); }
+.ops-advice .ops-advice-meta { font-size: 11.5px; color: var(--muted); }
+.ops-advice .ops-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.ops-advice .btn { padding: 8px 15px; font-size: 12.5px; }
+
+/* ---------- ملاحظة التصنيف ---------- */
+.ops-note { font-size: 11.5px; color: var(--muted); line-height: 1.8; margin: 0; }
+.ops-note b { color: var(--text); font-weight: 700; }
+
+/* ---------- الحالة الفاضية ---------- */
+.ops-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 26px 18px; }
+.ops-empty-ico { font-size: 30px; color: var(--accent); opacity: .85; line-height: 1; }
+.ops-empty b { font-size: 16px; }
+.ops-empty p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.8; max-width: 34em; }
+.ops-empty .ops-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.ops-empty .btn { padding: 9px 16px; font-size: 13px; }
+
+.ops-foot { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+
+/* ---------- الموبايل الصغير ---------- */
+@media (max-width: 400px) {
+  .ops-head h1 { font-size: 22px; }
+  .ops-card { padding: 12px 13px 11px; }
+  .ops-kpi-val { font-size: 16px; }
+  .ops-row { padding: 9px 10px 8px; }
+  .ops-score { font-size: 14px; }
+  .ops-row-bot .btn { margin-inline-start: 0; }
+  .ops-empty .btn { flex: 1 1 auto; }
+}
+
+html[data-motion="off"] .ops-bar i { transition: none; }

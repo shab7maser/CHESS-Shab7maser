@@ -1,0 +1,194 @@
+/* ============================================================================
+   STYLE PACKS - six full sets (board + pieces): islamic, pharaoh, stone,
+   glass, wood, metal.  Everything here is generated CSS/SVG inside the site:
+   no images, no web fonts, no filters, and it works with no connection.
+   Loaded after css/app.css and css/skins.css, so it wins for its six names.
+   ============================================================================ */
+/* pieces on these six boards: a thin rim so neither colour sinks into a square */
+[data-board="stone"] .pc-b svg, [data-board="wood"] .pc-b svg,
+[data-board="metal"] .pc-b svg, [data-board="islamic"] .pc-b svg,
+[data-board="pharaoh"] .pc-b svg {
+  filter: drop-shadow(0 0 1.1px rgba(255, 255, 255, .6)) drop-shadow(0 2px 2px rgba(0, 0, 0, .45));
+}
+[data-board="stone"] .pc-w svg, [data-board="wood"] .pc-w svg,
+[data-board="metal"] .pc-w svg, [data-board="islamic"] .pc-w svg,
+[data-board="pharaoh"] .pc-w svg, [data-board="glass"] .pc-w svg {
+  filter: drop-shadow(0 0 1.15px rgba(30, 26, 18, .8)) drop-shadow(0 2px 2px rgba(0, 0, 0, .22));
+}
+[data-board="glass"] .pc-b svg {
+  filter: drop-shadow(0 0 1.2px rgba(235, 250, 255, .85)) drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
+}
+
+/* ---- stone ---- */
+[data-board="stone"] { --board-light: #ded8ca; --board-dark: #4a4f56; }
+[data-board="stone"] .sq-light,
+[data-board="stone"] .th-grid i,
+.th-mini[data-board="stone"] i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23e5e0d4%22/%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f4f0e6%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d3ccbd%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2212%22 cy=%2216%22 r=%221.5%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2234%22 cy=%229%22 r=%221.1%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2258%22 cy=%2222%22 r=%221.8%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2281%22 cy=%2213%22 r=%221.2%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2222%22 cy=%2248%22 r=%221.3%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2246%22 cy=%2262%22 r=%221.6%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2270%22 cy=%2244%22 r=%221.1%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2291%22 cy=%2258%22 r=%221.5%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%228%22 cy=%2278%22 r=%221.2%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2231%22 cy=%2288%22 r=%221.7%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2255%22 cy=%2292%22 r=%221.1%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2278%22 cy=%2282%22 r=%221.4%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2217%22 cy=%2266%22 r=%221.0%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3Ccircle cx=%2264%22 cy=%2271%22 r=%221.2%22 fill=%22%237d7568%22 opacity=%220.16%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="stone"] .sq-dark,
+[data-board="stone"] .th-grid i.d,
+.th-mini[data-board="stone"] i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23565c64%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236c737c%22/%3E%3Cstop offset=%221%22 stop-color=%22%2341464d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2210%22 cy=%2214%22 r=%221.4%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2236%22 cy=%228%22 r=%221.1%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2260%22 cy=%2224%22 r=%221.7%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2284%22 cy=%2212%22 r=%221.2%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2224%22 cy=%2244%22 r=%221.3%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2248%22 cy=%2260%22 r=%221.5%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2272%22 cy=%2242%22 r=%221.1%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2292%22 cy=%2256%22 r=%221.4%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%226%22 cy=%2276%22 r=%221.2%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2233%22 cy=%2286%22 r=%221.6%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2257%22 cy=%2290%22 r=%221.1%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2280%22 cy=%2280%22 r=%221.3%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2219%22 cy=%2262%22 r=%221.0%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3Ccircle cx=%2266%22 cy=%2269%22 r=%221.2%22 fill=%22%23aab2ba%22 opacity=%220.2%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="stone"] .board-host,
+[data-board="stone"] .th-preview,
+.th-mini[data-board="stone"] {
+  background-color: #3f4348;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%233f4348%22/%3E%3Crect x=%222%22 y=%222%22 width=%2296%22 height=%2296%22 rx=%223%22 fill=%22none%22 stroke=%22%238d8577%22 stroke-width=%222%22 stroke-opacity=%220.5%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="stone"] .sq-light .coord { color: #6b655a; }
+[data-board="stone"] .sq-dark .coord { color: #e8eaec; }
+
+/* ---- glass ---- */
+[data-board="glass"] { --board-light: #eaf4fa; --board-dark: #3c6b86; }
+[data-board="glass"] .sq-light,
+[data-board="glass"] .th-grid i,
+.th-mini[data-board="glass"] i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23eaf4fa%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.6%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f7fcff%22 stop-opacity=%220.95%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d5e8f2%22 stop-opacity=%220.9%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22s%22 x1=%220%22 y1=%220%22 x2=%220.4%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22 stop-opacity=%220.85%22/%3E%3Cstop offset=%220.55%22 stop-color=%22%23ffffff%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M0 0 L46 0 L0 46 Z%22 fill=%22url%28%23s%29%22/%3E%3Cpath d=%22M100 100 L54 100 L100 54 Z%22 fill=%22%23ffffff%22 opacity=%220.35%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="glass"] .sq-dark,
+[data-board="glass"] .th-grid i.d,
+.th-mini[data-board="glass"] i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%233c6b86%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.6%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236ea3bd%22 stop-opacity=%220.95%22/%3E%3Cstop offset=%221%22 stop-color=%22%232d5670%22 stop-opacity=%220.95%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22s%22 x1=%220%22 y1=%220%22 x2=%220.4%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22 stop-opacity=%220.45%22/%3E%3Cstop offset=%220.5%22 stop-color=%22%23ffffff%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M0 0 L42 0 L0 42 Z%22 fill=%22url%28%23s%29%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="glass"] .board-host,
+[data-board="glass"] .th-preview,
+.th-mini[data-board="glass"] {
+  background-color: #dceaf3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.5%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cfe3ef%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%221.5%22 y=%221.5%22 width=%2297%22 height=%2297%22 rx=%223%22 fill=%22none%22 stroke=%22%238fb8ce%22 stroke-width=%221.6%22 stroke-opacity=%220.75%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="glass"] .sq-light .coord { color: #4a7f99; }
+[data-board="glass"] .sq-dark .coord { color: #eaf7ff; }
+
+/* ---- wood ---- */
+[data-board="wood"] { --board-light: #e6c795; --board-dark: #7a4724; }
+[data-board="wood"] .sq-light,
+[data-board="wood"] .th-grid i,
+.th-mini[data-board="wood"] i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23eccf9e%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.6%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f7e2bd%22/%3E%3Cstop offset=%221%22 stop-color=%22%23dcbb8a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M-4 8 C18 11 40 6 104 9%22 fill=%22none%22 stroke=%22%23a8763d%22 stroke-width=%221.1%22 opacity=%220.16%22/%3E%3Cpath d=%22M-4 26 C18 29 40 24 104 27%22 fill=%22none%22 stroke=%22%23a8763d%22 stroke-width=%221.1%22 opacity=%220.16%22/%3E%3Cpath d=%22M-4 44 C18 47 40 42 104 45%22 fill=%22none%22 stroke=%22%23a8763d%22 stroke-width=%221.1%22 opacity=%220.16%22/%3E%3Cpath d=%22M-4 62 C18 65 40 60 104 63%22 fill=%22none%22 stroke=%22%23a8763d%22 stroke-width=%221.1%22 opacity=%220.16%22/%3E%3Cpath d=%22M-4 80 C18 83 40 78 104 81%22 fill=%22none%22 stroke=%22%23a8763d%22 stroke-width=%221.1%22 opacity=%220.16%22/%3E%3Cpath d=%22M-4 96 C18 99 40 94 104 97%22 fill=%22none%22 stroke=%22%23a8763d%22 stroke-width=%221.1%22 opacity=%220.16%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="wood"] .sq-dark,
+[data-board="wood"] .th-grid i.d,
+.th-mini[data-board="wood"] i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%237d4a25%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.6%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23965c30%22/%3E%3Cstop offset=%221%22 stop-color=%22%2366391a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M-4 10 C18 13 40 8 104 11%22 fill=%22none%22 stroke=%22%232a1408%22 stroke-width=%221.2%22 opacity=%220.28%22/%3E%3Cpath d=%22M-4 28 C18 31 40 26 104 29%22 fill=%22none%22 stroke=%22%232a1408%22 stroke-width=%221.2%22 opacity=%220.28%22/%3E%3Cpath d=%22M-4 46 C18 49 40 44 104 47%22 fill=%22none%22 stroke=%22%232a1408%22 stroke-width=%221.2%22 opacity=%220.28%22/%3E%3Cpath d=%22M-4 64 C18 67 40 62 104 65%22 fill=%22none%22 stroke=%22%232a1408%22 stroke-width=%221.2%22 opacity=%220.28%22/%3E%3Cpath d=%22M-4 82 C18 85 40 80 104 83%22 fill=%22none%22 stroke=%22%232a1408%22 stroke-width=%221.2%22 opacity=%220.28%22/%3E%3Cpath d=%22M-4 98 C18 101 40 96 104 99%22 fill=%22none%22 stroke=%22%232a1408%22 stroke-width=%221.2%22 opacity=%220.28%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="wood"] .board-host,
+[data-board="wood"] .th-preview,
+.th-mini[data-board="wood"] {
+  background-color: #4a2a13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%236b3d1c%22/%3E%3Cstop offset=%221%22 stop-color=%22%233a1f0d%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%222%22 y=%222%22 width=%2296%22 height=%2296%22 rx=%222%22 fill=%22none%22 stroke=%22%23d8b477%22 stroke-width=%221.8%22 stroke-opacity=%220.35%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="wood"] .sq-light .coord { color: #7a4a1e; }
+[data-board="wood"] .sq-dark .coord { color: #f3dcb6; }
+
+/* ---- metal ---- */
+[data-board="metal"] { --board-light: #e9ecef; --board-dark: #7a838c; }
+[data-board="metal"] .sq-light,
+[data-board="metal"] .th-grid i,
+.th-mini[data-board="metal"] i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23e7eaed%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f8fafb%22/%3E%3Cstop offset=%220.5%22 stop-color=%22%23e4e8ec%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cdd4da%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M0 4 L100 4.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 11 L100 11.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3Cpath d=%22M0 18 L100 18.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 25 L100 25.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3Cpath d=%22M0 32 L100 32.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 39 L100 39.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3Cpath d=%22M0 46 L100 46.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 53 L100 53.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3Cpath d=%22M0 60 L100 60.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 67 L100 67.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3Cpath d=%22M0 74 L100 74.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 81 L100 81.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3Cpath d=%22M0 88 L100 88.6%22 stroke=%22%23ffffff%22 stroke-width=%220.8%22 opacity=%220.5%22/%3E%3Cpath d=%22M0 95 L100 95.6%22 stroke=%22%238d949b%22 stroke-width=%220.8%22 opacity=%220.22%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="metal"] .sq-dark,
+[data-board="metal"] .th-grid i.d,
+.th-mini[data-board="metal"] i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%236d767f%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%238b959e%22/%3E%3Cstop offset=%220.5%22 stop-color=%22%236b747d%22/%3E%3Cstop offset=%221%22 stop-color=%22%234b535a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cpath d=%22M0 4 L100 4.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 11 L100 11.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3Cpath d=%22M0 18 L100 18.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 25 L100 25.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3Cpath d=%22M0 32 L100 32.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 39 L100 39.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3Cpath d=%22M0 46 L100 46.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 53 L100 53.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3Cpath d=%22M0 60 L100 60.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 67 L100 67.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3Cpath d=%22M0 74 L100 74.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 81 L100 81.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3Cpath d=%22M0 88 L100 88.6%22 stroke=%22%23cfd8e0%22 stroke-width=%220.8%22 opacity=%220.18%22/%3E%3Cpath d=%22M0 95 L100 95.6%22 stroke=%22%230f1419%22 stroke-width=%220.8%22 opacity=%220.3%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="metal"] .board-host,
+[data-board="metal"] .th-preview,
+.th-mini[data-board="metal"] {
+  background-color: #2c3238;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%234a525a%22/%3E%3Cstop offset=%221%22 stop-color=%22%2322272c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%222%22 y=%222%22 width=%2296%22 height=%2296%22 rx=%222%22 fill=%22none%22 stroke=%22%23c9b483%22 stroke-width=%221.6%22 stroke-opacity=%220.4%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="metal"] .sq-light .coord { color: #5a626a; }
+[data-board="metal"] .sq-dark .coord { color: #eef2f5; }
+
+/* ---- islamic ---- */
+[data-board="islamic"] { --board-light: #f3e3bd; --board-dark: #2a6f5c; }
+[data-board="islamic"] .sq-light,
+[data-board="islamic"] .th-grid i,
+.th-mini[data-board="islamic"] i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23f3e3bd%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fbf0d4%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e6d0a0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cg fill=%22none%22 stroke=%22%238a6a22%22 stroke-opacity=%220.30%22 stroke-width=%222.0%22 stroke-linejoin=%22round%22%3E%3Crect x=%226%22 y=%226%22 width=%2288%22 height=%2288%22 rx=%224%22/%3E%3Cpath d=%22M50 22 L57.5 36.5 L72 44 L57.5 51.5 L50 66 L42.5 51.5 L28 44 L42.5 36.5 Z%22/%3E%3Ccircle cx=%2250%22 cy=%2244%22 r=%226.5%22/%3E%3Cpath d=%22M14 14 L22 14 M14 14 L14 22 M86 14 L78 14 M86 14 L86 22 M14 74 L22 74 M14 74 L14 66 M86 74 L78 74 M86 74 L86 66%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="islamic"] .sq-dark,
+[data-board="islamic"] .th-grid i.d,
+.th-mini[data-board="islamic"] i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%231f5d4c%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232a7361%22/%3E%3Cstop offset=%221%22 stop-color=%22%23164438%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cg fill=%22none%22 stroke=%22%23e8d79a%22 stroke-opacity=%220.26%22 stroke-width=%222.0%22 stroke-linejoin=%22round%22%3E%3Crect x=%226%22 y=%226%22 width=%2288%22 height=%2288%22 rx=%224%22/%3E%3Cpath d=%22M50 22 L57.5 36.5 L72 44 L57.5 51.5 L50 66 L42.5 51.5 L28 44 L42.5 36.5 Z%22/%3E%3Ccircle cx=%2250%22 cy=%2244%22 r=%226.5%22/%3E%3Cpath d=%22M14 14 L22 14 M14 14 L14 22 M86 14 L78 14 M86 14 L86 22 M14 74 L22 74 M14 74 L14 66 M86 74 L78 74 M86 74 L86 66%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="islamic"] .board-host,
+[data-board="islamic"] .th-preview,
+.th-mini[data-board="islamic"] {
+  background-color: #123f34;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231b5445%22/%3E%3Cstop offset=%221%22 stop-color=%22%230c2a23%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%222%22 y=%222%22 width=%2296%22 height=%2296%22 rx=%222%22 fill=%22none%22 stroke=%22%23d9b45a%22 stroke-width=%221.8%22 stroke-opacity=%220.55%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="islamic"] .sq-light .coord { color: #7a5a18; }
+[data-board="islamic"] .sq-dark .coord { color: #f0e2b6; }
+
+/* ---- pharaoh ---- */
+[data-board="pharaoh"] { --board-light: #efdcae; --board-dark: #245a86; }
+[data-board="pharaoh"] .sq-light,
+[data-board="pharaoh"] .th-grid i,
+.th-mini[data-board="pharaoh"] i {
+  background-color: var(--board-light);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23efdcae%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f9ecc9%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0c894%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cg fill=%22none%22 stroke=%22%238a6a1f%22 stroke-opacity=%220.22%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M22 70 L22 40 M22 40 a9 9 0 1 1 18 0 a9 9 0 1 1 -18 0%22/%3E%3Cpath d=%22M56 70 L56 44 M56 56 h10 M56 66 h10%22/%3E%3Cpath d=%22M82 70 L82 42 M74 50 L82 42 L90 50%22/%3E%3Cpath d=%22M8 18 L92 18%22 stroke-opacity=%220.15%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="pharaoh"] .sq-dark,
+[data-board="pharaoh"] .th-grid i.d,
+.th-mini[data-board="pharaoh"] i.d {
+  background-color: var(--board-dark);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23245a86%22/%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220.7%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%232f6f9f%22/%3E%3Cstop offset=%221%22 stop-color=%22%231a4166%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Cg fill=%22none%22 stroke=%22%23e8d79a%22 stroke-opacity=%220.26%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M22 70 L22 40 M22 40 a9 9 0 1 1 18 0 a9 9 0 1 1 -18 0%22/%3E%3Cpath d=%22M56 70 L56 44 M56 56 h10 M56 66 h10%22/%3E%3Cpath d=%22M82 70 L82 42 M74 50 L82 42 L90 50%22/%3E%3Cpath d=%22M8 18 L92 18%22 stroke-opacity=%220.18%22/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="pharaoh"] .board-host,
+[data-board="pharaoh"] .th-preview,
+.th-mini[data-board="pharaoh"] {
+  background-color: #123350;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%231b4a72%22/%3E%3Cstop offset=%221%22 stop-color=%22%230a2338%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%222%22 y=%222%22 width=%2296%22 height=%2296%22 rx=%222%22 fill=%22none%22 stroke=%22%23d9b45a%22 stroke-width=%221.8%22 stroke-opacity=%220.5%22/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+[data-board="pharaoh"] .sq-light .coord { color: #7a5a18; }
+[data-board="pharaoh"] .sq-dark .coord { color: #f2e5bb; }

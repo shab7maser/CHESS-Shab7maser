@@ -1,0 +1,54 @@
+/* ============================================================================
+   DIALECTS 2 (v65) — the six flags that js/dialects2.js puts in front of
+   لبناني · سوري · مغربي · سعودي · كويتي · أردني.
+
+   Every flag is an inline SVG inside .dl2-flag, drawn in a 24x24 tile with the
+   bands clipped to a rounded square.  The size lives here so the list can be
+   tuned in one place: nothing else in the site depends on this file, and the
+   Egyptian / Fellahi / Saidi icons keep their own markup from js/dialects.js.
+   ============================================================================ */
+
+.dl2-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .35);
+}
+
+.dl2-flag svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* the language list is a two-column grid of buttons: the name may shrink but
+   the tile never does, so a long name never pushes the grid sideways */
+[data-lang] .dl2-flag,
+[data-l] .dl2-flag,
+#segLang .dl2-flag,
+#langGrid .dl2-flag {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+}
+
+[data-lang] > span,
+[data-l] > span {
+  overflow-wrap: anywhere;
+}
+
+/* 22 entries on a 360px-wide phone: a slightly smaller label keeps the two
+   columns readable without a horizontal scroll */
+@media (max-width: 360px) {
+  [data-lang] > span,
+  [data-l] > span,
+  #segLang button > span,
+  #langGrid button > span {
+    font-size: 12px;
+  }
+}

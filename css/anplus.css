@@ -1,0 +1,212 @@
+/* ============================================================================
+   anplus — الزيادة على صفحة التحليل (js/anplus.js): اسم الافتتاح، الرسم
+   البياني، ملخص الكوتش، علامات النقلات، ونقلة «!!». كل الكلاسات هنا بس،
+   ومفيش أي تعديل على css/report.css.
+   ========================================================================== */
+
+/* ---------- اسم الافتتاح في هيدر التحليل ---------- */
+.anp-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  min-width: 0;
+}
+.anp-open-lab {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+.anp-open-ar {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  min-width: 0;
+}
+.anp-open-en {
+  font-size: 11px;
+  color: var(--accent-2);
+  direction: ltr;
+  opacity: .9;
+}
+
+/* ---------- الرسم البياني ---------- */
+.anp-graph {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(160deg, var(--panel), var(--panel-2));
+  padding: 9px 10px 6px;
+  min-width: 0;
+}
+.anp-graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+}
+.anp-graph-title { font-size: 12.5px; font-weight: 800; }
+.anp-graph-sub { font-size: 10.5px; color: var(--muted); }
+.anp-graph-body { width: 100%; min-width: 0; }
+
+.anp-svg { display: block; width: 100%; height: auto; direction: ltr; touch-action: manipulation; }
+.anp-svg .anp-bg { fill: var(--panel-3); opacity: .5; }
+.anp-svg .anp-grid { stroke: var(--line-2); stroke-width: 1; opacity: .5; }
+.anp-svg .anp-grid.mid { stroke: var(--muted); opacity: .55; stroke-dasharray: 4 4; }
+.anp-svg .anp-area { fill: var(--accent-2); opacity: .14; }
+.anp-svg .anp-line { fill: none; stroke: var(--accent-2); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.anp-svg .anp-lab { fill: var(--muted); font-size: 8.5px; font-family: var(--font); }
+.anp-svg .anp-hit { fill: transparent; cursor: pointer; }
+.anp-svg .anp-hit:hover { fill: var(--text); opacity: .06; }
+
+.anp-svg .anp-pt { stroke: var(--panel); stroke-width: .8; }
+.anp-svg .anp-pt.k-b { fill: #ef4444; }
+.anp-svg .anp-pt.k-m { fill: #f97316; }
+.anp-svg .anp-pt.k-i { fill: #eab308; }
+.anp-svg .anp-pt.k-bril { fill: #a855f7; stroke: var(--panel); stroke-width: 1; }
+
+.anp-svg .anp-cur-line { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .85; }
+.anp-svg .anp-cur-dot { fill: var(--accent); stroke: var(--panel); stroke-width: 1.6; }
+
+/* ---------- ملخص الكوتش ---------- */
+.anp-coach {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.anp-coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.anp-coach-title { font-size: 13.5px; font-weight: 800; color: var(--accent); }
+.anp-copy {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  padding: 6px 11px;
+  border-radius: 999px;
+  min-height: 32px;
+  touch-action: manipulation;
+}
+.anp-copy:hover { border-color: var(--accent); color: var(--accent); }
+.anp-copy:disabled { opacity: .5; cursor: default; }
+.anp-copy.ok { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); color: var(--accent); }
+
+.anp-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.anp-p {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-inline-start: 9px;
+  border-inline-start: 3px solid var(--line-2);
+}
+.anp-p b { font-size: 11px; color: var(--muted); font-weight: 700; }
+.anp-p span { font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.anp-p-worst { border-color: var(--danger); }
+.anp-p-pat { border-color: var(--gold); }
+.anp-p-best { border-color: var(--accent); }
+.anp-wait { font-size: 12px; color: var(--muted); }
+
+.anp-brils { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.anp-brils-lab { font-size: 11px; color: var(--muted); }
+.anp-bril-chip {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, #a855f7 45%, transparent);
+  background: color-mix(in srgb, #a855f7 14%, transparent);
+  color: #c084fc;
+  padding: 3px 9px;
+  border-radius: 999px;
+  direction: ltr;
+}
+[data-theme="light"] .anp-bril-chip { color: #7e22ce; }
+
+/* ---------- علامة صغيرة لكل نقلة في القائمة ---------- */
+.arow .asan { display: flex; align-items: center; gap: 5px; }
+.anp-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.anp-dot[data-kind="e"] { background: #22c55e; box-shadow: none; }
+.anp-dot[data-kind="g"] { background: #84cc16; box-shadow: none; }
+.anp-dot[data-kind="i"] { background: #eab308; box-shadow: none; }
+.anp-dot[data-kind="m"] { background: #f97316; box-shadow: none; }
+.anp-dot[data-kind="b"] { background: #ef4444; box-shadow: none; }
+.anp-dot[data-kind="bril"] {
+  background: #a855f7;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #a855f7 30%, transparent);
+  width: 8px; height: 8px;
+}
+
+/* النقلة الحالية أوضح: إطار + خلفية + شريط جانبي */
+.analysis-page .an-list .arow.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel-2));
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.analysis-page .an-list .arow.on .asan { font-weight: 800; }
+[dir="rtl"] .analysis-page .an-list .arow.on { box-shadow: inset -3px 0 0 var(--accent); }
+
+/* ---------- التقرير: علامة !! وعداد النقلات الرائعة ---------- */
+.rp-row .rp-bril {
+  font-size: 11px;
+  font-weight: 800;
+  color: #c084fc;
+  background: color-mix(in srgb, #a855f7 16%, transparent);
+  border-radius: 999px;
+  padding: 0 6px;
+  line-height: 16px;
+}
+[data-theme="light"] .rp-row .rp-bril { color: #7e22ce; }
+.rp-row.anp-bril-row { border-color: color-mix(in srgb, #a855f7 40%, transparent); }
+.rp-cat.brilliant { border-color: color-mix(in srgb, #a855f7 45%, var(--line)); }
+.rp-cat.brilliant b { color: #c084fc; }
+[data-theme="light"] .rp-cat.brilliant b { color: #7e22ce; }
+
+/* ---------- الموبايل ---------- */
+@media (max-width: 620px) {
+  .anp-graph { padding: 8px 8px 4px; margin-top: 6px; }
+  .anp-graph-sub { font-size: 10px; }
+  .anp-coach { padding: 9px 10px; }
+  .anp-p span { font-size: 12px; }
+  .anp-copy { min-height: 36px; font-size: 12px; }
+  .anp-open-ar { font-size: 13px; }
+  .anp-svg .anp-lab { font-size: 9px; }
+}
+
+/* سطر النقلات الرائعة جوه التقرير */
+.anp-rpline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-color: color-mix(in srgb, #a855f7 40%, var(--line));
+  background: color-mix(in srgb, #a855f7 7%, var(--panel));
+}
+.anp-rpline-lab { font-size: 12px; font-weight: 800; color: #c084fc; }
+[data-theme="light"] .anp-rpline-lab { color: #7e22ce; }
