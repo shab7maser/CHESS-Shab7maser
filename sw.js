@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v90';
+  var VERSION = 'shab7maser-chess-v92';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
@@ -66,6 +66,7 @@
     './css/dialects.css',
     './css/anplus.css',
     './css/sitedesc.css',
+    './css/responsive.css',
     './css/tutorial.css',
     './css/onboard.css',
     './css/audio.css',
@@ -154,6 +155,7 @@
   './js/histfilter.js',
   './js/myturn.js',
   './js/sitedesc.js',
+  './js/responsive.js',
   './js/folkpacks.js',
   './js/citypacks.js',
   './js/audio.js',
