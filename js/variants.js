@@ -1839,7 +1839,7 @@
     var b = document.querySelector('#mainNav [data-nav="variants"]');
     if (!b) return;
     var short = window.innerWidth <= 620;
-    b.textContent = 'أوضاع';
+    b.textContent = T('nav');
   }
 
   function addNav() {
@@ -1847,7 +1847,7 @@
     if (!nav || nav.querySelector('[data-nav="variants"]')) return;
     var b = document.createElement('button');
     b.setAttribute('data-nav', 'variants');
-    b.textContent = 'أوضاع';
+    b.textContent = T('nav');
     b.addEventListener('click', function () { click(); App.go('#/variants'); });
     nav.appendChild(b);
   }

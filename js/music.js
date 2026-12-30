@@ -704,7 +704,13 @@
     var id = storeGet('musicTrack', DEFAULT_ID);
     return BY_ID[id] ? id : DEFAULT_ID;
   }
-  function isOn() { return audioCfg().music === true; }
+  function isOn() {
+    var c = audioCfg();
+    if (typeof c.music === 'boolean') return c.music;
+    /* مفيش إعداد صوت محفوظ؟ نرجع للSwitch العام اللي صفحة الإعدادات بتكتبه،
+       وإلا الموسيقى كانت بتفضل مقفولة لحد ما اللاعب يفتح الإعدادات ويشغلها بإيده. */
+    return storeGet('music', true) !== false;
+  }
   function volume() {
     var c = audioCfg();
     var v = (typeof c.musicVol === 'number') ? c.musicVol : num(storeGet('musicVolume', 0.4), 0.4);
