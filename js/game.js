@@ -328,6 +328,11 @@
       // bot games feed the home stats; local and online games do not
       Store.recordResult(res.outcome);
     }
+    // points: small and capped for bot and stage games, nothing for local play
+    if (!tutorialMatch && window.Points && (this.mode === 'open' || this.mode === 'stage')) {
+      var pts = Points.forGame(this.mode, this.level, res.outcome);
+      if (pts) { Points.add(pts); res.pointsDelta = pts; }
+    }
     if (this.mode !== 'online') Store.set('savedGame', null);
 
     // every finished game goes to the local history list (stages keep their own record)
@@ -346,7 +351,9 @@
         moves: this.chess.history({ verbose: true }).map(function (m) {
           return [m.from, m.to, m.promotion || ''];
         }),
-        ts: Date.now()
+        ts: Date.now(),
+        points: res.pointsDelta || 0,
+        pointsTotal: window.Points ? Points.get() : null
       }).id;
     }
 

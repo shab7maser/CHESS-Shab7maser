@@ -1,14 +1,19 @@
 /* Finished games: saved locally, listed newest first, replay + analysis entry. */
 (function () {
   var t = function (k, p) { return window.I18N.t(k, p); };
-  var MAX = 60;
+  var MAX = 300;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   var History = {
     all: function () {
       var h = Store.get('history');
-      return Array.isArray(h) ? h : [];
+      if (!Array.isArray(h)) return [];
+      /* an entry can go missing (an interrupted import, a half-written record):
+         drop the holes instead of letting every caller trip over them */
+      var out = [];
+      for (var i = 0; i < h.length; i++) if (h[i] && typeof h[i] === 'object') out.push(h[i]);
+      return out;
     },
 
     /* full stamp: day/month/year - hour:minute, as the player asked for */
@@ -19,10 +24,11 @@
         ' - ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     },
 
+    /* "5+3" when the game had an increment, "5 دقيقة" when it did not */
     clockText: function (clock) {
       if (!clock) return t('open.noClock');
       var min = Math.round(clock.base / 60);
-      return min + ' ' + t('time.unit') + (clock.inc ? ' +' + clock.inc : '');
+      return min + (clock.inc ? '+' + clock.inc : '') + ' ' + t('time.unit');
     },
 
     playerName: function (rec) {
@@ -33,6 +39,12 @@
       if (rec.mode === 'online') return (rec.opponentName || '').trim() || t('friend.opponent');
       if (rec.mode === 'local') return t('friend.local');
       if (rec.mode === 'stage') return t('common.stage') + ' ' + rec.stageId;
+      if (rec.mode === 'imported') {
+        var w = (rec.whiteName || '').trim() || t('open.white');
+        var b = (rec.blackName || '').trim() || t('open.black');
+        if (!rec.me) return w + ' – ' + b;
+        return (rec.playerColor === 'b' ? w : b) || t('hist.imported');
+      }
       return t('bot.' + (rec.level || 3) + '.name');
     },
 
@@ -70,6 +82,8 @@
       for (var i = 0; i < list.length; i++) {
         var r = list[i];
         if (!r) continue;
+        // an imported file is only about the player when his name was on one side
+        if (r.imported && !r.me) continue;
         var res = History.resultKey(r.outcome);
         s.games++;
         if (res === 'win') s.wins++;
@@ -96,68 +110,17 @@
       return s;
     },
 
-    /* a finished game as PGN text */
+    /* a finished game as PGN text: the writer lives in js/pgn.js */
     pgn: function (rec) {
-      var STANDARD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-      var startFen = rec.startFen || STANDARD;
-      var c = new Chess();
-      try { c.load(startFen); } catch (e) { startFen = STANDARD; c = new Chess(); }
-      var sans = [];
-      (rec.moves || []).forEach(function (m) {
-        try {
-          var mv = c.move({ from: m[0], to: m[1], promotion: m[2] || 'q' });
-          if (mv) sans.push(mv.san);
-        } catch (e) {}
-      });
-      var result = '1/2-1/2';
-      if (rec.outcome === 'white') result = '1-0';
-      else if (rec.outcome === 'black') result = '0-1';
-      else if (rec.outcome === 'win') result = rec.playerColor === 'b' ? '0-1' : '1-0';
-      else if (rec.outcome === 'loss') result = rec.playerColor === 'b' ? '1-0' : '0-1';
-      var d = new Date(rec.ts || Date.now());
-      var date = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
-      var me = (History.playerName(rec) || 'Player');
-      var white = rec.playerColor === 'b' ? History.opponentText(rec) : me;
-      var black = rec.playerColor === 'b' ? me : History.opponentText(rec);
-      var head = [
-        '[Event "Shab7maser chess"]',
-        '[Site "shab7maser"]',
-        '[Date "' + date + '"]',
-        '[White "' + String(white).replace(/"/g, "'") + '"]',
-        '[Black "' + String(black).replace(/"/g, "'") + '"]',
-        '[Result "' + result + '"]'
-      ];
-      if (startFen !== STANDARD) head.push('[SetUp "1"]', '[FEN "' + startFen + '"]');
-      var body = '';
-      for (var i = 0; i < sans.length; i += 2) {
-        body += (i / 2 + 1) + '. ' + sans[i] + (sans[i + 1] ? ' ' + sans[i + 1] : '') + ' ';
-      }
-      body = (body + result).replace(/\s+/g, ' ').trim();
-      var lines = [];
-      var cur = '';
-      body.split(' ').forEach(function (tok) {
-        if ((cur + ' ' + tok).length > 78) { lines.push(cur); cur = tok; }
-        else cur = cur ? cur + ' ' + tok : tok;
-      });
-      if (cur) lines.push(cur);
-      return head.join('\n') + '\n\n' + lines.join('\n') + '\n';
+      return window.PGN ? PGN.write(rec) : '';
     },
 
     download: function (rec) {
-      try {
-        var blob = new Blob([History.pgn(rec)], { type: 'application/x-chess-pgn' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'shab7maser-' + (rec.id || Date.now().toString(36)) + '.pgn';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(function () {
-          try { URL.revokeObjectURL(url); } catch (e) {}
-          if (a.parentNode) a.parentNode.removeChild(a);
-        }, 1500);
-        return true;
-      } catch (e) { return false; }
+      return window.PGN ? PGN.download(rec) : false;
+    },
+
+    downloadAll: function () {
+      return window.PGN ? PGN.downloadAll(History.all()) : false;
     },
 
     add: function (rec) {
@@ -185,33 +148,77 @@
       var wrap = App.h('<div class="page">' +
         '<div class="page-head"><h2 class="page-title">' + App.esc(t('hist.title')) + '</h2>' +
         '<p class="page-sub">' + App.esc(t('hist.subtitle')) + '</p></div>' +
+        '<div class="hist-tools">' +
+        '  <button class="btn primary" id="btnImport">⬆ ' + App.esc(t('hist.import')) + '</button>' +
+        (list.length ? '  <button class="btn" id="btnPgnAll">⬇ ' + App.esc(t('hist.pgnAll')) + '</button>' : '') +
+        '  <input type="file" id="pgnFile" accept=".pgn,application/x-chess-pgn,text/plain" hidden>' +
+        '</div>' +
         (list.length
           ? '<div class="hist-list" id="histList"></div>'
-          : '<div class="hist-empty">' + App.esc(t('hist.empty')) + '</div>') +
+          : '<div class="hist-empty">' + App.esc(t('hist.empty')) +
+            '<br><small style="font-size:12.5px;opacity:.8">' + App.esc(t('hist.importHint')) + '</small></div>') +
         (list.length ? '<div class="hist-foot"><button class="btn ghost" id="btnClear">' + App.esc(t('hist.clear')) + '</button></div>' : '') +
         '</div>');
       document.getElementById('view').appendChild(wrap);
+
+      /* import: any PGN file from the device, every game in it joins the list */
+      var fileInput = wrap.querySelector('#pgnFile');
+      wrap.querySelector('#btnImport').addEventListener('click', function () {
+        Sound.click();
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        this.value = '';
+        if (!f || !window.PGN) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var res = null;
+          try { res = PGN.importText(String(reader.result || '')); } catch (e) { res = null; }
+          if (!res || !res.added) { App.toast(t('hist.importNone')); return; }
+          App.toast(t('hist.importDone', { n: res.added }));
+          App.render();
+        };
+        reader.onerror = function () { App.toast(t('hist.importError')); };
+        reader.readAsText(f);
+      });
+
+      var allBtn = wrap.querySelector('#btnPgnAll');
+      if (allBtn) allBtn.addEventListener('click', function () {
+        Sound.click();
+        if (History.downloadAll()) App.toast(t('hist.pgnAllDone'));
+      });
+
       if (!list.length) return;
 
       var host = wrap.querySelector('#histList');
       list.forEach(function (rec) {
         var res = History.resultKey(rec.outcome);
+        // an imported file with no name to match: show the real score, not a win or a loss
+        var unknown = rec.imported && !rec.me;
+        var open = rec.pgnResult === '*';           // the file had no result line
+        var resCls = (unknown || open) ? 'draw' : res;
+        var resTxt = open ? '—'
+          : (unknown && rec.pgnResult
+            ? (rec.pgnResult === '1/2-1/2' ? '½–½' : rec.pgnResult)
+            : t('hist.' + res));
         var item = App.h('<div class="hist-item" style="display:flex;gap:8px;align-items:stretch;width:100%"></div>');
-        var row = App.h('<button class="hrow ' + res + '" data-id="' + rec.id + '" style="flex:1;min-width:0">' +
-          '<span class="hres">' + App.esc(t('hist.' + res)) + '</span>' +
+        var row = App.h('<button class="hrow ' + resCls + '" data-id="' + rec.id + '" style="flex:1;min-width:0">' +
+          '<span class="hres">' + App.esc(resTxt) + '</span>' +
           '<span class="hmid">' +
           '  <span class="hopp" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
           App.esc((History.playerName(rec) ? History.playerName(rec) + ' · ' : '') + History.opponentText(rec)) + '</span>' +
           '  <span class="hstamp">' + App.esc(History.clockText(rec.clock) + ' · ' + History.stamp(rec.ts)) + '</span>' +
           '</span>' +
           '<span class="hmoves">' + (rec.moves ? Math.ceil(rec.moves.length / 2) : 0) + ' ' + App.esc(t('common.moves')) + '</span>' +
+          (rec.points ? '<span class="hpts ' + (rec.points > 0 ? 'up' : 'down') + '">' + (window.Points ? Points.label(rec.points) : rec.points) + '</span>' : '') +
           '</button>');
         row.addEventListener('click', function () {
           Sound.click();
           App.go('#/analysis/' + rec.id);
         });
         var pgnBtn = App.h('<button class="btn ghost" id="pgn-' + rec.id + '" title="' + App.esc(t('hist.pgn')) + '" ' +
-          'style="flex:0 0 auto;padding:0 10px;font-size:12px">PGN</button>');
+          'style="flex:0 0 auto;padding:0 10px;font-size:12px">⬇ PGN</button>');
         pgnBtn.addEventListener('click', function () {
           Sound.click();
           if (History.download(rec)) App.toast(t('hist.pgnDone'));

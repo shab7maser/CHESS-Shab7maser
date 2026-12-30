@@ -16,98 +16,98 @@
   /* ---------- 16 languages, kept in this file on purpose ---------- */
   var TEXTS = {
     ar: {
-      brilliant: 'ممتاز جدًا!', excellent: 'ممتاز!', good: 'جيد',
-      inacc: 'ليست أفضل حركة', blunder: 'خطأ فادح!',
+      brilliant: 'أحسن نقلة!', excellent: 'ممتاز!', good: 'حلو',
+      inacc: 'مقبول', mistake: 'غلطة', blunder: 'غلطة كبيرة!',
       setTitle: 'تقييم الحركات على الشاشة',
       setHint: 'كلمة سريعة بعد كل حركة تلعبها، من المحرك نفسه. أغلقها لو مش عايزها.'
     },
     eg: {
-      brilliant: 'ممتاز جدًا!', excellent: 'ممتاز!', good: 'كويس',
-      inacc: 'مش أحسن حاجة', blunder: 'غلطة!',
+      brilliant: 'أحسن نقلة!', excellent: 'ممتاز!', good: 'حلو',
+      inacc: 'مقبول', mistake: 'غلطة', blunder: 'غلطة كبيرة!',
       setTitle: 'تقييم النقلات على الشاشة',
       setHint: 'كلمة سريعة بعد كل نقلة تلعبها، من المحرك نفسه. اقفلها لو مش عايزها.'
     },
     'en-US': {
-      brilliant: 'Brilliant!', excellent: 'Excellent!', good: 'Nice',
-      inacc: 'Not the best', blunder: 'Blunder!',
+      brilliant: 'Best move!', excellent: 'Excellent!', good: 'Nice',
+      inacc: 'Okay', mistake: 'Mistake', blunder: 'Blunder!',
       setTitle: 'Move feedback on screen',
       setHint: 'A quick word after every move you play, straight from the engine. Turn it off if you would rather not see it.'
     },
     'en-GB': {
-      brilliant: 'Brilliant!', excellent: 'Excellent!', good: 'Good',
-      inacc: 'Not the best', blunder: 'Blunder!',
+      brilliant: 'Best move!', excellent: 'Excellent!', good: 'Nice',
+      inacc: 'Okay', mistake: 'Mistake', blunder: 'Blunder!',
       setTitle: 'Move feedback on screen',
       setHint: 'A quick word after every move you play, straight from the engine. Turn it off if you would rather not see it.'
     },
     ru: {
       brilliant: 'Блестяще!', excellent: 'Отлично!', good: 'Хорошо',
-      inacc: 'Не лучший ход', blunder: 'Зевок!',
+      inacc: 'Не лучший ход', mistake: 'Ошибка', blunder: 'Зевок!',
       setTitle: 'Оценка ходов на экране',
       setHint: 'Короткая оценка от движка после каждого вашего хода. Отключите, если не нужно.'
     },
     tr: {
       brilliant: 'Muhteşem!', excellent: 'Harika!', good: 'İyi',
-      inacc: 'En iyisi değil', blunder: 'Büyük hata!',
+      inacc: 'En iyisi değil', mistake: 'Hata', blunder: 'Büyük hata!',
       setTitle: 'Ekranda hamle değerlendirmesi',
       setHint: 'Her hamlenizden sonra motordan kısa bir değerlendirme. İstemiyorsanız kapatın.'
     },
     ja: {
       brilliant: '素晴らしい！', excellent: 'いい手！', good: '悪くない',
-      inacc: '最善手ではない', blunder: '悪手！',
+      inacc: '最善手ではない', mistake: 'ミス', blunder: '悪手！',
       setTitle: '手の評価を表示',
       setHint: '指した手をエンジンがすぐに評価します。不要ならオフにしてください。'
     },
     zh: {
       brilliant: '妙手！', excellent: '好棋！', good: '不错',
-      inacc: '不是最佳', blunder: '漏着！',
+      inacc: '不是最佳', mistake: '失误', blunder: '漏着！',
       setTitle: '屏幕上的着法评价',
       setHint: '每走一步，引擎都会马上给出一句评价。不需要的话可以关掉。'
     },
     ko: {
       brilliant: '훌륭해요!', excellent: '좋은 수!', good: '괜찮아요',
-      inacc: '최선은 아니에요', blunder: '큰 실수!',
+      inacc: '최선은 아니에요', mistake: '실수', blunder: '큰 실수!',
       setTitle: '화면 수 평가',
       setHint: '둘 때마다 엔진이 한마디로 평가해 줍니다. 필요 없으면 끄세요.'
     },
     es: {
       brilliant: '¡Brillante!', excellent: '¡Excelente!', good: 'Bien',
-      inacc: 'No es la mejor', blunder: '¡Error grave!',
+      inacc: 'No es la mejor', mistake: 'Error', blunder: '¡Error grave!',
       setTitle: 'Valoración en pantalla',
       setHint: 'Una palabra del motor después de cada jugada tuya. Desactívala si no la quieres.'
     },
     de: {
       brilliant: 'Glänzend!', excellent: 'Ausgezeichnet!', good: 'Gut',
-      inacc: 'Nicht der beste Zug', blunder: 'Patzer!',
+      inacc: 'Nicht der beste Zug', mistake: 'Fehler', blunder: 'Patzer!',
       setTitle: 'Zugbewertung auf dem Bildschirm',
       setHint: 'Ein kurzes Wort der Engine nach jedem deiner Züge. Ausschalten, wenn du es nicht willst.'
     },
     fr: {
       brilliant: 'Brillant !', excellent: 'Excellent !', good: 'Bien',
-      inacc: 'Pas le meilleur', blunder: 'Gaffe !',
+      inacc: 'Pas le meilleur', mistake: 'Erreur', blunder: 'Gaffe !',
       setTitle: 'Évaluation à l’écran',
       setHint: 'Un mot du moteur après chacun de vos coups. Désactivez-le si vous préférez.'
     },
     it: {
       brilliant: 'Brillante!', excellent: 'Ottima!', good: 'Bene',
-      inacc: 'Non è la migliore', blunder: 'Errore grave!',
+      inacc: 'Non è la migliore', mistake: 'Errore', blunder: 'Errore grave!',
       setTitle: 'Valutazione sullo schermo',
       setHint: 'Una parola del motore dopo ogni tua mossa. Disattivala se non la vuoi.'
     },
     pt: {
       brilliant: 'Brilhante!', excellent: 'Excelente!', good: 'Boa',
-      inacc: 'Não é a melhor', blunder: 'Erro grave!',
+      inacc: 'Não é a melhor', mistake: 'Erro', blunder: 'Erro grave!',
       setTitle: 'Avaliação no ecrã',
       setHint: 'Uma palavra do motor depois de cada lance seu. Desative se não quiser.'
     },
     hi: {
       brilliant: 'शानदार!', excellent: 'बढ़िया!', good: 'अच्छा',
-      inacc: 'सबसे अच्छा नहीं', blunder: 'बड़ी गलती!',
+      inacc: 'सबसे अच्छा नहीं', mistake: 'गलती', blunder: 'बड़ी गलती!',
       setTitle: 'स्क्रीन पर चाल का आकलन',
       setHint: 'हर चाल के बाद इंजन से एक छोटा आकलन। न चाहें तो बंद कर दें।'
     },
     id: {
       brilliant: 'Luar biasa!', excellent: 'Bagus sekali!', good: 'Bagus',
-      inacc: 'Bukan yang terbaik', blunder: 'Blunder!',
+      inacc: 'Bukan yang terbaik', mistake: 'Kesalahan', blunder: 'Blunder!',
       setTitle: 'Penilaian langkah di layar',
       setHint: 'Kata singkat dari mesin setelah setiap langkahmu. Matikan kalau tidak mau.'
     }
@@ -116,13 +116,13 @@
   /* the spoken verdict: its own words, same 16 languages */
   var VOICE_TEXTS = {
     ar: { voiceTitle: 'صوت التقييم', vOff: 'مغلق', vFemale: 'صوت أنثوي', vMale: 'صوت ذكوري', vMix: 'بالتناوب',
-      voiceHint: 'يقرأ نفس الكلمة بصوت من المتصفح. إن لم يكن في الجهاز صوت عربي فسيستخدم أقرب صوت متاح.' },
+      voiceHint: 'يقرأ نفس الكلمة بصوت من الجهاز، ويختار أفضل صوت عربي متاح (المصري أولًا). إن لم يكن في الجهاز صوت عربي فالكلمة تظهر على الشاشة بدون نطق.' },
     eg: { voiceTitle: 'صوت التقييم', vOff: 'مقفول', vFemale: 'صوت بنت', vMale: 'صوت ولد', vMix: 'الاتنين',
-      voiceHint: 'بيقرا نفس الكلمة بصوت من المتصفح. لو الجهاز مش فيه صوت عربي هيستخدم أقرب صوت عنده.' },
+      voiceHint: 'بيقرا نفس الكلمة بصوت من الجهاز، وبيختار أحسن صوت عربي موجود (المصري الأول). لو الجهاز مش فيه صوت عربي، الكلمة بتظهر على الشاشة من غير نطق.' },
     'en-US': { voiceTitle: 'Verdict voice', vOff: 'Off', vFemale: 'Female', vMale: 'Male', vMix: 'Alternate',
-      voiceHint: 'Reads the same word out loud with a voice from your device. If there is no voice for the language it uses the closest one it has.' },
+      voiceHint: 'Reads the same word out loud with the best voice on your device for the language. If the device has no voice for that language the word stays on screen only.' },
     'en-GB': { voiceTitle: 'Verdict voice', vOff: 'Off', vFemale: 'Female', vMale: 'Male', vMix: 'Alternate',
-      voiceHint: 'Reads the same word out loud with a voice from your device. If there is no voice for the language it uses the closest one it has.' },
+      voiceHint: 'Reads the same word out loud with the best voice on your device for the language. If the device has no voice for that language the word stays on screen only.' },
     ru: { voiceTitle: 'Голос оценки', vOff: 'Выкл.', vFemale: 'Женский', vMale: 'Мужской', vMix: 'По очереди',
       voiceHint: 'Озвучивает то же слово голосом устройства. Если голоса для языка нет, берётся ближайший.' },
     tr: { voiceTitle: 'Değerlendirme sesi', vOff: 'Kapalı', vFemale: 'Kadın', vMale: 'Erkek', vMix: 'Dönüşümlü',
@@ -161,12 +161,13 @@
         if (o && typeof o === 'object') {
           return {
             on: o.on !== false,
-            voice: VOICES.indexOf(o.voice) > -1 ? o.voice : 'female'
+            voice: VOICES.indexOf(o.voice) > -1 ? o.voice : 'female',
+            voiceURI: typeof o.voiceURI === 'string' ? o.voiceURI : null
           };
         }
       }
     } catch (e) {}
-    return { on: true, voice: 'female' };
+    return { on: true, voice: 'female', voiceURI: null };
   }
   var state = load();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
@@ -261,6 +262,9 @@
     '  --fb-c2:#bae6fd;--fb-edge:rgba(255,255,255,.62)}',
     '.fb-inacc{--fb-bg:linear-gradient(170deg,#fcd34d,#f59e0b 62%,#b45309);--fb-ink:#2b1700;',
     '  --fb-c2:#fde68a;--fb-edge:rgba(255,255,255,.55)}',
+    '.fb-mistake{--fb-bg:linear-gradient(170deg,#fb923c,#ea580c 62%,#9a3412);--fb-ink:#2b1100;',
+    '  --fb-c2:#fdba74;--fb-edge:rgba(255,255,255,.5)}',
+    '.fb-mistake .fb-badge{animation:fbJolt .42s cubic-bezier(.2,.9,.3,1) both}',
     '.fb-blunder{--fb-bg:repeating-linear-gradient(114deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,0) 1px 9px),',
     '  linear-gradient(180deg,#452428,#160b0e 78%);--fb-ink:#fff1f1;--fb-c2:#f87171;--fb-edge:rgba(248,113,113,.55)}',
     '.fb-blunder .fb-badge{animation:fbJolt .46s cubic-bezier(.2,.9,.3,1) both;',
@@ -300,12 +304,21 @@
       '<path d="M12 12.2c1.6 1.4 2.4 2.5 2.4 3.7a2.4 2.4 0 0 1-4.8 0c0-1.2.8-2.3 2.4-3.7z" fill="#0b3a2b" fill-opacity=".45" stroke="none"/>'),
     good: svg('<circle cx="12" cy="12" r="8.6" opacity=".35"/><path d="M7.7 12.4l3 3 5.6-6.1"/>'),
     inacc: svg('<path d="M12 3.9l8.6 15.2H3.4z" opacity=".9"/><path d="M12 9.6v4.2"/><circle cx="12" cy="16.5" r=".95" fill="currentColor" stroke="none"/>'),
+    mistake: svg('<path d="M12 4.4v9.4"/><path d="M8.4 10.2L12 13.8l3.6-3.6"/><path d="M5.6 19.4h12.8" opacity=".6"/>'),
     blunder: svg('<path d="M12 3.4a2.7 2.7 0 0 1 2.5 3.7c1.7.7 2.5 2 2.5 3.3 0 1.3-1 2.5-2.1 3.1.7 1.3 1.2 2.8 1.5 4.4H7.6c.3-1.6.8-3.1 1.5-4.4-1.1-.6-2.1-1.8-2.1-3.1 0-1.3.8-2.6 2.5-3.3A2.7 2.7 0 0 1 12 3.4z" fill="currentColor" fill-opacity=".22"/>' +
       '<path d="M5.9 18.4h12.2l.9 2.7H5z" fill="currentColor" fill-opacity=".22"/>' +
       '<path d="M13.6 3.8l-1.7 3.1 2.1 1.5-1.5 2.5 1.9 1.3-1.3 2.7 1.5 1.1" stroke="#ff9d9d" stroke-width="1.5"/>')
   };
 
-  /* ---------- a very small sound, only if the site's sound is on ---------- */
+  /* ---------- the little sound that goes with the word ----------
+     It is played by js/sound.js, so it follows the effects switch and its own saved
+     level instead of opening a second audio context on the page. The small fallback
+     below only runs if that file is missing. */
+  var FX_FOR = {
+    brilliant: 'vBrilliant', excellent: 'vExcellent', good: 'vGood',
+    inacc: 'vInacc', mistake: 'vMistake', blunder: 'vBlunder'
+  };
+
   var actx = null;
   function soundOn() {
     try { return window.Store ? Store.get('sound') !== false : true; } catch (e) { return true; }
@@ -348,17 +361,36 @@
   }
   function playSound(kind) {
     if (!soundOn()) return;
+    var name = FX_FOR[kind];
+    if (name && window.Sound && typeof Sound.fx === 'function') {
+      try { Sound.fx(name); return; } catch (e) {}
+    }
     if (kind === 'brilliant') { blip(880, 0.1, 0.05, 'triangle'); blip(1320, 0.16, 0.045, 'sine', 0.08); blip(1760, 0.2, 0.03, 'sine', 0.16); }
     else if (kind === 'excellent') { blip(1046, 0.12, 0.05, 'triangle'); blip(1568, 0.14, 0.028, 'sine', 0.07); }
     else if (kind === 'good') { blip(784, 0.1, 0.035, 'sine'); }
     else if (kind === 'inacc') { blip(330, 0.1, 0.03, 'triangle'); }
+    else if (kind === 'mistake') { thud(0.10); blip(196, 0.14, 0.035, 'triangle'); }
     else if (kind === 'blunder') { thud(0.16); blip(110, 0.16, 0.05, 'sawtooth', 0.01); }
   }
 
-  /* ---------- the verdict, said out loud (SpeechSynthesis) ---------- */
-  var FEMALE_HINTS = /female|woman|fem\b|zira|hoda|salma|laila|layla|leila|mariam|maryam|zeina|sana|samantha|karen|moira|tessa|victoria|serena|allison|susan|fiona|amelie|amélie|anna|maria|monica|paulina|helena|kyoko|yuna|tingting|meijia|sinji|google.*female/i;
-  var MALE_HINTS = /male|man\b|david|mark|george|daniel|fred|thomas|diego|jorge|maged|majed|tarik|tarek|shakir|hamed|hamid|naayf|otoya|hattori|yuri|nils|klaus|stefan|paul|pierre|henri|luca|paolo|bruno|ricardo|felipe|hemant|ravi|damar|arif|google.*male/i;
+  /* ---------- the verdict, said out loud (SpeechSynthesis) ----------
+
+     The rule here is simple: a word is only ever read by a voice that speaks its own
+     language. Arabic is never handed to an English voice (that is what made it sound
+     mangled); if the device has no voice for the language, the word stays on screen. */
+
+  /* which voices sound like a woman and which like a man: used only to honour the
+     "female / male" choice, never to choose the language */
+  var FEMALE_HINTS = /female|woman|fem\b|zira|hoda|salma|laila|layla|leila|mariam|maryam|zeina|sana|amira|lina|nour|hala|rana|dalia|samantha|karen|moira|tessa|victoria|serena|allison|susan|fiona|amelie|amélie|anna|maria|monica|paulina|helena|kyoko|yuna|tingting|meijia|sinji/i;
+  var MALE_HINTS = /\bmale\b|\bman\b|david|mark|george|daniel|fred|thomas|diego|jorge|maged|majed|tarik|tarek|shakir|hamed|hamid|ahmed|mohamed|muhammad|omar|karim|hassan|ali|naayf|otoya|hattori|yuri|nils|klaus|stefan|paul|pierre|henri|luca|paolo|bruno|ricardo|felipe|hemant|ravi|damar|arif/i;
+  /* a neural/premium voice sounds human; the joke voices in some browsers do not */
+  var GOOD_VOICE = /natural|neural|premium|enhanced|siri|google|wavenet|studio|siri/i;
+  var BAD_VOICE = /compact|espeak|novelty|whisper|zarvox|albert|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|wobble|bahh|deranged|hysterical|pipe organ|ralph|fred/i;
+
   var voiceCache = [];
+  var savedVoice = state.voiceURI || null;   // remembered, so the same voice comes back after a refresh
+
+  function normLang(l) { return String(l || '').toLowerCase().replace(/_/g, '-'); }
 
   function refreshVoices() {
     try {
@@ -367,25 +399,62 @@
     } catch (e) {}
   }
 
-  function baseLang() {
+  /* the language the verdict is read in: Arabic stays Arabic, and Egyptian Arabic
+     asks for ar-EG first, then ar-SA, then any Arabic voice */
+  function wantLang() {
     var l = lang();
-    if (l === 'ar' || l === 'eg') return 'ar';
-    if (l === 'en-US' || l === 'en-GB') return 'en';
-    return l;
+    if (l === 'eg') return 'ar-eg';
+    if (l === 'ar') return 'ar';
+    return normLang(l) || 'en-us';
+  }
+  function baseLang() { return wantLang().split('-')[0]; }
+
+  /* how well a voice fits: 0 means it would read another language, and is never used.
+     12 = exactly the language asked for, 11 = the same language in another region */
+  function langFit(v, want) {
+    var vl = normLang(v.lang);
+    if (!vl) return 0;
+    if (want.indexOf('ar') === 0) {
+      if (vl === want) return 12;
+      if (vl.indexOf('ar-eg') === 0) return 12;        /* المصري أولًا */
+      if (vl.indexOf('ar-') === 0 || vl === 'ar') return 11;
+      return 0;
+    }
+    var wb = want.split('-')[0];
+    if (vl === want) return 12;
+    if (vl.indexOf(wb + '-') === 0 || vl === wb) return 11;
+    return 0;
   }
 
-  /* the device's voice for this site language, in the gender we were asked for */
+  function voiceQuality(v) {
+    var n = String(v.name || '');
+    var q = 0;
+    if (GOOD_VOICE.test(n)) q += 4;
+    if (BAD_VOICE.test(n)) q -= 9;
+    if (v.localService) q += 2;
+    return q;
+  }
+
+  /* the best voice this device has for this language, in the gender asked for */
   function pickVoice(gender) {
     refreshVoices();
     var list = voiceCache;
     if (!list.length) return null;
-    var base = baseLang();
-    var same = list.filter(function (v) { return String(v.lang || '').toLowerCase().indexOf(base) === 0; });
-    var pool = same.length ? same : list;
-    var fem = pool.filter(function (v) { return FEMALE_HINTS.test(v.name || ''); });
-    var mas = pool.filter(function (v) { return MALE_HINTS.test(v.name || ''); });
-    if (gender === 'female') return fem[0] || mas[0] || pool[0];
-    return mas[0] || fem[0] || pool[0];
+    var want = wantLang();
+    var best = null, bestScore = -1e9;
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      var fit = langFit(v, want);
+      if (!fit) continue;                   // never a voice from another language
+      var fem = FEMALE_HINTS.test(v.name || '');
+      var mas = MALE_HINTS.test(v.name || '');
+      var gs = gender === 'female' ? (fem ? 1 : (mas ? -1 : 0)) : (mas ? 1 : (fem ? -1 : 0));
+      var s = fit * 100 + gs * 100 + voiceQuality(v) * 10;
+      /* the voice used last time comes back, unless it is the wrong gender now */
+      if (savedVoice && gs >= 0 && normLang(v.voiceURI) === normLang(savedVoice)) s += 150;
+      if (s > bestScore) { bestScore = s; best = v; }
+    }
+    return best;
   }
 
   var mixNext = 'male';   // flips to female on the first mixed verdict
@@ -398,7 +467,38 @@
     if (!isFinite(v)) return VOL_DEFAULT;
     return Math.max(0, Math.min(1, v));
   }
+
+  /* how fast and how high each language is read. Arabic a little slower and lower,
+     the others close to a person talking rather than a machine reading a list */
+  var PROFILE = {
+    ar: { rate: 0.86, pitch: 0.96 },
+    en: { rate: 0.98, pitch: 1.00 },
+    ru: { rate: 0.94, pitch: 1.00 },
+    tr: { rate: 0.95, pitch: 1.00 },
+    ja: { rate: 0.96, pitch: 1.00 },
+    zh: { rate: 0.94, pitch: 1.00 },
+    ko: { rate: 0.96, pitch: 1.00 },
+    es: { rate: 0.97, pitch: 1.00 },
+    de: { rate: 0.95, pitch: 1.00 },
+    fr: { rate: 0.95, pitch: 1.00 },
+    it: { rate: 0.97, pitch: 1.00 },
+    pt: { rate: 0.96, pitch: 1.00 },
+    hi: { rate: 0.92, pitch: 1.00 },
+    id: { rate: 0.96, pitch: 1.00 }
+  };
+  function voiceProfile(gender) {
+    var p = PROFILE[baseLang()] || PROFILE.en;
+    var rate = p.rate + (gender === 'female' ? 0.02 : -0.02);
+    var pitch = p.pitch + (gender === 'female' ? 0.16 : -0.14);
+    return {
+      rate: Math.max(0.6, Math.min(1.3, rate)),
+      pitch: Math.max(0.4, Math.min(1.8, pitch))
+    };
+  }
+
   var spoken = null;
+  var speakTimer = null;
+  var lastSay = { text: '', at: 0 };
 
   function speak(text) {
     if (!enabled()) return;
@@ -406,25 +506,60 @@
     if (mode === 'off') return;
     var synth = window.speechSynthesis;
     if (!synth || !window.SpeechSynthesisUtterance || !text) return;
+
+    var clean = String(text).replace(/[!！.。?？]/g, '').trim();
+    if (!clean) return;
+
     var gender = mode;
     if (mode === 'mix') {
       mixNext = (mixNext === 'female') ? 'male' : 'female';
       gender = mixNext;
     }
+
+    var v = pickVoice(gender);
+    if (!v) { refreshVoices(); v = pickVoice(gender); }
+    /* the device listed its voices and none of them speaks this language: say nothing
+       rather than read it in a foreign voice. An empty list means they are not loaded
+       yet, so the utterance carries the language and the platform picks its own voice. */
+    if (!v && voiceCache.length) return;
+
+    var nowMs = Date.now();
+    var busy = false;
+    try { busy = !!synth.speaking || !!synth.pending; } catch (e) {}
+    if (busy && nowMs - lastSay.at < 1100) return;                    // still reading the last one
+    if (clean === lastSay.text && nowMs - lastSay.at < 2500) return;  // the same word twice in a row
+    lastSay = { text: clean, at: nowMs };
+
+    var prof = voiceProfile(gender);
     try {
-      var u = new SpeechSynthesisUtterance(String(text).replace(/[!！.。]/g, ''));
-      var v = pickVoice(gender);
-      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = baseLang(); }
-      u.pitch = gender === 'female' ? 1.22 : 0.78;
-      u.rate = 1;
+      var u = new SpeechSynthesisUtterance(clean);
+      if (v) {
+        u.voice = v;
+        u.lang = v.lang;
+        if (v.voiceURI && v.voiceURI !== savedVoice) {
+          savedVoice = v.voiceURI;
+          state.voiceURI = savedVoice;
+          save();
+        }
+      } else {
+        u.lang = wantLang();
+      }
+      u.rate = prof.rate;
+      u.pitch = prof.pitch;
       u.volume = voiceVol();
-      synth.cancel();
-      synth.speak(u);
-      spoken = u;
+      /* clear the queue first, then speak a beat later: the old word is not cut in
+         the middle of a syllable and the new one does not queue behind it */
+      try { synth.cancel(); } catch (e) {}
+      if (speakTimer) clearTimeout(speakTimer);
+      speakTimer = setTimeout(function () {
+        speakTimer = null;
+        try { synth.speak(u); spoken = u; } catch (e) {}
+      }, 60);
     } catch (e) {}
   }
 
   function stopSpeaking() {
+    if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     spoken = null;
   }
@@ -526,6 +661,7 @@
     else if (kind === 'excellent') inner += sparks(10, 9);
     else if (kind === 'good') inner += sparks(4, 30);
     else if (kind === 'inacc') inner += sparks(4, 22);
+    else if (kind === 'mistake') inner += sparks(5, 18);
     if (kind === 'blunder') inner += cracks() + smoke();
     inner += '<div class="fb-badge"><span class="fb-ico">' + (ICON[kind] || '') + '</span>' +
       '<span class="fb-word">' + text + '</span></div></div>';
@@ -584,8 +720,9 @@
     if (drop < 0.02) return 'excellent';
     if (drop < 0.05) return 'good';
     if (drop < 0.10) return null;          // an ordinary move: no word at all
-    if (drop < 0.20) return 'inacc';
-    return 'blunder';
+    if (drop < 0.18) return 'inacc';       // مقبول
+    if (drop < 0.30) return 'mistake';     // غلطة
+    return 'blunder';                      // غلطة كبيرة
   }
 
   function evaluate(fenBefore, fenAfter, played, mv) {

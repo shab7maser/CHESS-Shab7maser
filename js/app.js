@@ -81,6 +81,30 @@
     }
   };
 
+  /* الصفحتين الجداد (الفتحات / نهايات اللعب): نصوصهم جوه ملفاتهم، وهنا بس
+     اسم التاب في القائمة وكارت الرئيسية. */
+  var NEW_SECTIONS = {
+    openings: {
+      glyph: '♝',
+      nav: { ar: 'الفتحات', eg: 'الفتحات', en: 'Openings' },
+      short: { ar: 'الفتحات', eg: 'الفتحات', en: 'Openings' },
+      desc: { ar: 'أشهر الفتحات نقلة نقلة، وتدريب عليها', eg: 'أشهر الفتحات نقلة نقلة، وتدريب عليها', en: 'The main openings move by move, with practice' }
+    },
+    endgames: {
+      glyph: '♟',
+      nav: { ar: 'نهايات اللعب', eg: 'نهايات اللعب', en: 'Endgames' },
+      short: { ar: 'النهايات', eg: 'النهايات', en: 'Endgames' },
+      desc: { ar: 'أوضاع كش مات جاهزة تتدرب عليها لحد المات', eg: 'أوضاع كش مات جاهزة تتدرب عليها لحد المات', en: 'Ready mating positions to play out until mate' }
+    }
+  };
+  function secText(key, field) {
+    var s = NEW_SECTIONS[key];
+    if (!s) return '';
+    var m = s[field] || {};
+    var l = (window.I18N && I18N.getLang()) || 'ar';
+    return m[l] || m.en || '';
+  }
+
   var App = {
     currentGame: function () { return currentGame; },
     setGame: function (g) { currentGame = g; },
@@ -125,8 +149,8 @@
       }
       Store.patch({
         theme: pick(App.siteThemes, Store.get('theme')),
-        boardStyle: pick(App.themes, Store.get('boardStyle')),
-        pieceStyle: pick(App.themes, Store.get('pieceStyle'))
+        boardStyle: pick(App.boardThemes, Store.get('boardStyle')),
+        pieceStyle: pick(App.pieceThemes, Store.get('pieceStyle'))
       });
       App.fadeThemes();
       App.applyTheme();
@@ -157,8 +181,10 @@
       root.setAttribute('data-theme', App.resolveTheme());
       var board = Store.get('boardStyle');
       var pieces = Store.get('pieceStyle');
-      root.setAttribute('data-board', App.themes.indexOf(board) > -1 ? board : 'classic');
-      root.setAttribute('data-pieces', App.themes.indexOf(pieces) > -1 ? pieces : 'classic');
+      root.setAttribute('data-board', App.boardThemes.indexOf(board) > -1 ? board : 'classic');
+      root.setAttribute('data-pieces', App.pieceThemes.indexOf(pieces) > -1 ? pieces : 'classic');
+      /* the marks are drawn in the theme's colours, so they are redrawn too */
+      App.applyLogo();
     },
     applyLang: function () {
       I18N.setLang(Store.get('lang') || 'ar');
@@ -167,6 +193,16 @@
 
     themes: ['classic', 'flat', 'outline', 'soft', 'stone', 'glass', 'wood', 'metal',
       'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night'],
+    /* boards and pieces are two separate lists: a board skin never has to have a
+       piece drawing of the same name, and the other way round */
+    boardThemes: ['classic', 'flat', 'outline', 'soft', 'stone', 'glass', 'wood', 'metal',
+      'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night',
+      'round', 'carved', 'marble', 'line',
+      'sky', 'marbleblack', 'woodlight', 'wooddark', 'felt', 'sand', 'violet', 'neon'],
+    pieceThemes: ['classic', 'flat', 'outline', 'soft', 'stone', 'glass', 'wood', 'metal',
+      'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night',
+      'round', 'carved', 'marble', 'line',
+      'modern', 'kids', 'pixel'],
     siteThemes: ['dark', 'light', 'classic', 'flat', 'outline', 'soft', 'stone', 'glass',
       'wood', 'metal', 'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night'],
 
@@ -179,8 +215,7 @@
           return '<button class="th-opt' + (k === current ? ' on' : '') + '" data-k="' + k + '">' +
             App.themePreviewMini(k, kind) + '<span class="th-name">' + esc(t('th.' + k)) + '</span></button>';
         }).join('') + '</div>' +
-        '<div class="theme-actions"><button class="btn primary" id="' + kind + 'Save" disabled>' + esc(t('set.save')) + '</button>' +
-        '  <span class="set-hint">' + esc(t('set.themeHint')) + '</span></div>' +
+        '<div class="theme-actions"><span class="set-hint">' + esc(t('set.themeHint')) + '</span></div>' +
         '</div>';
     },
 
@@ -305,7 +340,9 @@
       var lg = I18N.getLang();
       var useShort = window.innerWidth <= 620 && (lg === 'ar' || lg === 'eg');
       document.querySelectorAll('[data-nav]').forEach(function (b) {
-        b.textContent = (useShort && SHORT_AR[b.dataset.nav]) ? SHORT_AR[b.dataset.nav] : t('nav.' + b.dataset.nav);
+        b.textContent = NEW_SECTIONS[b.dataset.nav]
+          ? secText(b.dataset.nav, useShort ? 'short' : 'nav')
+          : ((useShort && SHORT_AR[b.dataset.nav]) ? SHORT_AR[b.dataset.nav] : t('nav.' + b.dataset.nav));
         b.classList.toggle('active', ('#/' + b.dataset.nav) === location.hash);
       });
       // long translations (German, Russian...) make the bar scroll on phones:
@@ -363,6 +400,10 @@
       else if (name === 'analysis') window.Analysis.render(parts[1]);
       else if (name === 'stats') App.renderStats();
       else if (name === 'daily') App.renderDaily();
+      else if (name === 'openings') window.Openings.render(parts[1]);
+      else if (name === 'endgames') window.Endgames.render(parts[1]);
+      else if (window.Quests && Quests.owns(name)) window.Quests.render(parts[1]);
+      else if (window.Extras && Extras.owns(name)) Extras.render(name, parts);
       else App.renderHome();
       window.scrollTo(0, 0);
     },
@@ -402,7 +443,12 @@
         modeCard('daily', '☀', t('daily.title'), (dailyDone ? '✓ ' : '') + t('daily.streakText', { n: dailyStreak }), '#/daily') +
         modeCard('stats', '▤', t('stats.title'), st.games ? t('stats.winRate') + ' ' + st.winRate + '%' : t('stats.empty'), '#/stats') +
         '</section>' +
+        '<section class="modes">' +
+        modeCard('openings', NEW_SECTIONS.openings.glyph, secText('openings', 'nav'), secText('openings', 'desc'), '#/openings') +
+        modeCard('endgames', NEW_SECTIONS.endgames.glyph, secText('endgames', 'nav'), secText('endgames', 'desc'), '#/endgames') +
+        '</section>' +
         '<section class="stat-strip">' +
+        '  <div class="stat stat-points"><span class="stat-num">' + (window.Points ? Points.get() : '') + '</span><span class="stat-lab">' + esc(t('points.title')) + '</span></div>' +
         '  <div class="stat"><span class="stat-num">' + Store.stagesDone() + '</span><span class="stat-lab">' + esc(t('home.stagesDone', { n: '' }).replace(/\s+/g, ' ').trim()) + '</span></div>' +
         '  <div class="stat"><span class="stat-num">' + stats.wins + '</span><span class="stat-lab">' + esc(t('home.wins')) + '</span></div>' +
         '  <div class="stat"><span class="stat-num">' + stats.draws + '</span><span class="stat-lab">' + esc(t('home.draws')) + '</span></div>' +
@@ -424,6 +470,8 @@
       wrap.querySelectorAll('[data-go]').forEach(function (c) {
         c.addEventListener('click', function () { Sound.click(); App.go(c.dataset.go); });
       });
+      // the training streak pill comes from progress.js
+      if (window.Progress && Progress.onHome) Progress.onHome(wrap);
 
       function modeCard(kind, glyph, title, desc, go) {
         return '<button class="mode-card" data-go="' + go + '">' +
@@ -439,11 +487,14 @@
       var level = Store.get('botLevel') || 3;
       var savedMin = Store.get('openClock');
       if (savedMin == null) savedMin = 10;
-      var chosenTime = savedMin, chosenInc = 0, color = 'w';
+      var incPref = +(Store.get('inc') || 0);
+      if (!isFinite(incPref) || incPref < 0) incPref = 0;
+      var chosenTime = savedMin, chosenInc = incPref, color = 'w';
       var CUSTOM = -1;
 
       function chip(min) {
-        var label = min === CUSTOM ? t('time.custom') : (min ? min + ' ' + t('time.unit') : t('open.noClock'));
+        var label = min === CUSTOM ? t('time.custom')
+          : (min ? min + (incPref ? '+' + incPref : '') + ' ' + t('time.unit') : t('open.noClock'));
         var on = (min === CUSTOM ? chosenTime === CUSTOM : min === chosenTime);
         return '<button class="chip' + (on ? ' on' : '') + '" data-min="' + min + '">' + esc(label) + '</button>';
       }
@@ -465,7 +516,7 @@
         '</div>' +
         '<div class="custom-time" id="customTime">' +
         '<label>' + esc(t('open.customTime')) + ' <input type="number" id="customMin" min="1" max="120" value="5" inputmode="numeric"></label>' +
-        '<label>' + esc(t('open.increment')) + ' <input type="number" id="customInc" min="0" max="60" value="0" inputmode="numeric"></label>' +
+        '<label>' + esc(t('open.increment')) + ' <input type="number" id="customInc" min="0" max="60" value="' + incPref + '" inputmode="numeric"></label>' +
         '</div>' +
         '<p class="page-sub">' + esc(t('open.yourColor')) + '</p>' +
         '<div class="chip-row" id="colorRow">' +
@@ -492,7 +543,7 @@
         b.addEventListener('click', function () {
           Sound.click();
           chosenTime = +b.dataset.min;
-          if (chosenTime !== CUSTOM) { chosenInc = 0; Store.set('openClock', chosenTime); }
+          if (chosenTime !== CUSTOM) { chosenInc = incPref; Store.set('openClock', chosenTime); }
           wrap.querySelectorAll('#timeRow .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
           customBox.classList.toggle('show', chosenTime === CUSTOM);
         });
@@ -513,6 +564,7 @@
           inc = Math.max(0, +incEl.value || 0);
         } else if (chosenTime > 0) {
           base = chosenTime * 60;
+          inc = incPref;
         }
         var playerColor = color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : color;
         var cfg = {
@@ -581,8 +633,11 @@
 
     stageClockChips: function () {
       var mode = Store.get('stageClock') || 'stage';
+      var inc = +(Store.get('inc') || 0);
+      if (!isFinite(inc) || inc < 0) inc = 0;
+      var mins = function (m) { return m + (inc ? '+' + inc : '') + ' ' + t('time.unit'); };
       var opts = [['stage', t('stage.timeStage')], ['open', t('open.noClock')],
-        ['5', '5 ' + t('time.unit')], ['10', '10 ' + t('time.unit')], ['15', '15 ' + t('time.unit')]];
+        ['5', mins(5)], ['10', mins(10)], ['15', mins(15)]];
       return opts.map(function (o) {
         return '<button class="chip' + (o[0] === mode ? ' on' : '') + '" data-mode="' + o[0] + '">' + esc(o[1]) + '</button>';
       }).join('');
@@ -654,6 +709,8 @@
       var randMode = Store.get('themeRandom') || 'off';
       var RAND = [['off', 'rand.off'], ['2m', 'rand.2m'], ['3m', 'rand.3m'], ['match', 'rand.match'], ['2match', 'rand.2match']];
       var lvl = Store.get('botLevel') || 3;
+      var incVal = +(Store.get('inc') || 0);
+      if (!isFinite(incVal) || incVal < 0) incVal = 0;
       var MUSIC_TRACKS = ['calm', 'focus', 'epic', 'oriental'];
       var TEST_FX = ['move', 'capture', 'check', 'castle', 'promote', 'win', 'lose', 'click'];
 
@@ -708,8 +765,9 @@
         '    </div>' +
         '    <div class="set-hint">' + esc(t('set.randomThemeHint')) + '</div></div>' +
         App.themeBlock('site', t('set.siteTheme'), App.siteThemes, Store.get('theme') || 'dark', App.themeSitePreview(Store.get('theme') || 'dark')) +
-        App.themeBlock('board', t('set.boardStyle'), App.themes, Store.get('boardStyle') || 'classic', App.themePreviewBoard(Store.get('boardStyle') || 'classic', 'board')) +
-        App.themeBlock('pieces', t('set.pieceStyle'), App.themes, Store.get('pieceStyle') || 'classic', App.themePreviewBoard(Store.get('pieceStyle') || 'classic', 'pieces')) +
+        App.themeBlock('board', t('set.boardStyle'), App.boardThemes, Store.get('boardStyle') || 'classic', App.themePreviewBoard(Store.get('boardStyle') || 'classic', 'board')) +
+        App.themeBlock('pieces', t('set.pieceStyle'), App.pieceThemes, Store.get('pieceStyle') || 'classic', App.themePreviewBoard(Store.get('pieceStyle') || 'classic', 'pieces')) +
+        App.logoBlock() +
         '</div>' +
         '<div class="set-group">' +
         '  <div class="set-row col"><div class="set-lab">' + esc(t('settings.defaultLevel')) + '</div>' +
@@ -717,6 +775,17 @@
               return '<button class="chip' + (l === lvl ? ' on' : '') + '" data-lvl="' + l + '">' + esc(t('level.' + l)) + '</button>';
             }).join('') + '</div>' +
         '    <div class="set-hint">' + esc(t('settings.defaultLevelHint')) + '</div></div>' +
+        '</div>' +
+        (window.AnLevel ? AnLevel.block() : '') +
+        '<div class="set-group">' +
+        '  <div class="set-row col"><div class="set-lab">' + esc(t('settings.inc')) + '</div>' +
+        '    <div class="chip-row" id="incRow" style="margin-top:10px;margin-bottom:0">' +
+        [0, 2, 3, 5, 10].map(function (n) {
+              return '<button class="chip' + (n === incVal ? ' on' : '') + '" data-inc="' + n + '">' +
+                esc(n ? '\u200E+' + n + ' ' + t('time.sec') : t('settings.incOff')) + '</button>';
+            }).join('') +
+        '    </div>' +
+        '    <div class="set-hint">' + esc(t('settings.incHint')) + '</div></div>' +
         '</div>' +
         '<div class="set-group">' +
         '  <div class="set-row"><div class="set-lab">' + esc(t('settings.about')) + '</div><div class="set-val">' + esc(t('settings.version')) + '</div></div>' +
@@ -740,6 +809,7 @@
         '</div>' +
         '</div>');
       view.appendChild(wrap);
+      if (window.AnLevel) AnLevel.bind(wrap);
 
       wrap.querySelectorAll('#segLang button').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -841,8 +911,8 @@
       ['site', 'board', 'pieces'].forEach(function (kind) {
         var saveBtn = wrap.querySelector('#' + kind + 'Save');
         var pv = wrap.querySelector('#' + kind + 'Preview');
-        if (!saveBtn) return;
         var row = wrap.querySelectorAll('#' + kind + 'Row .th-opt');
+        if (!row.length) return;
         function pick(k) {
           App._pendingTheme[kind] = k;
           document.documentElement.setAttribute(ATTR[kind], k);
@@ -851,23 +921,41 @@
           // choosing a look saves it right away: picking a board and leaving must not lose it
           Store.set(KEY[kind], k);
           if (kind === 'site') Store.set('themeMode', 'manual');
-          saveBtn.disabled = true;
+          if (saveBtn) saveBtn.disabled = true;
         }
         row.forEach(function (b) {
           b.addEventListener('click', function () { Sound.click(); pick(b.dataset.k); });
         });
-        saveBtn.addEventListener('click', function () {
+        if (saveBtn) saveBtn.addEventListener('click', function () {
           Sound.click();
           Store.set(KEY[kind], App._pendingTheme[kind]);
           if (kind === 'site') Store.set('themeMode', 'manual');
-          saveBtn.disabled = true;
+          if (saveBtn) saveBtn.disabled = true;
           App.toast(t('common.saved'));
+        });
+      });
+      wrap.querySelectorAll('#logoRow .logo-opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          Sound.click();
+          App.setLogo(b.dataset.logo);
+          wrap.querySelectorAll('#logoRow .logo-opt').forEach(function (x) {
+            var on = x === b;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
         });
       });
       wrap.querySelectorAll('#lvlRow .chip').forEach(function (b) {
         b.addEventListener('click', function () {
           Store.set('botLevel', +b.dataset.lvl);
           wrap.querySelectorAll('#lvlRow .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+        });
+      });
+      wrap.querySelectorAll('#incRow .chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          Sound.click();
+          Store.set('inc', +b.dataset.inc);
+          wrap.querySelectorAll('#incRow .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
         });
       });
       wrap.querySelector('#btnReset').addEventListener('click', function () {
@@ -887,6 +975,23 @@
     },
 
     /* ---------- stats ---------- */
+    pointsGraph: function (w, h) {
+      var list = (window.Points ? Points.history() : []).slice(-60);
+      if (list.length < 2) return '';
+      var vals = list.map(function (p) { return p.v; });
+      var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+      if (max === min) { max = min + 1; }
+      var pad = 6;
+      var pts = list.map(function (p, i) {
+        var x = pad + (i * (w - pad * 2)) / (list.length - 1);
+        var y = h - pad - ((p.v - min) * (h - pad * 2)) / (max - min);
+        return Math.round(x) + ',' + Math.round(y);
+      }).join(' ');
+      return '<svg class="pts-graph" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + esc(t('points.title')) + '">' +
+        '<polyline points="' + pts + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '</svg>';
+    },
+
     renderStats: function () {
       var s = window.History.stats();
       function tile(num, lab) {
@@ -899,6 +1004,11 @@
         '<div class="page-head"><h2 class="page-title">' + esc(t('stats.title')) + '</h2>' +
         '<p class="page-sub">' + esc(t('stats.subtitle')) + '</p></div>' +
         (s.games ? '' : '<div class="hist-empty">' + esc(t('stats.empty')) + '</div>') +
+        '<div class="set-group"><div class="set-row col">' +
+        '<div class="set-lab">' + esc(t('points.title')) + '</div>' +
+        '<div style="font-size:26px;font-weight:800;color:var(--accent);margin-top:4px">' + (window.Points ? Points.get() : '') + '</div>' +
+        App.pointsGraph(320, 90) +
+        '</div></div>' +
         '<div class="stat-strip">' +
         tile(s.winRate + '%', t('stats.winRate')) +
         tile(String(s.streak), t('stats.streak')) +
@@ -915,6 +1025,9 @@
         '</div>' +
         '</div>');
       view.appendChild(wrap);
+      // sections that live in progress.js: insights, per-time ratings, streak,
+      // badges, tournament and the stars shop
+      if (window.Progress && Progress.onStats) Progress.onStats(wrap);
     },
 
     /* ---------- the daily exercise ---------- */
@@ -990,30 +1103,39 @@
       });
     },
 
-    /* ---------- first run ---------- */
+    /* ---------- first run ----------
+       One screen, shown once, before anything else (the tutorial waits for it):
+       only the two site languages, and Arabic (فصحى) is already picked so a new
+       visitor starts there. Every other language and dialect stays where it has
+       always been: the language section of the settings page. */
     firstRun: function () {
+      var FIRST = [['ar', 'عربي فصحى'], ['en-US', 'English']];
+      var chosen = 'ar';
+      I18N.setLang(chosen);
       var overlay = h('<div class="overlay in first-run"><div class="modal wide">' +
         '<h3 class="modal-title">' + esc(t('first.welcome')) + '</h3>' +
         '<p class="modal-sub">' + esc(t('first.subtitle')) + '</p>' +
         '<div class="lang-grid" id="langGrid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:54vh;overflow-y:auto;padding:2px">' +
-        I18N.langs.map(function (l) {
-          return '<button type="button" data-l="' + l + '" style="flex-direction:row;align-items:center;gap:8px;padding:9px 10px;min-width:0">' +
-            I18N.flag(l) + '<span style="min-width:0;overflow:hidden;font-size:13px;line-height:1.18;font-weight:650;color:var(--text)">' + esc(I18N.nameOf(l)) + '</span></button>';
+        FIRST.map(function (p) {
+          var on = p[0] === chosen;
+          return '<button type="button" data-l="' + p[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="flex-direction:row;align-items:center;gap:8px;padding:9px 10px;min-width:0">' +
+            I18N.flag(p[0]) + '<span style="min-width:0;overflow:hidden;font-size:13px;line-height:1.18;font-weight:650;color:var(--text)">' + esc(p[1]) + '</span></button>';
         }).join('') + '</div>' +
         '<div style="margin-top:14px">' +
         '  <div id="nameLab" style="font-size:13.5px;font-weight:650;margin-bottom:8px">' + esc(t('name.ask')) + '</div>' +
         '  <input id="nameInput" type="text" maxlength="40" autocomplete="off" placeholder="' + esc(t('name.placeholder')) + '" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font:inherit;font-size:14px">' +
         '  <div id="nameHint" style="font-size:11.5px;color:var(--muted);margin-top:6px">' + esc(t('name.askSub')) + '</div>' +
         '</div>' +
-        '<div class="modal-actions"><button class="btn primary big" id="go" disabled>' + esc(t('first.go')) + '</button></div>' +
+        '<div class="modal-actions"><button class="btn primary big" id="go">' + esc(t('first.go')) + '</button></div>' +
         '</div></div>');
       document.body.appendChild(overlay);
-      var chosen = null;
       overlay.querySelectorAll('.lang-grid button').forEach(function (b) {
         b.addEventListener('click', function () {
           chosen = b.dataset.l;
-          overlay.querySelectorAll('.lang-grid button').forEach(function (x) { x.classList.toggle('on', x === b); });
-          overlay.querySelector('#go').disabled = false;
+          overlay.querySelectorAll('.lang-grid button').forEach(function (x) {
+            x.classList.toggle('on', x === b);
+            x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+          });
           I18N.setLang(chosen);
           // live preview of the chosen language
           overlay.querySelector('.modal-title').textContent = t('first.welcome');
@@ -1030,6 +1152,7 @@
           seenIntro: true,
           playerName: (overlay.querySelector('#nameInput').value || '').trim()
         });
+        App.applyLang();
         overlay.classList.remove('in');
         setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 200);
         App.render();
@@ -1046,20 +1169,69 @@
     return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || '') + '</svg>';
   }
 
+  /* ---------- the site logo ----------
+     Every mark lives in js/logos.js; the player picks one in settings and it
+     follows into the header, the home card, the tab icon and the app icon. */
+  function logoId() {
+    var id = Store.get('logo');
+    if (!window.Logos) return 'default';
+    return (id && Logos.has(id)) ? id : 'default';
+  }
+
   function logoSVG(size) {
-    return '<svg class="logo" viewBox="0 0 120 120" width="' + (size || 96) + '" height="' + (size || 96) + '" aria-hidden="true">' +
-      '<defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs>' +
-      '<rect x="6" y="6" width="108" height="108" rx="28" fill="url(#lg1)" opacity="0.16"/>' +
-      '<rect x="6" y="6" width="108" height="108" rx="28" fill="none" stroke="url(#lg1)" stroke-width="2.5"/>' +
-      '<g transform="translate(22,18) scale(1.9)" fill="none" stroke="url(#lg1)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="url(#lg1)" fill-opacity="0.85" stroke="none"/>' +
-      '<path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="url(#lg1)" stroke="none"/>' +
-      '<path d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0z" fill="#0b0f14" stroke="none"/>' +
-      '</g></svg>';
+    if (window.Logos) return Logos.svg(logoId(), size || 96);
+    return '';
+  }
+
+  function applyLogo() {
+    if (!window.Logos) return;
+    var id = logoId();
+    var el = document.getElementById('brandLogo');
+    if (el) el.innerHTML = Logos.svg(id, 40);
+    var icon = document.getElementById('faviconLink') || document.querySelector('link[rel="icon"]');
+    if (icon) icon.setAttribute('href', Logos.dataUri(id, 64));
+    var apple = document.getElementById('appleIcon');
+    if (apple) apple.setAttribute('href', 'icons/logo-' + id + '-192.png');
+    var man = document.getElementById('manifestLink');
+    if (man) man.setAttribute('href', id === 'default' ? 'manifest.json' : 'manifest-' + id + '.json');
+    /* keep the previews in settings in the current theme's colours */
+    var row = document.getElementById('logoRow');
+    if (row) {
+      row.querySelectorAll('.logo-opt').forEach(function (b) {
+        var svg = b.querySelector('svg');
+        if (svg) svg.outerHTML = Logos.svg(b.dataset.logo, 46);
+      });
+    }
+  }
+
+  function setLogo(id) {
+    if (!window.Logos || !Logos.has(id)) id = 'default';
+    Store.set('logo', id);
+    applyLogo();
+  }
+
+  /* the logo picker in settings: every mark is drawn inline, the choice saves at once */
+  function logoBlock() {
+    var cur = logoId();
+    var marks = window.Logos ? Logos.list : [{ id: 'default' }];
+    return '<div class="set-row col"><div class="set-lab">' + esc(t('set.logo')) + '</div>' +
+      '<div class="logo-grid" id="logoRow">' + marks.map(function (m) {
+        var nm = window.Logos ? Logos.name(m.id) : '';
+        return '<button type="button" class="logo-opt' + (m.id === cur ? ' on' : '') + '" data-logo="' + esc(m.id) + '" title="' + esc(nm) + '" aria-pressed="' + (m.id === cur) + '">' +
+          logoSVG2(m.id, 46) + '<span class="logo-name">' + esc(nm) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="set-hint">' + esc(t('set.logoHint')) + '</div></div>';
+  }
+
+  function logoSVG2(id, size) {
+    return window.Logos ? Logos.svg(id, size) : '';
   }
 
   App.logoSVG = logoSVG;
+  App.applyLogo = applyLogo;
+  App.setLogo = setLogo;
+  App.logoId = logoId;
+  App.logoBlock = logoBlock;
 
   window.App = App;
   window.Daily = Daily;

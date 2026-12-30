@@ -22,7 +22,39 @@
     }).join('') + '</div>';
   }
 
-  function clockOf(min) { return min ? { base: min * 60, inc: 0 } : null; }
+  /* the increment chosen in the settings: seconds added after every move in
+     bot and stage games; friend games pick their own on the friend page */
+  function incPref() {
+    var n = +(window.Store ? Store.get('inc') : 0);
+    if (!isFinite(n) || n < 0 || n > 60) n = 0;
+    return n;
+  }
+
+  function clockOf(min, inc) {
+    if (!min) return null;
+    var add = Math.max(0, Math.min(60, Math.round(+inc || 0)));
+    return { base: min * 60, inc: add };
+  }
+
+  /* one row of increment chips: no increment, or +2 / +3 / +5 a move */
+  function incChips(id, chosen) {
+    return '<div class="chip-row" id="' + id + '">' + [0, 2, 3, 5].map(function (n) {
+      return '<button class="chip' + (n === chosen ? ' on' : '') + '" data-inc="' + n + '">' +
+        App.esc(n ? '+' + n : t('friend.noInc')) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function bindIncRow(wrap, id, start) {
+    var chosen = start || 0;
+    wrap.querySelectorAll('#' + id + ' .chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        Sound.click();
+        chosen = +b.dataset.inc;
+        wrap.querySelectorAll('#' + id + ' .chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+    });
+    return function () { return chosen; };
+  }
 
   /* wire a time row: returns a getter for the current choice */
   function bindTimeRow(wrap, id, start) {
@@ -87,7 +119,7 @@
       var mode = Store.get('stageClock') || 'stage';
       if (mode === 'open') return null;
       if (mode === 'stage') return st.clock || null;
-      return clockOf(+mode);
+      return clockOf(+mode, incPref());
     },
 
     resumeSaved: function () {
@@ -98,6 +130,20 @@
     /* ---------- game view ---------- */
     renderGame: function (kind) {
       var cfg = Play.pending || {};
+      /* a reload lands straight on #/game/online with nothing in memory:
+         pick the saved friend match back up instead of bouncing home */
+      if (!cfg.mode && kind === 'online') {
+        var savedOnline = NET.openSession();
+        if (savedOnline) {
+          cfg = {
+            mode: 'online', level: 3, playerColor: savedOnline.myColor || 'w',
+            clock: validClock(savedOnline.clock), takebacks: 0,
+            moves: savedOnline.moves, clocks: savedOnline.clocks || null, onlineRestore: true
+          };
+          Play.pending = cfg;
+          if (!Play.online) NET.begin({ role: savedOnline.role, code: savedOnline.code, clock: savedOnline.clock, wrap: null, session: savedOnline });
+        }
+      }
       if (cfg.resume) {
         var snap = Store.get('savedGame');
         if (!snap || snap.mode === 'online') { App.go('#/home'); return; }
@@ -131,6 +177,7 @@
         '      <button class="btn" id="btnHint">' + App.esc(t('game.hint')) + '</button>' +
         '      <button class="btn" id="btnFlip">' + App.esc(t('game.flip')) + '</button>' +
         '      <button class="btn ghost" id="btnResign">' + App.esc(t('game.resign')) + '</button>' +
+        (cfg.mode === 'online' ? '      <button class="btn" id="btnGift">🎁 ' + App.esc(t('points.gift')) + '</button>' : '') +
         '    </div>' +
         '    <div class="takeback-note" id="tbNote"></div>' +
         '    <button class="btn link" id="btnHome">← ' + App.esc(t('nav.home')) + '</button>' +
@@ -178,6 +225,26 @@
       wrap.querySelector('#btnHint').addEventListener('click', function () {
         Play.game.hint();
       });
+      var giftBtn = wrap.querySelector('#btnGift');
+      if (giftBtn) giftBtn.addEventListener('click', function () {
+        App.modal({
+          title: t('points.gift'),
+          html: '<p>' + App.esc(t('points.giftAmount')) + '</p>' +
+            '<input class="code-input" id="giftN" type="number" min="1" step="5" value="25" inputmode="numeric">',
+          actions: [
+            { label: t('common.cancel'), kind: 'ghost' },
+            { label: t('common.ok'), kind: 'primary', onClick: function () {
+              var el = document.getElementById('giftN');
+              var n = Math.round(parseInt((el && el.value) || '0', 10));
+              if (!n || n < 1) return;
+              if (window.Points && n > Points.get()) { App.toast(t('points.notEnough')); return; }
+              if (window.Points) Points.add(-n);
+              Play.netSend('gift', { n: n });
+              App.toast(t('points.giftSent', { n: n }));
+            } }
+          ]
+        });
+      });
       wrap.querySelector('#btnFlip').addEventListener('click', function () {
         Play.game.flip();
       });
@@ -192,6 +259,20 @@
         });
       });
       wrap.querySelector('#btnHome').addEventListener('click', function () {
+        if (cfg.mode === 'online' && Play.online && !Play.game.over) {
+          App.modal({
+            title: t('friend.liveEnd'),
+            html: '<p>' + App.esc(t('friend.leaveQ')) + '</p>',
+            actions: [
+              { label: t('common.cancel'), kind: 'ghost' },
+              { label: t('friend.back'), kind: 'danger', onClick: function () {
+                Play.leaveOnline();
+                App.go('#/home');
+              } }
+            ]
+          });
+          return;
+        }
         Play.game.save();
         App.go('#/home');
       });
@@ -199,6 +280,11 @@
       Play.refresh(g, wrap, oppName, cfg);
       fitBoard(wrap);
       Play.watchFit(wrap);
+      /* a restored friend match starts frozen until the friend answers */
+      if (cfg.mode === 'online' && (!Play.online || !Play.online.conn || Play.online.dead)) {
+        NET.pauseClock();
+        NET.bar('warn', t('friend.reconnecting'), []);
+      }
       // load the engine in the background as soon as a bot game starts
       if (isBot) {
         Engine.load(function () {}).catch(function () { App.toast('⚠ engine'); });
@@ -330,9 +416,16 @@
       var status = wrap.querySelector('#sideStatus');
       var stTxt = g.over ? '' : (g.thinking ? t('game.thinking')
         : g.chess.turn() === g.playerColor ? t('game.yourTurn') : t('game.oppTurn'));
-      if (cfg.mode === 'online' && Play.online && Play.online.dead) stTxt = t('friend.disconnected');
+      if (cfg.mode === 'online') {
+        if (Play.online && Play.online.dead) {
+          stTxt = navigator.onLine === false ? t('friend.netYou') : t('friend.oppLeft');
+        } else if (!g.over && g.chess.turn() !== g.playerColor) {
+          stTxt = t('friend.oppThinking');
+        }
+      }
       if (g.chess.inCheck() && !g.over) stTxt = t('game.check') + ' · ' + stTxt;
       status.textContent = stTxt;
+      status.classList.toggle('waiting', !!(cfg.mode === 'online' && Play.online && !Play.online.dead && !g.over && g.chess.turn() !== g.playerColor));
 
       var moves = wrap.querySelector('#moves');
       var pairs = g.movePairs();
@@ -357,6 +450,7 @@
       wrap.querySelector('#tbNote').textContent = cfg.mode === 'online' ? t('game.onlineNoUndo')
         : g.takebacksLeft > 0 ? t('game.takebacksLeft', { n: g.takebacksLeft })
           : t('game.takebacksNone');
+      if (cfg.mode === 'online') NET.saveSession();
     },
 
     clockText: function (clock) {
@@ -444,12 +538,31 @@
         actions.push({ label: t('nav.home'), kind: 'ghost', onClick: function () { App.go('#/home'); } });
       }
 
+      // points: friend matches move the rating, bot and stage games add their small amount
+      var pointsLine = '';
+      if (window.Points && !res.onboardFirst) {
+        var delta = res.pointsDelta;
+        if (cfg.mode === 'online' && Play.online && Play.online.oppPoints != null && !res._ptsDone) {
+          res._ptsDone = true;
+          var sc = Points.scoreOf(res.outcome);
+          delta = Points.elo(Points.get(), Play.online.oppPoints, sc);
+          if (delta) { Points.add(delta); res.pointsDelta = delta; }
+        }
+        if (delta) {
+          pointsLine = '<p class="res-points ' + (delta > 0 ? 'up' : 'down') + '">' +
+            Points.label(delta) + ' · ' + App.esc(t('points.title')) + ' ' + Points.get() + '</p>';
+        }
+      }
+
+      if (cfg.mode === 'online') NET.clearSession();
       var overlay = App.modal({
         title: title,
-        html: '<p class="res-sub">' + App.esc(sub) + '</p>' + goalLine + stars,
+        html: '<p class="res-sub">' + App.esc(sub) + '</p>' + goalLine + stars + pointsLine,
         actions: actions
       });
       overlay.classList.add('result-' + res.outcome);
+      // a tournament match gets the "كمّل البطولة" button from progress.js
+      if (window.Progress && Progress.onResult) Progress.onResult(res, cfg, overlay);
       if (res.recordId && window.Analysis) Analysis.auto(res.recordId);
     },
 
@@ -468,7 +581,9 @@
         '<p class="page-sub">' + App.esc(t('train.subtitle')) + '</p></div>' +
         '<div class="train-grid" id="trainGrid"></div>' +
         '</div>');
-      document.getElementById('view').appendChild(wrap);
+      var viewEl = document.getElementById('view');
+      viewEl.innerHTML = '';
+      viewEl.appendChild(wrap);
       var grid = wrap.querySelector('#trainGrid');
       Training.sections.forEach(function (id) {
         var total = Training.count(id);
@@ -486,6 +601,17 @@
         });
         grid.appendChild(card);
       });
+      // drills: puzzle rush, vision, guess the move (js/trainers.js)
+      if (window.Trainers) {
+        Trainers.routes.forEach(function (mode) {
+          var drill = App.h('<button class="train-card">' +
+            '<span class="tr-title">' + App.esc(Trainers.label(mode)) + '</span>' +
+            '<span class="tr-sub">' + App.esc(Trainers.sub(mode)) + '</span>' +
+            '</button>');
+          drill.addEventListener('click', function () { Sound.click(); App.go('#/' + mode); });
+          grid.appendChild(drill);
+        });
+      }
     },
 
     renderPuzzle: function (section, index, opts) {
@@ -612,11 +738,15 @@
     renderFriend: function (code) {
       var savedMin = Store.get('friendClock');
       if (savedMin == null) savedMin = 10;
+      var savedInc = Store.get('friendInc');
+      if (savedInc == null) savedInc = 0;
       var wrap = App.h('<div class="page">' +
         '<div class="page-head"><h2 class="page-title">' + App.esc(t('friend.title')) + '</h2>' +
         '<p class="page-sub">' + App.esc(t('friend.subtitle')) + '</p></div>' +
         '<p class="page-sub">' + App.esc(t('friend.timeTitle')) + '</p>' +
         timeChips('friendTime', savedMin) +
+        '<p class="page-sub">' + App.esc(t('friend.incTitle')) + '</p>' +
+        incChips('friendInc', savedInc) +
         '<p class="page-sub">' + App.esc(t('friend.timeNote')) + '</p>' +
         '<div class="friend-grid">' +
         '  <div class="fcard"><h3>' + App.esc(t('friend.local')) + '</h3><p>' + App.esc(t('friend.localDesc')) + '</p>' +
@@ -628,20 +758,34 @@
         '    <button class="btn ghost" id="btnCopy" hidden>' + App.esc(t('friend.copyLink')) + '</button>' +
         '    <div class="fwait" id="waitBox"></div></div>' +
         '  <div class="fcard"><h3>' + App.esc(t('friend.join')) + '</h3>' +
-        '    <input class="code-input" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" value="' + App.esc(code || '') + '">' +
+        '    <input class="code-input" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + App.esc(code || '') + '">' +
         '    <button class="btn" id="btnJoin">' + App.esc(t('friend.join')) + '</button>' +
         '    <div class="fwait" id="joinMsg">' + App.esc(t('friend.hostChooses')) + '</div></div>' +
         '</div>' +
+        '<div id="liveSlot"></div>' +
         '<p class="net-note">' + App.esc(t('friend.needNet')) + '</p>' +
         '</div>');
       document.getElementById('view').appendChild(wrap);
 
       var getMin = bindTimeRow(wrap, 'friendTime', savedMin);
+      var getInc = bindIncRow(wrap, 'friendInc', savedInc);
       function remember() {
         var min = getMin();
+        var inc = min ? getInc() : 0;
         Store.set('friendClock', min);
-        return clockOf(min);
+        Store.set('friendInc', inc);
+        return clockOf(min, inc);
       }
+
+      /* the code box takes the six characters and nothing else */
+      var joinEl = wrap.querySelector('#joinCode');
+      joinEl.addEventListener('input', function () {
+        var v = String(joinEl.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (v !== joinEl.value) joinEl.value = v;
+      });
+      joinEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); wrap.querySelector('#btnJoin').click(); }
+      });
 
       wrap.querySelector('#btnLocal').addEventListener('click', function () {
         Sound.click();
@@ -650,16 +794,40 @@
       });
 
       wrap.querySelector('#btnCreate').addEventListener('click', function () {
+        Sound.click();
         Play.startOnline('host', wrap, null, remember());
       });
       wrap.querySelector('#btnJoin').addEventListener('click', function () {
-        var c = (wrap.querySelector('#joinCode').value || '').trim().toUpperCase();
-        if (c.length < 4) { App.toast(t('friend.enterCode')); return; }
+        Sound.click();
+        var c = String(joinEl.value || '').trim().toUpperCase();
+        if (c.length !== 6) { App.toast(t('friend.codeLen')); joinEl.focus(); return; }
         Play.startOnline('join', wrap, c, null);
       });
-      if (code && code.length >= 4) {
-        var invite = code.trim().toUpperCase();
-        wrap.querySelector('#joinCode').value = invite;
+
+      /* a match that is still open (a refresh, or a friend who is waiting) */
+      var live = NET.openSession();
+      if (live) {
+        var card = App.h('<div class="fcard live-card">' +
+          '<h3>' + App.esc(t('friend.liveTitle')) + '</h3>' +
+          '<p>' + App.esc(t('friend.liveSub', { n: (live.oppName || t('friend.opponent')), m: Math.ceil((live.moves || []).length / 2) })) + '</p>' +
+          '<button class="btn primary" id="btnLiveBack">' + App.esc(t('friend.liveBack')) + '</button>' +
+          '<button class="btn ghost" id="btnLiveEnd">' + App.esc(t('friend.liveEnd')) + '</button>' +
+          '</div>');
+        wrap.querySelector('#liveSlot').appendChild(card);
+        card.querySelector('#btnLiveBack').addEventListener('click', function () {
+          Sound.click();
+          Play.restoreOnline();
+        });
+        card.querySelector('#btnLiveEnd').addEventListener('click', function () {
+          Sound.click();
+          Play.leaveOnline();
+          App.render();
+        });
+      }
+
+      if (code && String(code).length >= 4) {
+        var invite = String(code).trim().toUpperCase();
+        joinEl.value = invite;
         // the link is the invitation: open the match instead of waiting for a button
         setTimeout(function () {
           if (!document.body.contains(wrap)) return;
@@ -669,120 +837,50 @@
       }
     },
 
+    /* ---------- starting a friend match ---------- */
     startOnline: function (role, wrap, code, clock) {
-      var wait = wrap.querySelector(role === 'host' ? '#waitBox' : '#joinMsg');
-      wait.textContent = t('common.loading');
-      Play.online = { role: role, peer: null, conn: null, clock: clock || { base: 600, inc: 0 }, dead: false, myColor: role === 'host' ? 'w' : 'b', oppName: '' };
-      loadPeerJS().then(function () {
-        var peerId = role === 'host' ? 'shab7maser-' + randomCode() : null;
-        var peer = peerId ? new window.Peer(peerId) : new window.Peer();
-        Play.online.peer = peer;
-
-        peer.on('error', function (err) {
-          var type = (err && err.type) || 'error';
-          if (type === 'unavailable-id' && role === 'host') {
-            // the code was taken: try another one
-            try { peer.destroy(); } catch (e) {}
-            Play.startOnline('host', wrap, null, clock);
-            return;
-          }
-          wait.textContent = t('friend.fail') + ' (' + type + ')';
-        });
-
-        peer.on('open', function () {
-          if (role === 'host') {
-            var shown = peer.id.replace(/^shab7maser-/, '');
-            wrap.querySelector('#codeBox').textContent = shown;
-            var copy = wrap.querySelector('#btnCopy');
-            if (copy) {
-              copy.hidden = false;
-              copy.addEventListener('click', function () {
-                var link = location.origin + location.pathname + '#/friend/' + shown;
-                copyText(link, t('friend.linkCopied'));
-              });
-            }
-            wait.textContent = t('friend.waiting');
-          } else {
-            var conn = peer.connect('shab7maser-' + code, { reliable: true });
-            Play.bindConn(conn, 'join', wait);
-          }
-        });
-
-        if (role === 'host') {
-          peer.on('connection', function (conn) { Play.bindConn(conn, 'host', wait); });
-        }
-      }).catch(function () {
-        wait.textContent = t('friend.fail');
+      if (navigator.onLine === false) {
+        var w0 = wrap && wrap.querySelector(role === 'host' ? '#waitBox' : '#joinMsg');
+        if (w0) w0.textContent = t('friend.needNet');
+        return;
+      }
+      var clean = String(code || '').trim().toUpperCase();
+      if (role === 'join' && clean.length !== 6) {
+        var w1 = wrap && wrap.querySelector('#joinMsg');
+        if (w1) w1.textContent = t('friend.codeLen');
+        return;
+      }
+      NET.begin({
+        role: role,
+        code: role === 'host' ? randomCode() : clean,
+        clock: validClock(clock) || { base: 600, inc: 0 },
+        wrap: wrap || null
       });
     },
 
-    bindConn: function (conn, role, wait) {
-      Play.online.conn = conn;
-      var greeted = false;
-
-      conn.on('open', function () {
-        if (role === 'host') {
-          // the host owns the clock and always sits on white in the first game
-          conn.send({ type: 'hello', clock: Play.online.clock, color: 'w', name: myName() });
-          if (wait) wait.textContent = t('friend.connected');
-          Play.startOnlineGame(Play.online.clock, 'w');
-        } else if (wait) {
-          wait.textContent = t('friend.connected');
-        }
-      });
-
-      conn.on('data', function (data) {
-        if (!data || !data.type) return;
-        if (window.FriendChat && FriendChat.onData(data)) return;
-        var g = Play.game;
-        if (data.type === 'hello' && role === 'join' && !greeted) {
-          greeted = true;
-          Play.online.clock = data.clock || { base: 600, inc: 0 };
-          Play.online.oppName = (data.name || '').trim();
-          conn.send({ type: 'ready', name: myName() });
-          Play.startOnlineGame(Play.online.clock, data.color === 'w' ? 'b' : 'w');
-          return;
-        }
-        if (data.type === 'ready' && role === 'host') {
-          Play.online.oppName = (data.name || '').trim();
-          if (Play.game && Play.game.mode === 'online') Play.game.onUpdate(Play.game);
-          return;
-        }
-        if (data.type === 'move' && g && g.mode === 'online') {
-          g.remoteMove(data.from, data.to, data.promotion, data.clocks);
-          return;
-        }
-        if (data.type === 'end' && g && g.mode === 'online') {
-          g.remoteEnd(data.reason, data.outcome);
-          return;
-        }
-        if (data.type === 'rematch') {
-          App.toast(t('friend.rematchAsked'));
-          Play.startOnlineRematch();
-        }
-      });
-
-      conn.on('close', function () {
-        if (!Play.online) return;
-        Play.online.dead = true;
-        if (Play.game && Play.game.mode === 'online') {
-          Play.game.onUpdate(Play.game);
-          App.toast(t('friend.disconnected'));
-        } else if (wait) {
-          wait.textContent = t('friend.disconnected');
-        }
-      });
-
-      conn.on('error', function () {
-        if (wait) wait.textContent = t('friend.fail');
-      });
+    /* pick a match back up after a refresh */
+    restoreOnline: function () {
+      var s = NET.loadSession();
+      if (!s || s.over || !s.moves || !s.moves.length) { NET.clearSession(); return false; }
+      NET.begin({ role: s.role, code: s.code, clock: s.clock, wrap: null, session: s });
+      Play.pending = {
+        mode: 'online', level: 3, playerColor: s.myColor || 'w',
+        clock: validClock(s.clock), takebacks: 0,
+        moves: s.moves, clocks: s.clocks || null, onlineRestore: true
+      };
+      App.go('#/game/online');
+      NET.pauseClock();
+      NET.bar('warn', t('friend.reconnecting'), []);
+      return true;
     },
+
+    leaveOnline: function () { NET.teardown(); },
 
     startOnlineGame: function (clock, color) {
       Play.online.myColor = color;
       Play.pending = {
         mode: 'online', level: 3, playerColor: color,
-        clock: clock || null, takebacks: 0
+        clock: validClock(clock), takebacks: 0
       };
       App.toast(t('friend.starting'));
       App.go('#/game/online');
@@ -790,15 +888,735 @@
 
     startOnlineRematch: function () {
       if (!Play.online) return;
+      Play.online.round = (Play.online.round || 0) + 1;
+      Play.online.gid = Play.online.code + '#' + Play.online.round;
+      NET.clearSession();
       var next = Play.online.myColor === 'w' ? 'b' : 'w';
       Play.startOnlineGame(Play.online.clock, next);
     },
 
     netSend: function (type, data) {
-      if (!Play.online || !Play.online.conn || Play.online.dead) return;
-      try { Play.online.conn.send(Object.assign({ type: type }, data || {})); } catch (e) {}
+      return NET.sendRaw(type, data);
     }
   };
+
+  /* =====================================================================
+     Friend matches over the network.
+
+     Everything both sides need lives in one session object, written to
+     localStorage after every move, so a refresh (or a dead tab) can pick
+     the match up again at the same position and the same clock.
+
+     Wire protocol v2 adds "state" (a full snapshot for reconnects) and
+     "ping"; hello / ready / move / end / gift / rematch are unchanged, so
+     a friend running an older copy of the site can still play.
+     ===================================================================== */
+  var NET = {
+    KEY: 'shab7maser_online_v2',
+    PREFIX: 'shab7maser-',
+    PROTO: 2,
+    PING_MS: 4000,
+    DEAD_MS: 13000,
+    MAX_TRIES: 6,
+    DIAL_MS: 3500,
+    tries: 0,
+    gone: 0,
+    session: null,
+    wrap: null,
+    retryTimer: null,
+    dialTimer: null,
+    pingTimer: null,
+    lastSeen: 0,
+    givenUp: false,
+    firstTimer: null
+  };
+
+  function validClock(c) {
+    if (!c || typeof c !== 'object') return null;
+    var base = Math.round(+c.base || 0);
+    var inc = Math.round(+c.inc || 0);
+    if (!(base > 0) || base > 60 * 180) return null;
+    if (!(inc >= 0) || inc > 180) inc = 0;
+    return { base: base, inc: inc };
+  }
+
+  function onGameRoute() { return /^#\/game\//.test(location.hash || ''); }
+
+  /* the page the player is looking at: the wait box lives on the friend page */
+  function waitEl() {
+    var w = NET.wrap;
+    if (w && document.body.contains(w)) {
+      var role = (Play.online && Play.online.role) || 'host';
+      return w.querySelector(role === 'host' ? '#waitBox' : '#joinMsg');
+    }
+    return null;
+  }
+
+  function setWait(text) {
+    var el = waitEl();
+    if (el) el.textContent = text;
+  }
+
+  /* a message plus one button to try again */
+  function failWait(msg, retry) {
+    var el = waitEl();
+    if (!el) return;
+    el.innerHTML = '';
+    var s = document.createElement('span');
+    s.textContent = msg;
+    el.appendChild(s);
+    if (retry) {
+      el.appendChild(document.createElement('br'));
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ghost';
+      b.style.marginTop = '8px';
+      b.textContent = t('friend.retry');
+      b.addEventListener('click', function () { Sound.click(); retry(); });
+      el.appendChild(b);
+    }
+  }
+
+  NET.errorText = function (type) {
+    if (type === 'peer-unavailable') return t('friend.badCode');
+    if (type === 'unavailable-id') return t('friend.idTaken');
+    if (type === 'network' || type === 'socket-error' || type === 'socket-closed' ||
+      type === 'server-error' || type === 'ssl-unavailable') return t('friend.needNet');
+    if (type === 'browser-incompatible') return t('friend.noWebrtc');
+    return t('friend.fail') + (type ? ' (' + type + ')' : '');
+  };
+
+  NET.begin = function (o) {
+    NET.teardown(true);
+    NET.wrap = o.wrap || null;
+    NET.tries = 0;
+    NET.gone = 0;
+    NET.givenUp = false;
+    NET.lastSeen = Date.now();
+    var s = o.session || null;
+    Play.online = {
+      v: NET.PROTO, role: o.role, code: o.code,
+      peer: null, conn: null,
+      clock: validClock(o.clock) || { base: 600, inc: 0 },
+      dead: false,
+      myColor: (s && s.myColor) || (o.role === 'host' ? 'w' : 'b'),
+      oppName: (s && s.oppName) || '', oppPoints: (s && s.oppPoints != null ? s.oppPoints : null),
+      gid: (s && s.gid) || (o.code + '#0'),
+      round: (s && s.round) || 0,
+      started: !!(s && s.moves && s.moves.length),
+      peerV: 1,
+      resume: !!s
+    };
+    if (s) NET.session = s;
+    setWait(t('common.loading'));
+    NET.openPeer();
+  };
+
+  NET.openPeer = function () {
+    var o = Play.online;
+    if (!o) return;
+    loadPeerJS().then(function () {
+      if (Play.online !== o) return;
+      var peer;
+      try {
+        peer = o.role === 'host' ? new window.Peer(NET.PREFIX + o.code) : new window.Peer();
+      } catch (e) { NET.giveUp(NET.errorText('browser-incompatible')); return; }
+      o.peer = peer;
+
+      peer.on('open', function () {
+        if (Play.online !== o) { try { peer.destroy(); } catch (e) {} return; }
+        NET.onServer(o);
+      });
+
+      peer.on('error', function (err) {
+        if (Play.online !== o) return;
+        NET.onPeerError(err, o);
+      });
+
+      /* the signalling server dropped us: get back on it, the match does not end */
+      peer.on('disconnected', function () {
+        if (Play.online !== o) return;
+        try { peer.reconnect(); } catch (e) {}
+      });
+
+      if (o.role === 'host') {
+        peer.on('connection', function (conn) { NET.attach(conn); });
+      }
+    }).catch(function () {
+      NET.giveUp(t('friend.fail'));
+    });
+  };
+
+  NET.onServer = function (o) {
+    if (o.role === 'host') {
+      var box = NET.wrap && NET.wrap.querySelector('#codeBox');
+      if (box) box.textContent = o.code;
+      var copy = NET.wrap && NET.wrap.querySelector('#btnCopy');
+      if (copy && copy.hidden) {
+        copy.hidden = false;
+        copy.addEventListener('click', function () {
+          var link = location.origin + location.pathname + '#/friend/' + o.code;
+          copyText(link, t('friend.linkCopied'));
+        });
+      }
+      setWait(t('friend.waiting'));
+      if (o.started) { NET.retryLater(600); return; }   // waiting for the friend to come back
+      return;
+    }
+    /* the friend: dial the code */
+    NET.dial();
+    if (!o.started && !NET.firstTimer) {
+      NET.firstTimer = setTimeout(function () {
+        NET.firstTimer = null;
+        if (!Play.online || Play.online !== o || (o.conn && o.conn.open)) return;
+        NET.giveUp(t('friend.timeout'), true);
+      }, 20000);
+    }
+  };
+
+  NET.dial = function () {
+    var o = Play.online;
+    if (!o || o.role !== 'join') return;
+    if (!o.peer || o.peer.destroyed) { NET.openPeer(); return; }
+    if (o.conn && o.conn.open && !o.dead) return;
+    var conn;
+    try { conn = o.peer.connect(NET.PREFIX + o.code, { reliable: true }); } catch (e) { NET.retryLater(); return; }
+    NET.attach(conn);
+    /* a dial that never answers (the friend's tab is gone but the code is
+       still registered) must not hang the retry loop */
+    if (NET.dialTimer) clearTimeout(NET.dialTimer);
+    NET.dialTimer = setTimeout(function () {
+      NET.dialTimer = null;
+      var cur = Play.online;
+      if (!cur || cur.conn !== conn || (conn.open && !cur.dead)) return;
+      try { conn.close(); } catch (e) {}
+      NET.onClose(conn);
+    }, NET.DIAL_MS);
+  };
+
+  NET.attach = function (conn) {
+    var o = Play.online;
+    if (!o) { try { conn.close(); } catch (e) {} return; }
+    /* a double dial leaves two lines open: keep the one we already have */
+    if (o.conn && o.conn !== conn && o.conn.open && !o.dead) { try { conn.close(); } catch (e) {} return; }
+    o.conn = conn;
+    o.dead = false;
+    conn.on('open', function () { NET.onOpen(conn); });
+    conn.on('data', function (data) { NET.onData(data, conn); });
+    conn.on('close', function () { NET.onClose(conn); });
+    conn.on('error', function (err) { NET.onConnError(err, conn); });
+  };
+
+  NET.onOpen = function (conn) {
+    var o = Play.online;
+    if (!o || o.conn !== conn) return;
+    NET.tries = 0;
+    NET.gone = 0;
+    NET.givenUp = false;
+    NET.lastSeen = Date.now();
+    if (NET.firstTimer) { clearTimeout(NET.firstTimer); NET.firstTimer = null; }
+    NET.hideBar();
+    NET.startPing();
+    setWait(t('friend.connected'));
+
+    if (o.role === 'host') {
+      NET.sendRaw('hello', {
+        v: NET.PROTO, clock: o.clock, color: 'w', name: myName(),
+        points: window.Points ? Points.get() : null,
+        gid: o.gid, round: o.round
+      });
+      if (!o.started) {
+        o.started = true;
+        NET.saveSession();
+        Play.startOnlineGame(o.clock, 'w');
+      } else {
+        NET.sendState();
+        NET.resumeClock();
+      }
+    } else {
+      NET.sendRaw('ready', { v: NET.PROTO, name: myName(), points: window.Points ? Points.get() : null });
+      if (o.started) { NET.sendState(); NET.resumeClock(); }
+    }
+  };
+
+  NET.onData = function (data, conn) {
+    var o = Play.online;
+    if (!o || o.conn !== conn || !data || !data.type) return;
+    NET.lastSeen = Date.now();
+    if (+data.v >= 2) o.peerV = +data.v;
+
+    /* chat, gifts and pauses live in js/chat.js: a bad message there must
+       never take the game down with it */
+    try {
+      if (window.FriendChat && FriendChat.onData(data)) return;
+    } catch (e) { /* ignore */ }
+
+    var g = Play.game;
+    switch (data.type) {
+      case 'hello':
+        if (o.role !== 'join') return;
+        o.clock = validClock(data.clock) || o.clock;
+        o.oppName = String(data.name || '').trim();
+        if (typeof data.points === 'number') o.oppPoints = data.points;
+        if (data.gid) o.gid = String(data.gid);
+        if (typeof data.round === 'number') o.round = data.round;
+        NET.sendRaw('ready', { v: NET.PROTO, name: myName(), points: window.Points ? Points.get() : null });
+        if (!o.started) {
+          o.started = true;
+          NET.saveSession();
+          Play.startOnlineGame(o.clock, data.color === 'w' ? 'b' : 'w');
+        } else {
+          NET.sendState();
+          NET.resumeClock();
+          if (g && g.mode === 'online') { g.onUpdate(g); }
+        }
+        return;
+
+      case 'ready':
+        if (o.role !== 'host') return;
+        o.oppName = String(data.name || '').trim();
+        if (typeof data.points === 'number') o.oppPoints = data.points;
+        if (g && g.mode === 'online') g.onUpdate(g);
+        return;
+
+      case 'state':
+        NET.applyState(data);
+        return;
+
+      case 'ping':
+        NET.sendRaw('pong', {});
+        return;
+
+      case 'pong':
+        return;
+
+      case 'move':
+        if (g && g.mode === 'online') {
+          g.remoteMove(data.from, data.to, data.promotion, data.clocks);
+          NET.saveSession();
+        }
+        return;
+
+      case 'end':
+        if (g && g.mode === 'online') g.remoteEnd(data.reason, data.outcome);
+        return;
+
+      case 'gift':
+        var n = Math.round(+data.n || 0);
+        if (!(n >= 1)) return;
+        n = Math.min(n, 1000);
+        if (window.Points) { Points.add(n); App.toast(t('points.giftGot', { n: n })); }
+        return;
+
+      case 'rematch':
+        /* an older copy asks for a fresh game: treat it as a request */
+        App.toast(t('friend.rematchAsked'));
+        if (window.FriendChat && FriendChat.askRematch) return;
+        Play.startOnlineRematch();
+        return;
+
+      default:
+        return;
+    }
+  };
+
+  NET.snapshot = function () {
+    var o = Play.online;
+    if (!o) return null;
+    var g = Play.game;
+    if (!g || g.mode !== 'online' || !g.chess) {
+      var s = NET.session || {};
+      return {
+        gid: o.gid, round: o.round, moves: s.moves || [], clocks: s.clocks || null,
+        over: !!s.over, result: s.result || null, color: o.myColor, clock: o.clock
+      };
+    }
+    return {
+      gid: o.gid, round: o.round,
+      moves: g.chess.history({ verbose: true }).map(function (m) { return [m.from, m.to, m.promotion || '']; }),
+      clocks: g.clocks ? { w: Math.round(g.clocks.w), b: Math.round(g.clocks.b) } : null,
+      over: !!g.over,
+      result: g.result ? { outcome: g.result.outcome, reason: g.result.reason } : null,
+      color: g.playerColor, clock: g.clockCfg || o.clock
+    };
+  };
+
+  NET.sendState = function () {
+    var s = NET.snapshot();
+    if (s) NET.sendRaw('state', s);
+  };
+
+  /* the friend's snapshot wins only when it is ahead of us */
+  NET.applyState = function (s) {
+    var o = Play.online;
+    if (!o || !s) return;
+    if (s.gid && o.gid && s.gid !== o.gid && (o.peerV || 1) >= 2) return;
+    var remote = Array.isArray(s.moves) ? s.moves : [];
+    var g = Play.game;
+
+    if (!g || g.mode !== 'online') {
+      if (!remote.length) return;
+      NET.remember(remote, s.clocks, s);
+      if (onGameRoute()) NET.restoreFrom(s);
+      return;
+    }
+
+    var mine = g.chess.history({ verbose: true });
+    if (remote.length > mine.length) {
+      NET.replay(remote.slice(mine.length));
+      g.board.setPosition(g.chess);
+      var h = g.chess.history({ verbose: true });
+      if (h.length) g.board.highlightLast(h[h.length - 1].from, h[h.length - 1].to);
+      g.board.setCheck(g.chess.inCheck() ? g.findKing(g.chess.turn()) : null);
+    } else if (remote.length < mine.length) {
+      NET.sendState();
+    }
+    if (s.clocks && remote.length >= mine.length) g.setClocks(s.clocks);
+
+    if (s.over && !g.over && s.result) {
+      g.finish({ outcome: s.result.outcome, reason: s.result.reason });
+      return;
+    }
+    if (!g.over) {
+      g.board.setInteractive(g.chess.turn() === g.playerColor);
+      g.onUpdate(g);
+    }
+    NET.resumeClock();
+    NET.hideBar();
+    NET.saveSession();
+  };
+
+  NET.replay = function (list) {
+    var g = Play.game;
+    if (!g) return;
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (!m || !m.length) continue;
+      try { g.chess.move({ from: m[0], to: m[1], promotion: m[2] || 'q' }); } catch (e) {}
+    }
+  };
+
+  NET.remember = function (moves, clocks, s) {
+    var o = Play.online;
+    var prev = NET.session || {};
+    NET.session = {
+      v: 2, role: o ? o.role : prev.role, code: o ? o.code : prev.code,
+      gid: (s && s.gid) || (o && o.gid) || prev.gid,
+      round: (s && typeof s.round === 'number') ? s.round : (prev.round || 0),
+      myColor: (o && o.myColor) || prev.myColor || 'w',
+      oppName: (o && o.oppName) || prev.oppName || '',
+      clock: validClock(s && s.clock) || (o && o.clock) || prev.clock,
+      moves: moves || prev.moves || [],
+      clocks: clocks || prev.clocks || null,
+      over: !!(s && s.over), ts: Date.now()
+    };
+    if (s && s.result) NET.session.result = s.result;
+    try { localStorage.setItem(NET.KEY, JSON.stringify(NET.session)); } catch (e) {}
+  };
+
+  /* rebuild the board from a snapshot (a refresh, or a friend who is ahead) */
+  NET.restoreFrom = function (s) {
+    var o = Play.online;
+    if (!o || !s || !s.moves || !s.moves.length) return;
+    Play.pending = {
+      mode: 'online', level: 3,
+      playerColor: s.color === 'w' || s.color === 'b' ? s.color : o.myColor,
+      clock: validClock(s.clock) || o.clock, takebacks: 0,
+      moves: s.moves, clocks: s.clocks || null, onlineRestore: true
+    };
+    o.myColor = Play.pending.playerColor;
+    App.go('#/game/online');
+  };
+
+  NET.onClose = function (conn) {
+    var o = Play.online;
+    if (!o || o.conn !== conn) return;
+    o.dead = true;
+    o.conn = null;
+    NET.stopPing();
+    if (NET.firstTimer) { clearTimeout(NET.firstTimer); NET.firstTimer = null; }
+    if (!o.started) {
+      setWait(t('friend.disconnected'));
+      NET.giveUp(t('friend.disconnected'), true);
+      return;
+    }
+    NET.pauseClock();
+    NET.bar('warn', t('friend.reconnecting'), []);
+    NET.retryLater();
+  };
+
+  NET.onConnError = function (err, conn) {
+    var o = Play.online;
+    if (!o || o.conn !== conn) return;
+    var type = (err && err.type) || '';
+    if (type === 'peer-unavailable' && !o.started) { NET.giveUp(NET.errorText(type), true); return; }
+    NET.onClose(conn);
+  };
+
+  NET.onPeerError = function (err, o) {
+    var type = (err && err.type) || 'error';
+    if (type === 'unavailable-id' && o.role === 'host') {
+      /* the code is taken: a fresh code costs the friend nothing yet */
+      try { o.peer.destroy(); } catch (e) {}
+      if (o.started) { NET.retryLater(1500); return; }
+      o.code = randomCode();
+      o.gid = o.code + '#' + (o.round || 0);
+      NET.openPeer();
+      return;
+    }
+    if (type === 'peer-unavailable' && o.role === 'join') {
+      if (!o.started) { NET.giveUp(NET.errorText(type), true); return; }
+      /* the code is not registered any more: the friend closed the tab */
+      NET.gone++;
+      if (NET.gone >= 3) { NET.giveUp(t('friend.oppLeft'), true); return; }
+      NET.retryLater();
+      return;
+    }
+    if (type === 'network' || type === 'socket-error' || type === 'socket-closed' || type === 'server-error') {
+      /* the signalling server is having a moment: keep the match, try again */
+      if (o.started) { NET.retryLater(1500); return; }
+      NET.giveUp(NET.errorText(type), true);
+      return;
+    }
+    if (o.started) { NET.retryLater(1500); return; }
+    NET.giveUp(NET.errorText(type), true);
+  };
+
+  /* ---------- coming back ---------- */
+  NET.retryLater = function (delay) {
+    var o = Play.online;
+    if (!o || NET.givenUp) return;
+    if (NET.retryTimer) return;
+    NET.tries++;
+    if (NET.tries > NET.MAX_TRIES) {
+      NET.giveUp(o.started ? (navigator.onLine === false ? t('friend.netYou') : t('friend.oppLeft')) : t('friend.giveUp'), true);
+      return;
+    }
+    var wait = delay || Math.min(2500, 800 + NET.tries * 500);
+    if (o.started) NET.bar('warn', t('friend.reconnecting') + ' (' + NET.tries + ')', []);
+    NET.retryTimer = setTimeout(function () {
+      NET.retryTimer = null;
+      var cur = Play.online;
+      if (!cur || NET.givenUp) return;
+      if (cur.conn && cur.conn.open && !cur.dead) return;
+      if (cur.role === 'join') NET.dial();
+      else if (!cur.peer || cur.peer.destroyed) NET.openPeer();
+      else if (cur.peer.disconnected) { try { cur.peer.reconnect(); } catch (e) {} }
+    }, wait);
+  };
+
+  NET.giveUp = function (msg, retry) {
+    var o = Play.online;
+    NET.givenUp = true;
+    NET.stopPing();
+    if (NET.retryTimer) { clearTimeout(NET.retryTimer); NET.retryTimer = null; }
+    if (o && o.started) {
+      NET.pauseClock();
+      NET.bar('bad', msg, [
+        { label: t('friend.retry'), kind: 'primary', onClick: function () { NET.retryNow(); } },
+        { label: t('friend.back'), kind: 'ghost', onClick: function () { Play.leaveOnline(); App.go('#/home'); } }
+      ]);
+      return;
+    }
+    failWait(msg, retry ? function () {
+      if (!o) return;
+      var role = o.role, code = o.role === 'join' ? o.code : null, clock = o.clock;
+      NET.begin({ role: role, code: code || randomCode(), clock: clock, wrap: NET.wrap });
+    } : null);
+  };
+
+  NET.retryNow = function () {
+    var o = Play.online;
+    if (!o) return;
+    NET.givenUp = false;
+    NET.tries = 0;
+    NET.hideBar();
+    NET.bar('warn', t('friend.reconnecting'), []);
+    if (o.role === 'join') {
+      if (!o.peer || o.peer.destroyed) NET.openPeer();
+      else NET.dial();
+    } else {
+      if (!o.peer || o.peer.destroyed) NET.openPeer();
+      else if (o.peer.disconnected) { try { o.peer.reconnect(); } catch (e) {} }
+    }
+    NET.retryLater(300);
+  };
+
+  /* ---------- the clock during a drop ---------- */
+  NET.pauseClock = function () {
+    var g = Play.game;
+    if (!g || g.mode !== 'online' || g.over) return;
+    if (g.timer) { clearInterval(g.timer); g.timer = null; }
+    g.__netPaused = true;
+  };
+
+  NET.resumeClock = function () {
+    var g = Play.game;
+    if (!g || g.mode !== 'online' || g.over) return;
+    if (!g.__netPaused) return;
+    g.__netPaused = false;
+    if (window.FriendChat && FriendChat.isPaused && FriendChat.isPaused()) return;
+    try { g.startClock(); } catch (e) {}
+  };
+
+  /* ---------- keepalive: a dead line that never says so ---------- */
+  NET.startPing = function () {
+    NET.stopPing();
+    NET.lastSeen = Date.now();
+    NET.pingTimer = setInterval(function () {
+      var o = Play.online;
+      if (!o) { NET.stopPing(); return; }
+      if (!o.conn || !o.conn.open) return;
+      if ((o.peerV || 1) < 2) return;          // an older friend has no keepalive
+      NET.sendRaw('ping', {});
+      if (Date.now() - NET.lastSeen > NET.DEAD_MS) {
+        var conn = o.conn;
+        try { conn.close(); } catch (e) {}
+        NET.onClose(conn);
+      }
+    }, NET.PING_MS);
+  };
+
+  NET.stopPing = function () {
+    if (NET.pingTimer) { clearInterval(NET.pingTimer); NET.pingTimer = null; }
+  };
+
+  /* ---------- transport ---------- */
+  NET.sendRaw = function (type, data) {
+    var o = Play.online;
+    if (!o || !o.conn || !o.conn.open || o.dead) return false;
+    var msg = {};
+    for (var k in (data || {})) if (Object.prototype.hasOwnProperty.call(data, k)) msg[k] = data[k];
+    msg.type = type;
+    if (type !== 'cm-chat' && type.indexOf('cm-') !== 0) msg.v = NET.PROTO;
+    try { o.conn.send(msg); return true; } catch (e) { return false; }
+  };
+
+  NET.teardown = function (keepSession) {
+    NET.stopPing();
+    if (NET.retryTimer) { clearTimeout(NET.retryTimer); NET.retryTimer = null; }
+    if (NET.firstTimer) { clearTimeout(NET.firstTimer); NET.firstTimer = null; }
+    if (NET.dialTimer) { clearTimeout(NET.dialTimer); NET.dialTimer = null; }
+    var o = Play.online;
+    if (o) {
+      try { if (o.conn) o.conn.close(); } catch (e) {}
+      try { if (o.peer) o.peer.destroy(); } catch (e) {}
+    }
+    Play.online = null;
+    NET.givenUp = false;
+    NET.tries = 0;
+    NET.hideBar();
+    if (!keepSession) NET.clearSession();
+  };
+
+  /* ---------- the session on disk ---------- */
+  NET.loadSession = function () {
+    if (NET.session) return NET.session;
+    var raw = null;
+    try { raw = localStorage.getItem(NET.KEY); } catch (e) {}
+    if (!raw) return null;
+    try {
+      var s = JSON.parse(raw);
+      if (!s || !s.code) return null;
+      NET.session = s;
+      return s;
+    } catch (e) { return null; }
+  };
+
+  NET.openSession = function () {
+    var s = NET.loadSession();
+    if (!s || s.over) return null;
+    if (!s.moves || !s.moves.length) return null;
+    if (Date.now() - (s.ts || 0) > 30 * 60 * 1000) return null;
+    return s;
+  };
+
+  NET.saveSession = function () {
+    var o = Play.online;
+    if (!o || !o.started) return;
+    var g = Play.game;
+    var moves = null, clocks = null, over = false, result = null;
+    if (g && g.mode === 'online' && g.chess) {
+      moves = g.chess.history({ verbose: true }).map(function (m) { return [m.from, m.to, m.promotion || '']; });
+      clocks = g.clocks ? { w: Math.round(g.clocks.w), b: Math.round(g.clocks.b) } : null;
+      over = !!g.over;
+      if (g.result) result = { outcome: g.result.outcome, reason: g.result.reason };
+    }
+    var prev = NET.session || {};
+    var s = {
+      v: 2, role: o.role, code: o.code, gid: o.gid, round: o.round,
+      myColor: o.myColor, oppName: o.oppName || prev.oppName || '',
+      clock: validClock(o.clock), moves: moves || prev.moves || [],
+      clocks: clocks || prev.clocks || null, over: over, ts: Date.now()
+    };
+    if (result) s.result = result;
+    else if (prev.result) s.result = prev.result;
+    NET.session = s;
+    try { localStorage.setItem(NET.KEY, JSON.stringify(s)); } catch (e) {}
+  };
+
+  NET.clearSession = function () {
+    NET.session = null;
+    try { localStorage.removeItem(NET.KEY); } catch (e) {}
+  };
+
+  /* ---------- the bar on the game page ---------- */
+  NET.bar = function (kind, text, actions) {
+    var host = document.querySelector('#view .game-page') || document.querySelector('#view .page');
+    if (!host) return;
+    var bar = document.getElementById('netBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'netBar';
+      bar.className = 'net-bar';
+      host.insertBefore(bar, host.firstChild);
+    }
+    bar.className = 'net-bar ' + kind;
+    bar.innerHTML = '<span class="nb-dot" aria-hidden="true"></span><span class="nb-txt"></span><span class="nb-acts"></span>';
+    bar.querySelector('.nb-txt').textContent = text;
+    var acts = bar.querySelector('.nb-acts');
+    (actions || []).forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + (a.kind || 'ghost') + ' nb-btn';
+      b.textContent = a.label;
+      b.addEventListener('click', a.onClick);
+      acts.appendChild(b);
+    });
+  };
+
+  NET.hideBar = function () {
+    var b = document.getElementById('netBar');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+  };
+
+  /* ---------- coming back on load ---------- */
+  function bootRestore() {
+    if (!window.Play || !window.App) return;
+    var s = NET.loadSession();
+    if (!s || s.over || !s.moves || !s.moves.length) return;
+    if (Date.now() - (s.ts || 0) > 20 * 60 * 1000) { NET.clearSession(); return; }
+    var route = (location.hash || '#/home').replace(/^#\/?/, '').split('/')[0] || 'home';
+    if (route !== 'home' && route !== 'friend' && route !== 'game') return;
+    if (route === 'game' && Play.pending && Play.pending.mode === 'online') return;
+    Play.restoreOnline();
+  }
+
+  /* a phone that lost its data and got it back should not wait for the timer */
+  window.addEventListener('online', function () {
+    var o = Play.online;
+    if (!o || !o.dead) return;
+    NET.tries = 0;
+    NET.givenUp = false;
+    NET.retryNow();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(bootRestore, 400); });
+  } else {
+    setTimeout(bootRestore, 400);
+  }
+
 
   function copyText(text, okMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -814,15 +1632,28 @@
     return s;
   }
 
+  /* the library ships with the site, so a friend game never depends on a CDN
+     being reachable; the CDN is only a fallback for a broken local copy */
+  var PEER_SRC = ['js/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+
   function loadPeerJS() {
     if (window.Peer) return Promise.resolve();
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
-      s.onload = function () { window.Peer ? resolve() : reject(new Error('peer missing')); };
-      s.onerror = function () { reject(new Error('peer load failed')); };
-      document.head.appendChild(s);
+    if (loadPeerJS._p) return loadPeerJS._p;
+    loadPeerJS._p = new Promise(function (resolve, reject) {
+      var i = 0;
+      function next() {
+        if (window.Peer) return resolve();
+        if (i >= PEER_SRC.length) return reject(new Error('peer load failed'));
+        var s = document.createElement('script');
+        s.src = PEER_SRC[i++];
+        s.async = true;
+        s.onload = function () { window.Peer ? resolve() : next(); };
+        s.onerror = next;
+        document.head.appendChild(s);
+      }
+      next();
     });
+    return loadPeerJS._p;
   }
 
   function sanFromLine(fen, line) {
@@ -838,5 +1669,6 @@
   }
 
   Play.fit = fitBoard;
+  Play.net = NET;          // the friend-match transport (used by the tests)
   window.Play = Play;
 })();

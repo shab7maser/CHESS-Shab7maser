@@ -24,11 +24,13 @@
     savedGame: null,       // unfinished game snapshot
     stats: { wins: 0, losses: 0, draws: 0 },
     history: [],           // finished games, newest first
+    logo: 'default',       // which site logo the header shows (see js/logos.js)
     pieceStyle: 'classic',
     boardStyle: 'classic',
     stageClock: 'stage',
     openClock: 10,
     friendClock: 10,
+    inc: 0,                // seconds added to the clock after every move (0 / 2 / 3 / 5 / 10)
     seenIntro: false
   };
 

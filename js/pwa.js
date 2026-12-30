@@ -33,6 +33,14 @@
       offlineReady: 'الموقع بقى شغال من غير إنترنت',
       newVersion: 'فيه نسخة جديدة — هيظهر لما تخلص المباراة',
       newVersionNow: 'فيه نسخة جديدة، جارٍ التحديث…',
+      updateBar: 'في نسخة جديدة من الموقع — اضغط للتحديث',
+      updateBtn: 'تحديث',
+      updateNow: 'بنحدّث الموقع…',
+      updateLater: 'بعدين',
+      updateFailed: 'التحديث ما كمّلش — اقفل الصفحة وافتحها تاني',
+      loadFailTitle: 'الموقع ما فتحش كامل',
+      loadFailBody: 'بعض ملفات الموقع ما وصلتش. اضغط تحديث وتفتح تاني.',
+      loadFailBtn: 'حدّث الصفحة',
       offlineNow: 'مفيش نت — الموقع شغال من الملفات المحفوظة',
       onlineAgain: 'رجع النت تاني'
     },
@@ -60,6 +68,14 @@
       offlineReady: 'الموقع بقى شغال من غير نت',
       newVersion: 'فيه نسخة جديدة — هتظهر لما تخلص المباراة',
       newVersionNow: 'فيه نسخة جديدة، بيحدث…',
+      updateBar: 'في نسخة جديدة من الموقع — اضغط للتحديث',
+      updateBtn: 'تحديث',
+      updateNow: 'بنحدّث الموقع…',
+      updateLater: 'بعدين',
+      updateFailed: 'التحديث ما كمّلش — اقفل الصفحة وافتحها تاني',
+      loadFailTitle: 'الموقع ما فتحش كامل',
+      loadFailBody: 'بعض ملفات الموقع ما وصلتش. اضغط تحديث وتفتح تاني.',
+      loadFailBtn: 'حدّث الصفحة',
       offlineNow: 'مفيش نت — الموقع شغال من الملفات المحفوظة',
       onlineAgain: 'رجع النت تاني'
     },
@@ -87,6 +103,14 @@
       offlineReady: 'The site now works offline',
       newVersion: 'New version ready — it will load after this game',
       newVersionNow: 'New version found, updating…',
+      updateBar: 'A new version of the site is ready — tap to update',
+      updateBtn: 'Update',
+      updateNow: 'Updating the site…',
+      updateLater: 'Later',
+      updateFailed: 'The update did not finish — close the page and open it again',
+      loadFailTitle: 'The site did not load fully',
+      loadFailBody: 'Some of the site files did not arrive. Tap update to open it again.',
+      loadFailBtn: 'Reload the page',
       offlineNow: 'No connection — running from saved files',
       onlineAgain: 'Back online'
     }
@@ -113,8 +137,6 @@
   /* ---------- environment ---------- */
   var deferredPrompt = null;
   var justInstalled = false;
-  var reloadPending = false;
-  var reloading = false;
   var hadController = false;
   var lastUpdateCheck = 0;
   var SW_PATH = 'sw.js';
@@ -142,7 +164,7 @@
   }
 
   function canUseWorker() {
-    if (!('serviceWorker' in navigator)) return false;
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return false;
     if (location.protocol === 'https:') return true;
     return location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '[::1]';
   }
@@ -172,7 +194,23 @@
     '#pwaRow .pwa-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}',
     '#pwaRow .pwa-state{font-size:12.5px;color:var(--muted);line-height:1.6}',
     '#pwaRow .pwa-state.ok{color:var(--accent);font-weight:600}',
-    '@media(max-width:420px){#pwaBanner{flex-wrap:wrap}#pwaBanner .pwa-txt{order:2;flex-basis:100%}}'
+    '@media(max-width:420px){#pwaBanner{flex-wrap:wrap}#pwaBanner .pwa-txt{order:2;flex-basis:100%}}',
+    /* the new-version bar: same look as the install banner, one line of text */
+    '#pwaUpdate{position:fixed;left:12px;right:12px;bottom:12px;z-index:150;display:flex;align-items:center;gap:10px;',
+    'padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel);',
+    'box-shadow:var(--shadow);transform:translateY(170%);transition:transform .28s var(--ease);max-width:560px;margin:0 auto}',
+    '#pwaUpdate.in{transform:translateY(0)}',
+    '#pwaUpdate .pu-txt{flex:1 1 auto;min-width:0;text-align:start;background:none;border:0;padding:4px 2px;',
+    'font:inherit;font-size:13.5px;font-weight:600;line-height:1.55;color:var(--text);cursor:pointer}',
+    '#pwaUpdate .pu-btn{flex:0 0 auto;padding:8px 14px;font-size:13px;border-radius:10px}',
+    '#pwaUpdate .pu-x{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line-2);',
+    'background:transparent;color:var(--muted);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center}',
+    '#pwaUpdate .pu-x:hover{color:var(--text);border-color:var(--accent)}',
+    '@media(max-width:420px){#pwaUpdate{gap:8px}#pwaUpdate .pu-txt{font-size:13px}}',
+    /* last-resort notice when a partial deploy left a file missing */
+    '#pwaLoadFail{max-width:520px;margin:18vh auto 0;padding:20px;border-radius:16px;border:1px solid var(--line-2);',
+    'background:var(--panel);color:var(--text);box-shadow:var(--shadow);text-align:center}',
+    '#pwaLoadFail h2{margin:0 0 8px;font-size:16px}#pwaLoadFail p{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:var(--muted)}'
   ].join('');
 
   function addStyle() {
@@ -358,36 +396,184 @@
   }
 
   /* ---------- service worker ---------- */
+  var swReg = null;
+  var waitingWorker = null;
+  var activating = false;
+  var reloadedOnce = false;
+  var pendingUpdate = false;
+  var pendingTimer = null;
+  var DISMISS_UPDATE = 'shab7_sw_update_dismissed';
+  var RELOADS_KEY = 'shab7_sw_reloads';
+
+  function sGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function sSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  function updateDismissed() { return sGet(DISMISS_UPDATE) === '1'; }
+  function updateReloads() { return parseInt(sGet(RELOADS_KEY) || '0', 10) || 0; }
+
+  /* a game in progress must never be pulled out from under the player */
+  function inGame() {
+    var route = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    if (route === 'friend') return true;
+    var g = window.Play && window.Play.game;
+    return !!(g && !g.over);
+  }
+
+  function updateBar() { return document.getElementById('pwaUpdate'); }
+
+  /* a modal that is really on screen (the site keeps some overlays in the DOM
+     after they close, so the class alone is not enough) */
+  function modalOpen() {
+    var list = document.querySelectorAll('.overlay');
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (o.hidden) continue;
+      var cs = null;
+      try { cs = getComputedStyle(o); } catch (e) {}
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0)) continue;
+      if (o.getBoundingClientRect().height < 40) continue;
+      return true;
+    }
+    return false;
+  }
+
+  function hideUpdateBar() {
+    var b = updateBar();
+    if (!b) return;
+    b.classList.remove('in');
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 280);
+  }
+
+  function showUpdateBar() {
+    if (!waitingWorker || updateBar()) return;
+    if (updateDismissed() || updateReloads() >= 3) return;
+    /* the install banner and the update bar must not fight for the same spot */
+    hideBanner();
+
+    var b = document.createElement('div');
+    b.id = 'pwaUpdate';
+    b.dir = 'rtl';
+    b.setAttribute('role', 'status');
+    b.setAttribute('aria-live', 'polite');
+
+    var txt = document.createElement('button');
+    txt.type = 'button';
+    txt.className = 'pu-txt';
+    txt.textContent = t('updateBar');
+    txt.addEventListener('click', activateUpdate);
+    b.appendChild(txt);
+
+    var go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'btn primary pu-btn';
+    go.textContent = t('updateBtn');
+    go.addEventListener('click', function () { if (window.Sound && Sound.click) Sound.click(); activateUpdate(); });
+    b.appendChild(go);
+
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'pu-x';
+    x.setAttribute('aria-label', t('updateLater'));
+    x.textContent = '✕';
+    x.addEventListener('click', function () { sSet(DISMISS_UPDATE, '1'); hideUpdateBar(); });
+    b.appendChild(x);
+
+    document.body.appendChild(b);
+    requestAnimationFrame(function () { b.classList.add('in'); });
+  }
+
+  /* a waiting worker is only worth a bar when this page is already controlled:
+     on the very first install there is no older version to replace */
+  function offerUpdate(worker) {
+    if (worker) waitingWorker = worker;
+    if (!waitingWorker) return;
+    if (!navigator.serviceWorker.controller) return;
+    if (activating || reloadedOnce) return;
+    if (updateDismissed() || updateReloads() >= 3) return;
+    if (inGame() || modalOpen()) { waitForUpdate(); return; }
+    showUpdateBar();
+  }
+
+  /* hold the bar back until the game (or the open modal) is finished */
+  function waitForUpdate() {
+    pendingUpdate = true;
+    if (pendingTimer) return;
+    var tries = 0;
+    pendingTimer = setInterval(function () {
+      tries++;
+      if (!pendingUpdate || activating || reloadedOnce || tries > 150) {
+        clearInterval(pendingTimer);
+        pendingTimer = null;
+        return;
+      }
+      if (inGame() || modalOpen()) return;
+      pendingUpdate = false;
+      clearInterval(pendingTimer);
+      pendingTimer = null;
+      offerUpdate();
+    }, 4000);
+  }
+
+  function activateUpdate() {
+    var w = waitingWorker || (swReg && swReg.waiting);
+    if (!w) { hideUpdateBar(); return; }
+    if (activating) return;
+    activating = true;
+    hideUpdateBar();
+    sSet(RELOADS_KEY, String(updateReloads() + 1));
+    toast(t('updateNow'));
+    try { w.postMessage({ type: 'SKIP_WAITING' }); }
+    catch (e) { activating = false; return; }
+    /* if the worker never takes over, say so instead of hanging on "updating…" */
+    setTimeout(function () {
+      if (activating && !reloadedOnce) {
+        activating = false;
+        toast(t('updateFailed'));
+      }
+    }, 9000);
+  }
+
+  function onControllerChange() {
+    if (reloadedOnce) return;
+    /* only reload when this page asked for the update: a first install, or a
+       newer version activated in another tab, must not reload this one */
+    if (!activating) return;
+    reloadedOnce = true;
+    activating = false;
+    pendingUpdate = false;
+    if (pendingTimer) { clearInterval(pendingTimer); pendingTimer = null; }
+    location.reload();
+  }
+
   function registerWorker() {
     if (!canUseWorker()) return;
 
     hadController = !!navigator.serviceWorker.controller;
-
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadController || reloading) return;
-      if (onGameRoute()) {
-        reloadPending = true;
-        toast(t('newVersion'));
-        return;
-      }
-      reloading = true;
-      toast(t('newVersionNow'));
-      setTimeout(function () { location.reload(); }, 120);
-    });
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
     navigator.serviceWorker.register(SW_PATH, { scope: './' }).then(function (reg) {
+      swReg = reg;
       lastUpdateCheck = Date.now();
+
+      /* a version that was already waiting when this page opened */
+      if (reg.waiting && hadController) offerUpdate(reg.waiting);
+
+      /* the last update stuck (nothing waiting): the anti-loop counter starts over */
+      setTimeout(function () {
+        if (swReg && !swReg.waiting && !activating && !reloadedOnce) sSet(RELOADS_KEY, '0');
+      }, 20000);
 
       reg.addEventListener('updatefound', function () {
         var sw = reg.installing;
         if (!sw) return;
         sw.addEventListener('statechange', function () {
-          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
-            sw.postMessage({ type: 'SKIP_WAITING' });
-          }
-          if (sw.state === 'activated' && !navigator.serviceWorker.controller) {
+          if (sw.state !== 'installed') return;
+          if (!navigator.serviceWorker.controller) {
+            /* very first install: no bar, just the "works offline" note */
             setTimeout(function () { if (!dismissed()) toast(t('offlineReady')); }, 1500);
+            return;
           }
+          offerUpdate(reg.waiting || sw);
         });
       });
 
@@ -398,17 +584,56 @@
         try { reg.update(); } catch (e) {}
       });
 
-      /* a route change away from a game finishes a deferred update */
+      /* the bar never sits over a game: it goes away when one starts and comes
+         back when the player is out of it */
       window.addEventListener('hashchange', function () {
-        if (onGameRoute()) { hideBanner(); return; }
-        if (!reloadPending) return;
-        if (onGameRoute()) return;
-        reloadPending = false;
-        reloading = true;
-        toast(t('newVersionNow'));
-        setTimeout(function () { location.reload(); }, 120);
+        if (inGame()) {
+          if (updateBar()) hideUpdateBar();
+          if (waitingWorker) { pendingUpdate = true; waitForUpdate(); }
+          return;
+        }
+        if (!pendingUpdate) return;
+        pendingUpdate = false;
+        offerUpdate();
       });
     }).catch(function () { /* offline or blocked: the site still works online */ });
+  }
+
+  /* ---------- safety net: one missing file must not blank the page ---------- */
+  function guardAssets() {
+    window.addEventListener('error', function (e) {
+      var el = e.target;
+      if (!el || !el.tagName) return;
+      var tag = el.tagName.toLowerCase();
+      if (tag !== 'script' && tag !== 'link') return;
+      var url = el.src || el.href || '';
+      if (!url) return;
+      try { console.warn('[pwa] asset failed to load: ' + url); } catch (er) {}
+    }, true);
+
+    /* if the shell never painted and no modal is up, say what happened */
+    setTimeout(function () {
+      var view = document.getElementById('view');
+      if (!view || view.childElementCount) return;
+      if (document.querySelector('.overlay')) return;
+      if (document.getElementById('pwaLoadFail')) return;
+      var box = document.createElement('div');
+      box.id = 'pwaLoadFail';
+      box.dir = 'rtl';
+      var h = document.createElement('h2');
+      h.textContent = t('loadFailTitle');
+      var p = document.createElement('p');
+      p.textContent = t('loadFailBody');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn primary';
+      btn.textContent = t('loadFailBtn');
+      btn.addEventListener('click', function () { location.reload(); });
+      box.appendChild(h);
+      box.appendChild(p);
+      box.appendChild(btn);
+      view.appendChild(box);
+    }, 3500);
   }
 
   /* ---------- wiring ---------- */
@@ -439,10 +664,16 @@
     window.addEventListener('online', function () { toast(t('onlineAgain')); });
     window.addEventListener('offline', function () { toast(t('offlineNow')); });
 
+    guardAssets();
     registerWorker();
     watchView();
     injectSettings();
     window.addEventListener('hashchange', injectSettings);
+    /* the install banner must not sit over the board: it goes away as soon as
+       the player is in a game (installing stays available from settings) */
+    window.addEventListener('hashchange', function () {
+      if (onGameRoute() && document.getElementById('pwaBanner')) hideBanner();
+    });
 
     setTimeout(showBanner, 4500);
     setTimeout(injectSettings, 1200);

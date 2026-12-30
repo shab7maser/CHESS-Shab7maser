@@ -278,26 +278,40 @@
       });
     },
 
-    /* Best move for the hint button / puzzle checking. */
-    bestMove: function (fen, depth) {
+    /* Best move for the hint button / puzzle checking / the game analysis.
+       opts is either a depth number (older callers) or
+       {depth, movetime, multipv, skill}: movetime caps the search in ms so a
+       deep setting can never hang the tab on a sharp middlegame. */
+    bestMove: function (fen, opts) {
+      var o = (typeof opts === 'number' || !opts) ? { depth: opts || 12 } : opts;
+      var depth = o.depth || 12;
+      var movetime = o.movetime || 0;
+      var multipv = o.multipv || 1;
+      var skill = o.skill == null ? 20 : o.skill;
+      var budget = movetime ? movetime + 9000 : 800 * depth + 12000;
       return this.load().then(function () {
         return request(function () {
-          send('setoption name MultiPV value 1');
-          send('setoption name Skill Level value 20');
+          send('setoption name MultiPV value ' + multipv);
+          send('setoption name Skill Level value ' + skill);
           send('position fen ' + fen);
-          send('go depth ' + (depth || 12));
-        }, function (l) { return l.indexOf('bestmove') === 0; }, 800 * (depth || 12) + 12000).then(function (res) {
+          send(movetime ? 'go depth ' + depth + ' movetime ' + movetime : 'go depth ' + depth);
+        }, function (l) { return l.indexOf('bestmove') === 0; }, budget).then(function (res) {
           var rows = bestIteration(parseInfos(res.lines));
           var score = rows.length ? rows[0] : null;
           return {
             move: uciToMove(res.best),
             cp: score ? score.cp : null,
             mate: score ? score.mate : null,
-            pv: score ? score.pv : []
+            pv: score ? score.pv : [],
+            depth: score ? score.depth : 0,
+            lines: rows
           };
         });
       });
     },
+
+    /* how deep the last search actually got: shown in the report */
+    reachedDepth: function (res) { return res && res.depth ? res.depth : 0; },
 
     stop: function () { if (worker) send('stop'); },
     addListener: function (fn) { listeners.push(fn); }
