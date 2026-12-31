@@ -1493,10 +1493,20 @@
     if (builtFor === lang && PHRASES) return PHRASES;
     PHRASES = {};
     builtFor = lang;
-    var raw = window.I18N_PHRASES && window.I18N_PHRASES[codeOf(lang)];
-    if (!raw || !raw.k || !raw.v) return PHRASES;
-    for (var i = 0; i < raw.k.length; i++) {
-      if (raw.v[i] != null) PHRASES[raw.k[i]] = raw.v[i];
+    var code = codeOf(lang);
+    var raw = window.I18N_PHRASES && window.I18N_PHRASES[code];
+    if (raw && raw.k && raw.v) {
+      for (var i = 0; i < raw.k.length; i++) {
+        if (raw.v[i] != null) PHRASES[raw.k[i]] = raw.v[i];
+      }
+    }
+    /* non-Arabic languages borrow the English table for anything their own
+       table is missing, so no Arabic is ever left behind on screen */
+    var en = window.I18N_PHRASES && window.I18N_PHRASES.en;
+    if (en && en.k && en.v && !ARABIC_LANGS[code] && code !== 'en') {
+      for (var j = 0; j < en.k.length; j++) {
+        if (en.v[j] != null && PHRASES[en.k[j]] == null) PHRASES[en.k[j]] = en.v[j];
+      }
     }
     return PHRASES;
   }

@@ -12,6 +12,19 @@
 
   var ROUTE = 'mastery';
   var KEY = 'shab7maser_xptree_v1';
+  /* نص عربي في الصفحة الإنجليزية: بنجيب الترجمة من جدول العبارات، ولو مش
+     موجودة بنعرض النص الإنجليزي اللي بنمرره */
+  function A(ar, en) {
+    try { return String(window.I18N && I18N.getLang ? I18N.getLang() : 'ar').indexOf('ar') === 0 ? ar : en; } catch (e) { return ar; }
+  }
+  function tr(src) {
+    try {
+      var t = window.I18N_PHRASES && window.I18N_PHRASES.en;
+      if (!t || !t.k) return src;
+      var i = t.k.indexOf(src);
+      return (i >= 0 && t.v[i]) ? t.v[i] : src;
+    } catch (e) { return src; }
+  }
   var LEARN_KEY = 'shab7maser_learn_v1';     // بنقراه بس (تقدم دروس «اتعلم»)
   var SESSION_MIN = 15;
   var SESSION_SEC = SESSION_MIN * 60;
@@ -509,7 +522,7 @@
     var li = levelInfo();
     var card = h('<section class="xp-home" data-xp-home="1">' +
       '<div class="xp-home-lvl">' + li.level + '</div>' +
-      '<div class="xp-home-txt"><b>مستواك ' + li.level + ' · ' + S.xp + ' XP</b>' +
+      '<div class="xp-home-txt"><b>' + (window.I18N && I18N.t ? I18N.t('home.yourLevel') : 'مستواك') + ' ' + li.level + ' · ' + S.xp + ' XP</b>' +
       '<span>جلسة تمرين ١٥ دقيقة: لغز + درس + مباراة قصيرة</span></div>' +
       '<div class="xp-home-actions">' +
       '<button class="xp-btn sm" data-xp-start="1">جلسة ١٥ دقيقة</button>' +
@@ -546,7 +559,7 @@
         '<div class="xp-branch-top"><span class="xp-glyph">' + b.glyph + '</span>' + b.name + '</div>' +
         '<div class="xp-branch-xp"><span>' + ltr(xp + ' XP') + '</span><span>' + (next ? (nodes.filter(function (n) { return n.on; }).length + '/٦') : '٦/٦') + '</span></div>' +
         '<div class="xp-track"><i class="xp-fill" style="width:' + pct.toFixed(1) + '%"></i></div>' +
-        '<div class="xp-need">' + (next ? (next.missing ? 'ناقصك <b>' + esc(next.missing.replace('ناقصك ', '')) + '</b> لـ «' + esc(next.name) + '»' : '') : 'الفرع كامل ✓') + '</div>' +
+        '<div class="xp-need">' + (next ? (next.missing ? '<span>ناقصك</span> <b>' + esc(next.missing.replace('ناقصك ', '')) + '</b> <span>لـ</span> «<span>' + esc(next.name) + '</span>»' : '') : '<span>الفرع كامل ✓</span>') + '</div>' +
         '</div>';
     }).join('');
     return h('<div class="xp-card"><h3><span class="xp-ico">✦</span> الفروع — إيه اللي ناقصك</h3>' +

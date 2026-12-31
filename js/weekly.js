@@ -12,10 +12,28 @@
   var DAY = 86400000;
   var START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   var RANGE_KEY = 'weeklyRange';          // 7 أو 30 — محفوظ في Store
-  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  var WD_SHORT = ['حد', 'اتن', 'تلا', 'أرب', 'خمي', 'جمع', 'سبت'];
-  var WD_FULL = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+  var AR_WD_SHORT = ['حد', 'اتن', 'تلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+  var EN_WD_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var AR_WD_FULL = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+  var EN_WD_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  /* the three tables read in the page language, so a weekly report never mixes
+     an Arabic month into an English sentence */
+  function isArWeek() {
+    try { return String(window.I18N && I18N.getLang ? I18N.getLang() : 'ar').indexOf('ar') === 0; } catch (e) { return true; }
+  }
+  function langTable(ar, en) {
+    if (typeof Proxy === 'function') {
+      return new Proxy({}, { get: function (t, k) { var a = isArWeek() ? ar : en; return a[k]; } });
+    }
+    return ar;
+  }
+  var MONTHS = langTable(AR_MONTHS, EN_MONTHS);
+  var WD_SHORT = langTable(AR_WD_SHORT, EN_WD_SHORT);
+  var WD_FULL = langTable(AR_WD_FULL, EN_WD_FULL);
 
   /* ---------------- أدوات صغيرة ---------------- */
   function esc(s) {
@@ -620,16 +638,18 @@
     return heroHtml(d) + pointsHtml(d) + openingHtml(d) + mistakesHtml(d) + tipHtml(d) + footHtml(d);
   }
 
+  function T(ar, en) { try { return (String(window.I18N && I18N.getLang ? I18N.getLang() : 'ar').indexOf('ar') === 0) ? ar : en; } catch (e) { return ar; } }
+
   function printHeadHtml(d) {
     var name = '';
     try { name = String(storeGet('playerName', '') || '').trim(); } catch (e) { name = ''; }
     var now = new Date();
     return '<div class="wk-print-head">' +
       '<div class="wk-print-brand">♞ شطرنج · Shab7maser</div>' +
-      '<div class="wk-print-title">تقرير أسبوعي' + (d.days === 30 ? ' (آخر 30 يوم)' : '') + '</div>' +
+      '<div class="wk-print-title">' + esc(T('تقرير أسبوعي', 'Weekly report')) + (d.days === 30 ? ' (' + esc(T('آخر 30 يوم', 'last 30 days')) + ')' : '') + '</div>' +
       '<div class="wk-print-meta">' + esc(rangeText(d.days)) +
-      (name ? ' · اللاعب: ' + esc(name) : '') +
-      ' · اتولد في ' + pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear() + '</div>' +
+      (name ? ' · ' + esc(T('اللاعب', 'Player')) + ': ' + esc(name) : '') +
+      ' · ' + esc(T('اتولد في', 'Generated')) + ' ' + pad2(now.getDate()) + '/' + pad2(now.getMonth() + 1) + '/' + now.getFullYear() + '</div>' +
       '</div>';
   }
 
@@ -665,7 +685,7 @@
       '<button type="button" class="wk-seg-btn' + (days === 30 ? ' on' : '') + '" data-days="30">30 يوم</button>' +
       '</div></div>' +
       '<p class="wk-sub">' + esc(rangeText(days)) + ' · ' +
-      (d.n ? gameWord(d.n) + ' من سجلك' : 'لسه مفيش مباريات') + '</p>' +
+      (d.n ? gameWord(d.n) + ' من سجلك' : '<span>لسه مفيش مباريات</span>') + '</p>' +
       '</section>' +
       (d.n
         ? '<div class="wk-tools">' +

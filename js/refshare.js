@@ -55,6 +55,7 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   }
+  seenLoad();
 
   function randomCode() {
     var out = '';
@@ -84,8 +85,25 @@
       .then(function (j) { return j && typeof j.value === 'number' ? j.value : null; })
       .catch(function () { return null; });
   }
-  function hit(code) { return api('/hit/' + NS + '/' + encodeURIComponent(code)); }
-  function count(code) { return api('/get/' + NS + '/' + encodeURIComponent(code), true); }
+  /* كود لسه محدش ضغطه مالوش سجل عند العدّاد، وطلبه بيرجع 404 وبيطبع خطأ
+     كونسول — فبنسأل محليًا الأول وبنبعت الطلب بس للكود اللي عليه ضغطات */
+  var SEEN = {};
+  function seenLoad() {
+    try { SEEN = JSON.parse(localStorage.getItem(KEY + '_seen') || '{}') || {}; } catch (e) { SEEN = {}; }
+  }
+  function seenSave() {
+    try { localStorage.setItem(KEY + '_seen', JSON.stringify(SEEN)); } catch (e) {}
+  }
+  function hit(code) {
+    return api('/hit/' + NS + '/' + encodeURIComponent(code)).then(function (n) {
+      if (n != null) { SEEN[code] = 1; seenSave(); }
+      return n;
+    });
+  }
+  function count(code) {
+    if (!SEEN[code]) return Promise.resolve(0);
+    return api('/get/' + NS + '/' + encodeURIComponent(code), true);
+  }
 
   /* ---------------------------------------------------------------- XP */
   function award(branch, amount, key, label) {
