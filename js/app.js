@@ -123,7 +123,7 @@
     var w = window.innerWidth || 1024;
     if (w <= 620) return 4;
     if (w <= 1024) return 5;
-    return 7;
+    return 6;      /* ٦ أزرار + «المزيد»: الشريط كان بياخد ٧ على الديسكتوب */
   }
 
   function navLabel() {

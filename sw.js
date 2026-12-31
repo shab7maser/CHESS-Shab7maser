@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v116';
+  var VERSION = 'shab7maser-chess-v117';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
@@ -14,6 +14,7 @@
     './',
     './index.html',
     './manifest.json',
+    './css/bundle.css',
     './css/app.css',
     './css/skins.css',
   './css/stylepacks.css',
@@ -120,6 +121,7 @@
     './js/history.js',
     './js/training.js',
   './js/trainers.js',
+    './js/bundle.js',
     './js/app.js',
     './js/analysis.js',
     './js/play.js',

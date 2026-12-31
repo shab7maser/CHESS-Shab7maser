@@ -6,6 +6,12 @@
   'use strict';
 
   var PACKS = [
+    'js/analysis.js',
+    'js/learn.js',
+    'js/toolsuite.js',
+    'js/trainsuite.js',
+    'js/clubpack.js',
+    'js/dialects2.js',
     'js/folkpacks.js',
     'js/citypacks.js',
     'js/cartoonpacks.js',
