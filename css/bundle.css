@@ -1,4 +1,4 @@
-/* حزمة الستايل — كل ملفات css بالترتيب اللي كان في index.html */
+/* حزمة الستايل — اتجمعت من كل ملفات css بالترتيب اللي كان في index.html */
 
 /* css/app.css */
 :root {
@@ -16033,24 +16033,15 @@ direction: ltr; unicode-bidi: isolate;
 .sp-audit { font-size: 12px; color: var(--muted); line-height: 1.7; margin-top: 8px; direction: ltr; text-align: start; }
 .sp-audit.sp-bad { color: var(--danger); }
 .sp-danger { margin-top: 6px; }
-html[data-fontsize="lg"] #view .page-title { font-size: 29px; }
-html[data-fontsize="lg"] #view .page-sub { font-size: 16px; }
-html[data-fontsize="lg"] #view .set-lab { font-size: 16px; }
-html[data-fontsize="lg"] #view .set-hint { font-size: 13.5px; }
-html[data-fontsize="lg"] #view .btn { font-size: 15px; }
-html[data-fontsize="lg"] #view .chip { font-size: 14.5px; }
-html[data-fontsize="lg"] #view p,
-html[data-fontsize="lg"] #view li,
-html[data-fontsize="lg"] #view .sp-input { font-size: 15px; }
-html[data-fontsize="sm"] #view .page-title { font-size: 23px; }
-html[data-fontsize="sm"] #view .page-sub { font-size: 13px; }
-html[data-fontsize="sm"] #view .set-lab { font-size: 13px; }
-html[data-fontsize="sm"] #view .set-hint { font-size: 11px; }
-html[data-fontsize="sm"] #view .btn { font-size: 12.5px; }
-html[data-fontsize="sm"] #view .chip { font-size: 12px; }
-html[data-fontsize="sm"] #view p,
-html[data-fontsize="sm"] #view li,
-html[data-fontsize="sm"] #view .sp-input { font-size: 12.5px; }
+html[data-fontsize="sm"] { --fs: 0.92; }
+html[data-fontsize="md"] { --fs: 1; }
+html[data-fontsize="lg"] { --fs: 1.14; }
+html:not([data-fontsize]) { --fs: 1; }
+#view { zoom: var(--fs, 1); }
+#view .board-host,
+#view .hb-board,
+#view .pf-board { zoom: calc(1 / var(--fs, 1)); }
+.topbar { zoom: 1; }
 html[data-piecezoom="lg"] .pc > svg { width: 108%; height: 108%; }
 html[data-piecezoom="sm"] .pc > svg { width: 84%; height: 84%; }
 @media (max-width: 560px) {
@@ -18461,6 +18452,56 @@ mask: var(--nav-ic) center / 16px 16px no-repeat;
 #mainNav button[data-ko-nav] { --nav-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%204h8v4.6a4%204%200%200%201-8%200z%27%2F%3E%3Cpath%20d%3D%27M8%205.6H5.2v1.8a3%203%200%200%200%203%203M16%205.6h2.8v1.8a3%203%200%200%201-3%203%27%2F%3E%3Cpath%20d%3D%27M12%2012.6v4.2M9%2020h6%27%2F%3E%3C%2Fsvg%3E"); }
 #mainNav button[data-ops-nav] { --nav-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7.2%203.6h9.6v16.8L12%2016.8l-4.8%203.6z%27%2F%3E%3C%2Fsvg%3E"); }
 #mainNav button[data-cp-nav] { --nav-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%279.2%27%20cy%3D%278.6%27%20r%3D%273%27%2F%3E%3Cpath%20d%3D%27M3.6%2019.4c0-3%202.5-5%205.6-5s5.6%202%205.6%205%27%2F%3E%3Cpath%20d%3D%27M16%206.4a3%203%200%200%201%200%205.4%27%2F%3E%3Cpath%20d%3D%27M17.4%2014.8c1.9.5%203.2%202.1%203.2%204.6%27%2F%3E%3C%2Fsvg%3E"); }
+.topbar { transition: none; }
+.topbar-inner {
+flex-wrap: nowrap;
+row-gap: 0;
+height: 58px;
+min-height: 58px;
+align-items: center;
+}
+#mainNav {
+flex: 1 1 auto;
+order: 0;
+flex-wrap: nowrap;
+justify-content: center;
+overflow: hidden;
+gap: 4px;
+}
+#mainNav button { flex: 0 0 auto; }
+#mainNav .nav-more { flex: 0 0 auto; }
+@media (max-width: 620px) {
+.topbar-inner {
+height: 56px;
+min-height: 56px;
+padding-inline: 10px;
+gap: 6px;
+}
+.brand-tag { display: none; }
+.brand-text { display: none; }
+#fsToggle { display: none; }
+#mainNav { gap: 2px; justify-content: flex-start; }
+#mainNav button {
+min-height: 34px;
+padding: 4px 7px;
+font-size: 12px;
+gap: 3px;
+}
+#mainNav button svg, #mainNav button .ico { width: 15px; height: 15px; }
+.theme-btn, .icon-btn, #fsToggle { width: 32px; height: 32px; }
+.topbar-inner .brand-logo svg { width: 30px; height: 30px; }
+}
+@media (max-width: 620px) {
+#mainNav button.nl-ico {
+width: 38px;
+min-width: 38px;
+padding: 0;
+font-size: 0;
+line-height: 0;
+justify-content: center;
+}
+#mainNav button.nl-ico::before { margin: 0; }
+}
 
 /* css/setnav.css */
 .settings.sn-on > .sp-sec,

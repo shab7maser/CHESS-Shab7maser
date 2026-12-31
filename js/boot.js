@@ -70,8 +70,36 @@
       try { window.Sound.click(); } catch (e) {}
     });
 
+    iconNav();
     loadPacks();
   }
+
+  /* الموبايل: الشريط سطر واحد، فبنحوّل التابات لأيقونات لو عندها أيقونة
+     (وكل واحدة بتاخد اسمها في aria-label وtitle، فمفيش حاجة بتضيع) */
+  function iconNav() {
+    try {
+      if (window.innerWidth > 620) return;
+      var nav = document.getElementById('mainNav');
+      if (!nav) return;
+      Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
+        var name = (b.textContent || '').trim();
+        if (name) {
+          if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', name);
+          if (!b.getAttribute('title')) b.setAttribute('title', name);
+        }
+        var bg = '';
+        try { bg = getComputedStyle(b, '::before').backgroundImage || ''; } catch (e) {}
+        if (bg && bg !== 'none') b.classList.add('nl-ico');
+      });
+    } catch (e) {}
+  }
+  window.addEventListener('resize', function () {
+    var nav = document.getElementById('mainNav');
+    if (!nav) return;
+    if (window.innerWidth > 620) {
+      Array.prototype.forEach.call(nav.querySelectorAll('.nl-ico'), function (b) { b.classList.remove('nl-ico'); });
+    } else iconNav();
+  });
 
   /* ---- the extra packs, after the first screen ---- */
   var loading = false;

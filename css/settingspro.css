@@ -134,25 +134,26 @@
 .sp-danger { margin-top: 6px; }
 
 /* ================= the two size preferences ================= */
-html[data-fontsize="lg"] #view .page-title { font-size: 29px; }
-html[data-fontsize="lg"] #view .page-sub { font-size: 16px; }
-html[data-fontsize="lg"] #view .set-lab { font-size: 16px; }
-html[data-fontsize="lg"] #view .set-hint { font-size: 13.5px; }
-html[data-fontsize="lg"] #view .btn { font-size: 15px; }
-html[data-fontsize="lg"] #view .chip { font-size: 14.5px; }
-html[data-fontsize="lg"] #view p,
-html[data-fontsize="lg"] #view li,
-html[data-fontsize="lg"] #view .sp-input { font-size: 15px; }
+/* حجم الخط: مقياس واحد بدل مقاسات ثابتة لكل عنصر.
+   قبل كده كل عنصر كان متحدد له px لوحده، وبعض العناصر (زي عنوان الصفحة) الـbase
+   بتاعها أكبر من المقاس اللي كان متحدد لـ«كبير»، فاختيار «كبير» كان بيصغّرها فعلاً،
+   و«متوسط» مكانش له أي قاعدة خالص.
+   دلوقتي: متغير واحد --fs بيتحدد بالاختيار، و#view بيتزوّم بيه كله —
+   فكل النصوص (والأزرار والشرح والليبلات) بتكبر وتصغر مع بعض بنفس النسبة،
+   والرقعة والقطع مستثنيين (لهم مقياسهم لوحده: pieceZoom). */
+html[data-fontsize="sm"] { --fs: 0.92; }
+html[data-fontsize="md"] { --fs: 1; }
+html[data-fontsize="lg"] { --fs: 1.14; }
+html:not([data-fontsize]) { --fs: 1; }
 
-html[data-fontsize="sm"] #view .page-title { font-size: 23px; }
-html[data-fontsize="sm"] #view .page-sub { font-size: 13px; }
-html[data-fontsize="sm"] #view .set-lab { font-size: 13px; }
-html[data-fontsize="sm"] #view .set-hint { font-size: 11px; }
-html[data-fontsize="sm"] #view .btn { font-size: 12.5px; }
-html[data-fontsize="sm"] #view .chip { font-size: 12px; }
-html[data-fontsize="sm"] #view p,
-html[data-fontsize="sm"] #view li,
-html[data-fontsize="sm"] #view .sp-input { font-size: 12.5px; }
+#view { zoom: var(--fs, 1); }
+/* الرقعة والقطع مش بتتأثر بحجم الخط */
+#view .board-host,
+#view .hb-board,
+#view .pf-board { zoom: calc(1 / var(--fs, 1)); }
+
+/* الشريط العلوي بره #view فمش بيتأثر — ارتفاعه ثابت زي ما هو */
+.topbar { zoom: 1; }
 
 html[data-piecezoom="lg"] .pc > svg { width: 108%; height: 108%; }
 html[data-piecezoom="sm"] .pc > svg { width: 84%; height: 84%; }

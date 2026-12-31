@@ -176,7 +176,7 @@
 
   /* ---------- styles (own <style>: no app.css edits) ---------- */
   var CSS = [
-    '#pwaBanner{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:flex;align-items:center;gap:12px;',
+    '#pwaBanner{position:fixed;left:50%;transform:translate(-50%,120%);bottom:10px;max-width:min(560px,calc(100% - 20px));z-index:60;display:flex;align-items:center;gap:8px;',
     'padding:12px 14px;border-radius:16px;border:1px solid var(--line-2);background:var(--panel);',
     'box-shadow:var(--shadow);transform:translateY(140%);transition:transform .32s var(--ease);max-width:560px;margin:0 auto}',
     '#pwaBanner.in{transform:translateY(0)}',
@@ -194,7 +194,14 @@
     '#pwaRow .pwa-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}',
     '#pwaRow .pwa-state{font-size:12.5px;color:var(--muted);line-height:1.6}',
     '#pwaRow .pwa-state.ok{color:var(--accent);font-weight:600}',
-    '@media(max-width:420px){#pwaBanner{flex-wrap:wrap}#pwaBanner .pwa-txt{order:2;flex-basis:100%}}',
+    /* سطر واحد صغير: العنوان + زر التثبيت + قفل، من غير شرح طويل على الموبايل */
+    '#pwaBanner{background:color-mix(in srgb, var(--panel) 92%, transparent);backdrop-filter:blur(10px);border:1px solid var(--line-2);border-radius:99px;padding:6px 8px 6px 6px;box-shadow:var(--shadow)}',
+    '#pwaBanner .pwa-ico{width:24px;height:24px;border-radius:7px}',
+    '#pwaBanner .pwa-ttl{font-size:12.5px;font-weight:700}',
+    '#pwaBanner .pwa-sub{display:none}',
+    '#pwaBanner .btn.primary{font-size:12px;padding:5px 12px}',
+    '#pwaBanner .pwa-x{width:26px;height:26px;font-size:12px}',
+    '@media(max-width:420px){#pwaBanner{flex-wrap:nowrap}#pwaBanner .pwa-txt{order:1;flex-basis:auto}#pwaBanner .pwa-ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}',
     /* the new-version bar: same look as the install banner, one line of text */
     '#pwaUpdate{position:fixed;left:12px;right:12px;bottom:12px;z-index:150;display:flex;align-items:center;gap:10px;',
     'padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel);',
@@ -346,7 +353,29 @@
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 360);
   }
 
+  /* ---------- إمتى نعرض سطر التثبيت ----------
+     مش أول ما الموقع يفتح: بعد أول مباراة أو أول تمرين، أو بعد ٣ زيارات.
+     أول واحد يفتح الموقع لازم يشوف الموقع نفسه، مش طلب تثبيت. */
+  var VISITS_KEY = 'shab7_pwa_visits';
+  function visits() { try { return +(localStorage.getItem(VISITS_KEY) || 0) || 0; } catch (e) { return 0; } }
+  function bumpVisits() {
+    try { var n = visits() + 1; localStorage.setItem(VISITS_KEY, String(n)); return n; } catch (e) { return 0; }
+  }
+  function playedSomething() {
+    try {
+      if (window.Store) {
+        if (Store.puzzlesSolved && Store.puzzlesSolved() > 0) return true;
+        if (Store.stagesDone && Store.stagesDone() > 0) return true;
+        var h = Store.get('history');
+        if (Array.isArray(h) && h.length) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function earnedInstall() { return playedSomething() || visits() >= 3; }
+
   function showBanner() {
+    if (!earnedInstall()) return;
     if (dismissed() || isInstalled() || isLocalFile() || onGameRoute()) return;
     if (document.getElementById('pwaBanner')) return;
     if (document.querySelector('.overlay')) return;
@@ -675,7 +704,17 @@
       if (onGameRoute() && document.getElementById('pwaBanner')) hideBanner();
     });
 
-    setTimeout(showBanner, 4500);
+    /* زيارة واحدة تتحسب في الجلسة */
+    try {
+      if (!sessionStorage.getItem('shab7_pwa_visit_counted')) {
+        sessionStorage.setItem('shab7_pwa_visit_counted', '1');
+        bumpVisits();
+      }
+    } catch (e) {}
+    /* السطر بيظهر لما يستحق: أول مباراة/تمرين أو تالت زيارة — مش أول ثانية */
+    setTimeout(showBanner, 6000);
+    setInterval(showBanner, 25000);
+    window.addEventListener('hashchange', function () { setTimeout(showBanner, 2500); });
     setTimeout(injectSettings, 1200);
   }
 
