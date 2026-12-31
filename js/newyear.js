@@ -877,7 +877,8 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'حصيلة-' + RECAP_YEAR + '-شطرنج.png';
+    /* اسم إنجليزي — نفس سبب كارت اللاعب */
+    a.download = 'shab7maser-recap-' + RECAP_YEAR + '.png';
     document.body.appendChild(a);
     a.click();
     setTimeout(function () {

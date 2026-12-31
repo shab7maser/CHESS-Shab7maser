@@ -573,7 +573,8 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'بطاقة-لاعب.png';
+        /* اسم إنجليزي: أسماء الملفات العربية بتتوه في التنزيل على بعض الأجهزة (بتتحول لـ"download") */
+        a.download = 'shab7maser-player-card.png';
         document.body.appendChild(a);
         a.click();
         if (a.parentNode) a.parentNode.removeChild(a);

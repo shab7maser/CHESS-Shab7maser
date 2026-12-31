@@ -24,11 +24,19 @@
     }
   };
 
-  function lang() {
-    try { return (window.I18N && I18N.getLang()) || 'ar'; } catch (e) { return 'ar'; }
+  /* لغة الواجهة: en-US → en، واللهجات العربية → ar، وأي لغة تانية → en
+     (قبل كده كان بيرجع ar لأي لغة مش في الجدول، فالنصوص كانت تفضل عربي في en/ja/... ) */
+  var AR_LANGS = { ar: 1, eg: 1, fl: 1, sd: 1, lb: 1, sy: 1, ma: 1, sa: 1, kw: 1, jo: 1 };
+  function baseLang() {
+    var l = '';
+    try { l = (window.I18N && I18N.getLang()) || 'ar'; } catch (e) { l = 'ar'; }
+    l = String(l);
+    if (AR_LANGS[l]) return 'ar';
+    if (l.indexOf('en') === 0) return 'en';
+    return 'en';
   }
   function t(k) {
-    var l = lang();
+    var l = baseLang();
     var pack = WORDS[l] || WORDS.ar;
     return (pack && pack[k]) || WORDS.ar[k] || '';
   }

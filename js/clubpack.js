@@ -1333,7 +1333,7 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'متصدرو-الفصل-' + cls.code + '.png';
+        a.download = 'shab7maser-class-top-' + (window.ClubPack && ClubPack.week ? ClubPack.week() : 'week') + '.png' + cls.code + '.png';
         document.body.appendChild(a);
         a.click();
         setTimeout(function () {
