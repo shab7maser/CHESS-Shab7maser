@@ -37,7 +37,7 @@
    *  every key the site keeps, with the value it falls back to        *
    * ---------------------------------------------------------------- */
   var AUDIO_DEF = {
-    master: true, sfx: true, sfxVol: 0.6, music: false, musicVol: 0.45,
+    master: true, sfx: true, sfxVol: 0.6, music: true, musicVol: 0.45,
     speech: true, speechVol: 0.9, speechScope: 'checks', mode: 'theme'
   };
 
@@ -80,7 +80,7 @@
         coords: true, premove: false, haptics: true, notif: true,
         motion: 'on', themeRandom: 'off', boardStyle: 'classic', pieceStyle: 'classic',
         pageBg: 'default', pieceZoom: 'lg', fontSize: 'lg', voiceVolume: 0.9,
-        audio: { master: true, sfx: true, sfxVol: 0.6, music: false, musicVol: 0.4, speech: true, speechVol: 0.9, speechScope: 'all', mode: 'theme' },
+        audio: { master: true, sfx: true, sfxVol: 0.6, music: true, musicVol: 0.4, speech: true, speechVol: 0.9, speechScope: 'all', mode: 'theme' },
         feedback: { on: true, voice: 'female' }
       }
     },
@@ -94,7 +94,7 @@
         coords: true, premove: true, haptics: true, notif: true,
         motion: 'on', themeRandom: 'off', boardStyle: 'classic', pieceStyle: 'classic',
         pageBg: 'default', pieceZoom: 'md', fontSize: 'md', voiceVolume: 0.9,
-        audio: { master: true, sfx: true, sfxVol: 0.6, music: false, musicVol: 0.4, speech: true, speechVol: 0.9, speechScope: 'checks', mode: 'theme' },
+        audio: { master: true, sfx: true, sfxVol: 0.6, music: true, musicVol: 0.4, speech: true, speechVol: 0.9, speechScope: 'checks', mode: 'theme' },
         feedback: { on: true, voice: 'female' }
       }
     },

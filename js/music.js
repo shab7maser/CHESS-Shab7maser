@@ -1110,6 +1110,7 @@
     var opts = { passive: true, capture: true };
     var evs = ['pointerdown', 'touchstart', 'keydown'];
     var first = function () {
+      try { if (window.Sound && Sound.__stopLegacyMusic) Sound.__stopLegacyMusic(); } catch (e) {}
       resume();
       if (isOn() && !P.timer) startEngine(selectedId(), false);
       for (var i = 0; i < evs.length; i++) window.removeEventListener(evs[i], first, opts);
@@ -1158,7 +1159,30 @@
     }
   };
 
+  /* إعدادات الصوت القديمة كانت بتخزّن music:false كافتراضي، والمفتاح العام
+     music بيفضل true. لو الاتنين متخالفين، بنمشي ورا المفتاح العام مرة واحدة
+     وبعدها كل تبديل بيكتب في الاتنين. */
+  function migrateAudioFlag() {
+    try {
+      if (storeGet('musicMigrated', false)) return;
+      var c = audioCfg();
+      if (c && typeof c.music === 'boolean' && c.music === false && storeGet('music', true) !== false) {
+        var merged = {}, k;
+        for (k in c) { if (Object.prototype.hasOwnProperty.call(c, k)) merged[k] = c[k]; }
+        merged.music = true;
+        storeSet('audio', merged);
+      }
+      storeSet('musicMigrated', true);
+    } catch (e) {}
+  }
+
   function boot() {
+    /* audio.js فيه محرك موسيقى قديم بيكوم لوحده أول ما الصفحة تحمّل،
+       وده بيسابق الملف ده بـ١٠–٢٠ مللي ثانية. لو سِبناه شغال، بيبقى فيه
+       موسيقيتين شغالين مع بعض. بنوقفه هنا وبعدها الموسيقى كلها بقت بإيد
+       الملف ده لوحده. */
+    try { if (window.Sound && Sound.__stopLegacyMusic) Sound.__stopLegacyMusic(); } catch (e) {}
+    migrateAudioFlag();
     hookSound();
     hookSettings();
     hookRender();

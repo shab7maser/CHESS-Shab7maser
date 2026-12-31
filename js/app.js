@@ -113,6 +113,8 @@
      hidden. */
   var navAll = [];
   var navStamp = 0;
+  /* آخر شكل اتظبط للشريط: بنقارن بيه عشان ما نعيدش الترتيب في كل رسمة */
+  var navSig = '';
   var navBusy = false;
   var navTimer = 0;
   var navWired = false;
@@ -182,7 +184,7 @@
     return { nav: nav, more: more, pop: pop };
   }
 
-  function layoutNav() {
+  function layoutNav(force) {
     var p = navParts();
     if (!p || navBusy) return;
     var nav = p.nav, pop = p.pop, more = p.more;
@@ -196,7 +198,20 @@
       navAll = navAll.filter(function (x) { return x && x.parentNode; });
       if (!navAll.length) return;
 
-      navAll.forEach(function (x) { nav.insertBefore(x, pop); });
+      /* لو مفيش تاب جديد ولا الشاشة اتغيرت ولا التاب النشط اتنقل،
+         مفيش داعي نرجّع كل التابات للشريط ونخبيها تاني — ده اللي كان
+         بيعمل رفة في الشريط وإعادة حساب للشكل مع كل رسمة */
+      var activeIx = -1;
+      for (var ai = 0; ai < navAll.length; ai++) {
+        if (navAll[ai].classList.contains('active')) { activeIx = ai; break; }
+      }
+      var langNow = '';
+      try { langNow = window.I18N && I18N.getLang ? I18N.getLang() : ''; } catch (e) {}
+      var sig = Math.round(nav.clientWidth) + '|' + navAll.length + '|' + activeIx + '|' + langNow;
+      if (!force && sig === navSig) return;
+      navSig = sig;
+
+      navAll.forEach(function (x) { if (x.parentNode !== nav) nav.insertBefore(x, pop); });
 
       var cap = navCap();
       var active = null;
@@ -252,7 +267,7 @@
     });
     window.addEventListener('resize', function () {
       clearTimeout(navTimer);
-      navTimer = setTimeout(layoutNav, 120);
+      navTimer = setTimeout(function () { layoutNav(true); }, 120);
     });
     window.addEventListener('hashchange', function () { navPopToggle(false); });
     var nav = document.getElementById('mainNav');
@@ -265,7 +280,7 @@
             var n = added[k];
             if (n.nodeType === 1 && n.tagName === 'BUTTON' && navAll.indexOf(n) < 0) {
               clearTimeout(navTimer);
-              navTimer = setTimeout(layoutNav, 40);
+              navTimer = setTimeout(function () { layoutNav(true); }, 40);
               return;
             }
           }

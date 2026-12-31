@@ -1,0 +1,63 @@
+/* ===== لون الموقع الرئيسي — js/accent.js ===== */
+.acc-row .acc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.acc-row .acc-dot {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform .16s var(--ease), border-color .16s var(--ease), background .16s var(--ease);
+}
+.acc-row .acc-dot:hover { transform: translateY(-2px); }
+.acc-row .acc-dot.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel-2)); }
+.acc-row .acc-dot i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35);
+}
+.acc-row .acc-dot span { font-size: 11px; line-height: 1.1; color: var(--muted); }
+.acc-row .acc-dot.on span { color: var(--text); font-weight: 700; }
+.acc-row .acc-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.acc-row .acc-custom input[type="color"] {
+  width: 46px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.acc-row .acc-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.acc-row .acc-now i {
+  width: 16px; height: 16px; border-radius: 50%; display: inline-block;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .acc-row .acc-dot { transition: none; }
+  .acc-row .acc-dot:hover { transform: none; }
+}

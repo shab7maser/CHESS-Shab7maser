@@ -18,7 +18,12 @@
     { id: 'shield', ar: 'درع', en: 'Shield' },
     { id: 'ring', ar: 'دايرة', en: 'Ring' },
     { id: 'word', ar: 'شطرنج', en: 'Wordmark' },
-    { id: 'mini', ar: 'موبايل', en: 'Mini' }
+    { id: 'mini', ar: 'موبايل', en: 'Mini' },
+    { id: 'star', ar: 'نجمة', en: 'Star' },
+    { id: 'tower', ar: 'برج', en: 'Tower' },
+    { id: 'hex', ar: 'سُدَاسي', en: 'Hex' },
+    { id: 'arrow', ar: 'سهم طالع', en: 'Rising arrow' },
+    { id: 'drop', ar: 'قطرة', en: 'Drop' }
   ];
 
   var IDS = LIST.map(function (l) { return l.id; });
@@ -196,6 +201,54 @@
         '<rect x="62" y="34" width="24" height="24" rx="6" fill="' + p.ink + '" opacity=".42"/>' +
         '<rect x="34" y="62" width="24" height="24" rx="6" fill="' + p.ink + '" opacity=".42"/>' +
         '<rect x="62" y="62" width="24" height="24" rx="6" fill="' + p.ink + '"/>';
+    },
+
+    /* 12 — eight point star, cut from the gradient */
+    'star': function (p, u) {
+      var pts = '', i;
+      for (i = 0; i < 16; i++) {
+        var ang = (Math.PI / 8) * i - Math.PI / 2;
+        var rad = (i % 2 === 0) ? 44 : 19;
+        pts += (60 + Math.cos(ang) * rad).toFixed(1) + ',' + (60 + Math.sin(ang) * rad).toFixed(1) + ' ';
+      }
+      return '<polygon points="' + pts.trim() + '" fill="url(#lg' + u + ')" stroke="url(#lgv' + u + ')" stroke-width="2" stroke-linejoin="round"/>' +
+        '<circle cx="60" cy="60" r="12" fill="' + p.bg + '" opacity=".55"/>';
+    },
+
+    /* 13 — a rook tower standing on a board line */
+    'tower': function (p, u) {
+      return '<path d="M40 30 h9 v8 h8 v-8 h6 v8 h8 v-8 h9 v22 l-7 8 v30 h-26 v-30 l-7-8 Z" fill="url(#lg' + u + ')"/>' +
+        '<rect x="28" y="90" width="64" height="8" rx="4" fill="url(#lg' + u + ')" opacity=".55"/>' +
+        '<rect x="28" y="102" width="64" height="4" rx="2" fill="url(#lg' + u + ')" opacity=".28"/>';
+    },
+
+    /* 14 — hexagon frame with the knight inside */
+    'hex': function (p, u) {
+      var pts = '', i;
+      for (i = 0; i < 6; i++) {
+        var ang = (Math.PI / 3) * i - Math.PI / 6;
+        pts += (60 + Math.cos(ang) * 50).toFixed(1) + ',' + (60 + Math.sin(ang) * 50).toFixed(1) + ' ';
+      }
+      return '<polygon points="' + pts.trim() + '" fill="url(#lg' + u + ')" opacity=".14"/>' +
+        '<polygon points="' + pts.trim() + '" fill="none" stroke="url(#lg' + u + ')" stroke-width="3" stroke-linejoin="round"/>' +
+        '<g transform="translate(37,34) scale(1.02)">' +
+        '<path d="' + KNIGHT_A + '" fill="url(#lg' + u + ')"/>' +
+        '<path d="' + KNIGHT_B + '" fill="url(#lg' + u + ')"/>' +
+        '<circle cx="13.2" cy="24.6" r=".62" fill="' + p.bg + '"/></g>';
+    },
+
+    /* 15 — an arrow climbing out of a bar chart */
+    'arrow': function (p, u) {
+      return '<rect x="24" y="76" width="16" height="24" rx="3" fill="url(#lg' + u + ')" opacity=".45"/>' +
+        '<rect x="46" y="64" width="16" height="36" rx="3" fill="url(#lg' + u + ')" opacity=".68"/>' +
+        '<rect x="68" y="50" width="16" height="50" rx="3" fill="url(#lg' + u + ')"/>' +
+        '<path d="M78 20 l22 22 h-13 v18 h-18 V42 H56 Z" fill="url(#lgv' + u + ')"/>';
+    },
+
+    /* 16 — a drop with a shine */
+    'drop': function (p, u) {
+      return '<path d="M60 14 q30 34 30 52 a30 30 0 0 1-60 0 q0-18 30-52 Z" fill="url(#lg' + u + ')"/>' +
+        '<ellipse cx="49" cy="66" rx="7" ry="12" fill="#ffffff" opacity=".35" transform="rotate(-18 49 66)"/>';
     }
   };
 
@@ -227,5 +280,6 @@
     dataUri: function (id, size) {
       return 'data:image/svg+xml,' + encodeURIComponent(build(id, size || 64));
     }
+
   };
 })();

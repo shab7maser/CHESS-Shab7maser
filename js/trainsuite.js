@@ -1525,14 +1525,20 @@
 
   /* أول فتحة للصفحة: app.js بيرسم قبل ما الملف ده يتحمّل، فبنكمّل الشغل
      الناقص على المسار اللي اتفتح على طول. */
+  /* js/app.js بيتحمّل بعد الملف ده: بنحاول لحد ما يظهر (بحد أقصى ~10 ثواني)،
+     وإلا الصفحة بترجع للرئيسية زي ما كانت قبل التوصيل. */
+  var done = false;
   function afterInstall() {
     install();
-    if (!window.App) return;
+    if (!window.App) return false;
+    if (done) return true;
+    done = true;
     var parts = routeParts();
-    if (parts[0] === 'trainsuite') { App.render(); return; }
-    if (parts[0] === 'settings') { try { injectSettings(); } catch (e) {} return; }
-    if (parts[0] === 'home') { try { injectHomePlan(); } catch (e) {} return; }
+    if (parts[0] === 'trainsuite') { try { App.render(); } catch (e) {} return true; }
+    if (parts[0] === 'settings') { try { injectSettings(); } catch (e) {} return true; }
+    if (parts[0] === 'home') { try { injectHomePlan(); } catch (e) {} return true; }
     if (parts[0] === 'train' || parts[0] === 'training') { try { injectTrainCard(); } catch (e) {} }
+    return true;
   }
 
   if (document.readyState === 'loading') {
@@ -1540,4 +1546,9 @@
   } else {
     afterInstall();
   }
+  (function retry(n) {
+    if (afterInstall()) return;
+    if (n > 50) return;
+    setTimeout(function () { retry(n + 1); }, 200);
+  })(0);
 })();

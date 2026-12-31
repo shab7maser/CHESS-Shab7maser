@@ -1112,7 +1112,7 @@
   /* the starting set, open from the very first launch: the light and the dark
      site themes (they live in the settings rows, which the ladder never gates),
      the Palestine theme, and the plain classic board the site falls back to */
-  var FREE_STYLES = ['classic', 'palestine'];
+  var FREE_STYLES = ['classic', 'palestine', 'christmas'];
 
   /* everything else climbs this ladder, in XP */
   var STYLE_XP = {
@@ -1153,7 +1153,22 @@
     web: 150,
     wizard: 350,
     toon: 110,
-    mono: 90
+    mono: 90,
+    /* الدفعة التانية: ١٢ ثيم */
+    candy: 60,
+    bamboo: 80,
+    origami: 100,
+    inkbrush: 150,
+    circuit: 200,
+    stained: 250,
+    steel: 300,
+    coralreef: 350,
+    sandstorm: 400,
+    marblegold: 450,
+    aurora: 500,
+    obsidian: 500,
+    /* كريسماس: مفتوح من الأول */
+    christmas: 0
   };
   var RARITY_OF = {
     wood: 'common', marble: 'common', woodlight: 'common', wooddark: 'common', round: 'common',
@@ -1164,14 +1179,19 @@
     kids: 'common', paper: 'common', desert: 'rare', crystal: 'epic',
     script: 'rare', neon: 'epic',
     hero: 'rare', knightcity: 'epic', web: 'rare', wizard: 'rare',
-    toon: 'common', mono: 'common'
+    toon: 'common', mono: 'common',
+    candy: 'common', bamboo: 'common', origami: 'common',
+    inkbrush: 'rare', circuit: 'rare', stained: 'rare', steel: 'rare', coralreef: 'rare', sandstorm: 'rare',
+    marblegold: 'epic', aurora: 'epic', obsidian: 'epic',
+    christmas: 'common'
   };
   /* a level is 100 XP: levels advance every 100 XP, all the way up */
   var XP_PER_LEVEL = 100;
 
   /* the grid shows the fifteen base looks plus the basic skins that only exist
      as a board (marble, the two woods) and the round piece set */
-  var SHOP_EXTRA = ['marble', 'woodlight', 'wooddark', 'felt', 'round', 'palestine', 'terminal', 'galaxy', 'deep', 'lab', 'kids', 'desert', 'paper', 'crystal', 'script', 'neon', 'hero', 'knightcity', 'web', 'wizard', 'toon', 'mono'];
+  var SHOP_EXTRA = ['marble', 'woodlight', 'wooddark', 'felt', 'round', 'palestine', 'terminal', 'galaxy', 'deep', 'lab', 'kids', 'desert', 'paper', 'crystal', 'script', 'neon', 'hero', 'knightcity', 'web', 'wizard', 'toon', 'mono',
+    'candy', 'bamboo', 'origami', 'inkbrush', 'circuit', 'stained', 'steel', 'coralreef', 'sandstorm', 'marblegold', 'aurora', 'obsidian', 'christmas'];
 
   function xpNeed(k) {
     var v = STYLE_XP[k];
@@ -1218,7 +1238,20 @@
     web: { ar: 'شبكة', en: 'Web' },
     wizard: { ar: 'عالم السحرة', en: 'Wizard world' },
     toon: { ar: 'كرتون', en: 'Cartoon' },
-    mono: { ar: 'أبيض وأسود', en: 'Black and white' }
+    mono: { ar: 'أبيض وأسود', en: 'Black and white' },
+    candy: { ar: 'حلوى', en: 'Candy' },
+    bamboo: { ar: 'خيزران', en: 'Bamboo' },
+    origami: { ar: 'أوريغامي', en: 'Origami' },
+    inkbrush: { ar: 'حبر', en: 'Ink' },
+    circuit: { ar: 'دوائر إلكترونية', en: 'Circuit' },
+    stained: { ar: 'زجاج معشق', en: 'Stained glass' },
+    steel: { ar: 'فولاذ', en: 'Steel' },
+    coralreef: { ar: 'شعاب', en: 'Coral reef' },
+    sandstorm: { ar: 'رمل', en: 'Sandstorm' },
+    marblegold: { ar: 'رخام وذهب', en: 'Marble & gold' },
+    aurora: { ar: 'شفق', en: 'Aurora' },
+    obsidian: { ar: 'سبج', en: 'Obsidian' },
+    christmas: { ar: 'كريسماس', en: 'Christmas' }
   };
   function styleName(k) {
     var lab = STYLE_LABEL[k];

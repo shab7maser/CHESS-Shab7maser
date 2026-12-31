@@ -801,13 +801,25 @@
   }
 
   window.Trainers = Trainers;
-  install();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      install();
-      if (ROUTES[routeParts()[0]]) window.App.render();
-    });
-  } else if (ROUTES[routeParts()[0]]) {
-    window.App.render();
+
+  /* js/app.js بيتحمّل بعد الملف ده، فـ install() وقت التحميل مش بتلاقي App.
+     قبل كده كان فيه فرع واحد بس بيحاول تاني، فالمسارات التلاتة (rush/vision/guess)
+     كانت بتوقع على الرئيسية. دلوقتي بنحاول لحد ما App يظهر (بحد أقصى ~10 ثواني). */
+  var booted = false;
+  function afterInstall() {
+    install();
+    if (!window.App || !window.App.__trainersInstalled) return false;
+    if (!booted) {
+      booted = true;
+      if (ROUTES[routeParts()[0]]) { try { window.App.render(); } catch (e) {} }
+    }
+    return true;
   }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afterInstall);
+  else afterInstall();
+  (function retry(n) {
+    if (afterInstall()) return;
+    if (n > 50) return;
+    setTimeout(function () { retry(n + 1); }, 200);
+  })(0);
 })();

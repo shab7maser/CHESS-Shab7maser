@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v112';
+  var VERSION = 'shab7maser-chess-v116';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
@@ -73,6 +73,13 @@
     './css/sitedesc.css',
     './css/responsive.css',
     './css/topbar.css',
+    './css/setnav.css',
+    './css/refshare.css',
+    './css/accent.css',
+    './css/calmbg.css',
+    './css/heroboard.css',
+    './css/calmhome.css',
+    './css/weeklygoals.css',
     './css/tutorial.css',
     './css/onboard.css',
     './css/audio.css',
@@ -175,6 +182,7 @@
   './js/shapepacks.js',
   './js/themepacks.js',
   './js/newthemes.js',
+  './js/themes2.js',
   './js/cartoonpacks.js',
   './js/seasonpacks.js',
   './js/friendsuite.js',
@@ -262,7 +270,14 @@
     './css/report.css',
     './js/chat.js',
     './css/chat.css',
-    './js/music.js'
+    './js/music.js',
+    './js/setnav.js',
+    './js/accent.js',
+    './js/calmbg.js',
+    './js/weeklygoals.js',
+    './js/heroboard.js',
+    './js/calmhome.js',
+    './js/refshare.js'
   ];
 
   for (var i = 1; i <= 20; i++) {

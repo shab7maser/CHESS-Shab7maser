@@ -1530,6 +1530,8 @@
 
   var Sound = {
     unlock: function () { wire(); unlock(); },
+    /* المحرك الجديد للموسيقى (js/music.js) بيوقف ده عشان ما يشتغلوش مع بعض */
+    __stopLegacyMusic: function () { try { stopMusic(true); } catch (e) {} },
     isReady: function () { return !!ctx && ctx.state === 'running'; },
 
     on: function () { return sfxOn(); },

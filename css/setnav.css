@@ -1,0 +1,75 @@
+/* ============================================================================
+   الإعدادات: صفحة رئيسية بكروت، وكل كارت بيفتح قسمه لوحده.
+   ========================================================================== */
+.settings.sn-on > .sp-sec,
+.settings.sn-on > .set-group { display: none; }
+.settings.sn-on > .sp-sec[hidden],
+.settings.sn-on > .set-group[hidden] { display: none; }
+.settings.sn-on.sn-sec > .sp-sec:not([hidden]),
+.settings.sn-on.sn-sec > .set-group:not([hidden]) { display: block; }
+
+.sn-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+.sn-bar[hidden] { display: none; }
+.sn-back {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.sn-back:hover { border-color: var(--accent); color: var(--accent); }
+.sn-crumb { font-size: 16px; font-weight: 700; }
+
+.sn-hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.sn-hub[hidden] { display: none; }
+.sn-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  min-height: 62px;
+  text-align: start;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: .16s var(--ease);
+}
+.sn-card:hover, .sn-card:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+.sn-card .sn-ic { display: inline-flex; flex: 0 0 auto; opacity: .9; }
+.sn-card .sn-ic svg { width: 20px; height: 20px; }
+.sn-card .sn-t { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 650; }
+.sn-card .sn-n {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel-2);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+@media (max-width: 420px) {
+  .sn-hub { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sn-card { padding: 12px 10px; min-height: 56px; }
+  .sn-card .sn-t { font-size: 13px; }
+}
+
+/* في الشكل الجديد مفيش «افتح الكل / اقفل الكل» — كل قسم بيفتح لوحده */
+.settings.sn-on #spOpenAll,
+.settings.sn-on #spCloseAll { display: none; }
