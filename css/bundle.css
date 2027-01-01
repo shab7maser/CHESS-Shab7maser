@@ -19409,3 +19409,33 @@ html:not([data-theme="light"]) .theme-btn { --theme-ic: url("data:image/svg+xml;
 #appUpdateBtn.is-busy { pointer-events: none; opacity: .7; }
 #appUpdateBtn.is-busy svg { animation: appupd-spin .9s linear infinite; }
 @keyframes appupd-spin { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------------ *
+ *  v128.8                                                             *
+ *  ١) شبكتا الثيمات (الرقعة/القطع) فيهم ~٥٤ ألف عنصر — المتصفح كان    *
+ *     بيعمل layout/paint لكلهم في كل رسم. content-visibility بيخلي    *
+ *     المتصفح يرسم اللي على الشاشة بس، فالرسم بيبقى أسرع بكتير.       *
+ *  ٢) بانر «ثبّت التطبيق» كان بيقعد فوق الكروت في آخر الشاشة على       *
+ *     الموبايل — بقى بياخد مساحته في آخر الصفحة بدل ما يغطيها.        *
+ * ------------------------------------------------------------------ */
+#boardRow .th-opt,
+#piecesRow .th-opt {
+  content-visibility: auto;
+  contain-intrinsic-size: 72px 72px;
+  contain: layout paint style;
+}
+
+body:has(#pwaBanner) #view { padding-bottom: 104px; }
+body:has(#pwaBanner) #site-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 520px) {
+  body:has(#pwaBanner) #view { padding-bottom: 124px; }
+  body:has(#pwaBanner) #site-footer { padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* v128.9 — زرار «عرض الكل» في شبكات الثيمات */
+.theme-grid .th-more {
+  grid-column: 1 / -1; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--accent);
+  border: 1px dashed var(--line-2); background: transparent;
+}
+.theme-grid .th-more:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
