@@ -19402,3 +19402,10 @@ html:not([data-theme="light"]) .theme-btn { --theme-ic: url("data:image/svg+xml;
   /* مساحة اللمس تحت: الشريط السفلي يبعد عن حافة الجستشر */
   #bottomNav, .bottom-nav, .tabbar { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
+
+/* v128.6 — زرار التحديث في الهيدر */
+#appUpdateBtn svg { transition: transform .25s ease; }
+#appUpdateBtn:hover svg { transform: rotate(35deg); }
+#appUpdateBtn.is-busy { pointer-events: none; opacity: .7; }
+#appUpdateBtn.is-busy svg { animation: appupd-spin .9s linear infinite; }
+@keyframes appupd-spin { to { transform: rotate(360deg); } }
