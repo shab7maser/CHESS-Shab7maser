@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v128-1';
+  var VERSION = 'shab7maser-chess-v128-2';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
