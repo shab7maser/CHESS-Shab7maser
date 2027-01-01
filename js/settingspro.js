@@ -529,7 +529,6 @@
       '    <button type="button" class="btn ghost" id="spCloseAll">' + esc(L('اقفل الكل', 'Close all')) + '</button>' +
       '    <span class="sp-found" id="spFound"></span>' +
       '  </div>' +
-      '</div>' +
       SECS.map(function (s) {
         var body = '';
         try { body = (SEC_BODY[s.id] || function () { return ''; })(); } catch (e) { body = ''; }
