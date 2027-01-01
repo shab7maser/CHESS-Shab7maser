@@ -110,6 +110,23 @@
                 App.themePreviewMini(k, 'board') + '<span>' + esc(t('th.' + k)) + '</span></button>';
             }).join('') + '</div>' +
       '    </div>' +
+      '    <div class="onb-row">' +
+      '      <div class="onb-lab"><span>' + esc(t('set.quality')) + '</span></div>' +
+      '      <div class="chip-row" id="onbQual">' +
+      '        <button class="chip" type="button" data-q="high">' + esc(t('qual.high')) + '</button>' +
+      '        <button class="chip" type="button" data-q="med">' + esc(t('qual.med')) + '</button>' +
+      '        <button class="chip" type="button" data-q="low">' + esc(t('qual.low')) + '</button>' +
+      '      </div>' +
+      '    </div>' +
+      '    <div class="onb-row">' +
+      '      <div class="onb-lab"><span>' + esc(t('set.boardLight')) + '</span></div>' +
+      '      <div class="chip-row" id="onbLight">' +
+      '        <button class="chip" type="button" data-l="calm">' + esc(t('light.calm')) + '</button>' +
+      '        <button class="chip" type="button" data-l="normal">' + esc(t('light.normal')) + '</button>' +
+      '        <button class="chip" type="button" data-l="bright">' + esc(t('light.bright')) + '</button>' +
+      '        <button class="chip" type="button" data-l="golden">' + esc(t('light.golden')) + '</button>' +
+      '      </div>' +
+      '    </div>' +
       '    <div class="onb-row onb-sound">' +
       '      <label class="onb-sw"><span>' + esc(t('settings.sfx')) + '</span>' +
       '        <span class="switch"><input type="checkbox" id="onbSfx"' + (sfx ? ' checked' : '') + '><span></span></span></label>' +
@@ -126,6 +143,24 @@
     requestAnimationFrame(function () { if (layer) layer.classList.add('in'); });
     hidePwa();
     document.addEventListener('keydown', onKey, true);
+
+    /* quality + board light chips: apply the moment they are tapped */
+    function markChips(sel, attr, val) {
+      var row = layer.querySelector(sel);
+      if (!row) return;
+      row.querySelectorAll('.chip').forEach(function (b) {
+        b.classList.toggle('on', b.dataset[attr] === val);
+        b.addEventListener('click', function () {
+          sound('click');
+          var v = b.dataset[attr];
+          if (window.Quality) { if (attr === 'q') Quality.set(v); else Quality.light(v); }
+          else { try { Store.set(attr === 'q' ? 'quality' : 'boardLight', v); } catch (e) {} }
+          row.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+        });
+      });
+    }
+    markChips('#onbQual', 'q', (window.Quality && Quality.current && Quality.current()) || Store.get('quality') || 'high');
+    markChips('#onbLight', 'l', Store.get('boardLight') || 'normal');
 
     /* the mode chips: light / dark / follow the device */
     var modeRow = layer.querySelector('#onbMode');

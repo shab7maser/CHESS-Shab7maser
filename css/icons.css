@@ -1,0 +1,22 @@
+/* ICONS (v122) — أيقونات SVG بدل الإيموجي: مقاس ثابت، لون من النص، مفيش وميض */
+.ic {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  vertical-align: -0.18em;
+  color: currentColor;
+  overflow: visible;
+}
+.ic-holder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  vertical-align: -0.18em;
+}
+button .ic, .btn .ic, .chip .ic, .sp-sec-head .ic { margin-inline-end: 6px; }
+.sp-search-ic .ic, .sp-search-ic.ic { width: 18px; height: 18px; }
+@media (max-width: 420px) { .ic { width: 18px; height: 18px; } .ic-holder { width: 18px; height: 18px; } }

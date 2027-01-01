@@ -104,6 +104,8 @@ const CSS_FILES = [
   'css/heroboard.css',
   'css/calmhome.css',
   'css/weeklygoals.css',
+  'css/icons.css',
+  'css/quality.css',
 ];
 const JS_FILES = [
   'js/pieces.js',
@@ -112,6 +114,9 @@ const JS_FILES = [
   'js/chess.min.js',
   'js/i18n.js',
   'js/store.js',
+  'js/icons.js',
+  'js/quality.js',
+  'js/fxplus.js',
   'js/points.js',
   'js/audio.js',
   'js/themepacks.js',

@@ -1,0 +1,138 @@
+/* ============================================================================
+   QUALITY + BOARD LIGHT (v123)
+   data-quality = high | med | low   → الأنيميشن، الظلال، البلور، التأثيرات
+   data-boardlight = calm | normal | bright → إضاءة الرقعة والقطع والتوهج
+   ============================================================================ */
+
+/* ---------- الجودة: منخفضة = أخف حاجة ممكنة على الموبايل الضعيف ---------- */
+html[data-quality="low"] *,
+html[data-quality="low"] *::before,
+html[data-quality="low"] *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-quality="low"] * { box-shadow: none !important; text-shadow: none !important; }
+html[data-quality="low"] #calmBg,
+html[data-quality="low"] .hb-wrap,
+html[data-quality="low"] .cb-stars,
+html[data-quality="low"] .cb-wave,
+html[data-quality="low"] .newyear-fx,
+html[data-quality="low"] .unlockfx,
+html[data-quality="low"] .confetti { display: none !important; }
+html[data-quality="low"] .board-pieces svg { filter: none !important; }
+html[data-quality="low"] img[data-heavy] { display: none !important; }
+
+/* ---------- الجودة: متوسطة = أخف شوية من العالية ---------- */
+html[data-quality="med"] *,
+html[data-quality="med"] *::before,
+html[data-quality="med"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-quality="med"] #calmBg { opacity: .55; }
+html[data-quality="med"] .hb-wrap { display: none; }
+html[data-quality="med"] * { animation-duration: .7 !important; }
+
+/* ---------- إضاءة الرقعة ---------- */
+.board-host { transition: filter .2s ease, box-shadow .2s ease; }
+
+html[data-boardlight="calm"] .board-host {
+  filter: brightness(.88) contrast(.96) saturate(.92);
+  box-shadow: none !important;
+}
+html[data-boardlight="calm"] .board-pieces { filter: brightness(.94) contrast(.96); }
+
+html[data-boardlight="bright"] .board-host {
+  filter: brightness(1.12) contrast(1.06) saturate(1.06);
+  box-shadow: 0 0 26px 2px rgba(255, 214, 120, .35), 0 0 60px rgba(255, 214, 120, .18) !important;
+}
+html[data-boardlight="bright"] .board-pieces { filter: brightness(1.08) contrast(1.05); }
+html[data-boardlight="bright"] .board-pieces svg { filter: drop-shadow(0 0 6px rgba(255, 220, 140, .55)); }
+
+/* ---------- أهداف لمس مريحة على الموبايل (٤٤px على الأقل) ---------- */
+@media (pointer: coarse) {
+  .topbar button, .topbar a,
+  #view button:not(.sp-mini):not(.sp-data-clear),
+  #view .btn, #view a.btn, #view [role="button"] {
+    min-height: 44px;
+  }
+  #view .chip, #view .tm-chip, #view .a-chip, #view .th-opt, #view .cbg-opt {
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  #view .set-row, #view .sp-row { row-gap: 6px; }
+}
+
+/* ---------- ظل ناعم تحت القطع (مش طايرة) ---------- */
+html[data-quality="high"] .board-pieces svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+html[data-quality="med"] .board-pieces svg { filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+
+/* ---------- وهج آخر نقلة والكش بس ---------- */
+html[data-quality="high"] .sq-last,
+html[data-quality="med"] .sq-last { box-shadow: inset 0 0 0 2px rgba(255,214,120,.55), inset 0 0 14px rgba(255,214,120,.32) !important; }
+html[data-quality="high"] .sq-check,
+html[data-quality="med"] .sq-check { box-shadow: inset 0 0 0 2px rgba(255,96,96,.8), inset 0 0 18px rgba(255,60,60,.5) !important; }
+
+/* ---------- وقت الغروب: إضاءة دافية ---------- */
+html[data-boardlight="golden"] .board-host {
+  filter: sepia(.2) saturate(1.12) brightness(1.03) contrast(1.03);
+  box-shadow: 0 0 30px 2px rgba(255,150,60,.35), 0 0 70px rgba(255,120,40,.2) !important;
+}
+html[data-boardlight="golden"] .board-pieces { filter: brightness(1.05) sepia(.12); }
+
+/* ---------- سلو موشن الكش مات ---------- */
+.board-host.mate-slow .board-pieces,
+.board-host.mate-slow .board-grid { transition: transform .9s cubic-bezier(.2,.7,.2,1) !important; }
+.board-host.mate-slow { animation: matePulse 2.2s ease-out 1; }
+@keyframes matePulse {
+  0%   { transform: translate(var(--cam-x,0), var(--cam-y,0)) scale(1); }
+  18%  { transform: translate(var(--cam-x,0), var(--cam-y,0)) scale(1.035); }
+  100% { transform: translate(var(--cam-x,0), var(--cam-y,0)) scale(1); }
+}
+html[data-quality="low"] .board-host.mate-slow { animation: none !important; }
+
+/* ---------- كاميرا متابعة خفيفة ---------- */
+.board-host { transform: translate(var(--cam-x, 0px), var(--cam-y, 0px)); transition: transform .28s cubic-bezier(.2,.7,.2,1); }
+html[data-quality="low"] .board-host { transform: none !important; transition: none !important; }
+
+/* ---------- ثيم رترو PS1: حواف حادة وألوان محدودة ---------- */
+html[data-theme="retro"] body, html[data-theme="retro"] .board-host, html[data-theme="retro"] img, html[data-theme="retro"] svg {
+  image-rendering: pixelated;
+  filter: contrast(1.12) saturate(.72);
+  border-radius: 0 !important;
+}
+html[data-theme="retro"] * { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; }
+html[data-theme="retro"] .board-grid, html[data-theme="retro"] .board-pieces { filter: none !important; }
+html[data-theme="retro"] { --bg: #14121f; --bg-2: #1d1a2c; --panel: #262238; --panel-2: #322c48; --text: #e6e0c8; --accent: #c8a13a; }
+
+/* ---------- إعدادات: الأساسي ظاهر والباقي في «متقدم» ---------- */
+.sp-quick { display: grid; gap: 10px; margin: 12px 0 16px; }
+.sp-quick .set-row { background: var(--panel); border: 1px solid var(--line, #263041); border-radius: 14px; padding: 12px; }
+.sp-quick .chip-row { margin-top: 8px; }
+.sp-quick-sw { display: flex; align-items: center; justify-content: space-between; }
+.sp-adv { margin-top: 6px; border: 1px solid var(--line, #263041); border-radius: 14px; padding: 0 12px; background: var(--panel); }
+.sp-adv > summary { cursor: pointer; padding: 14px 4px; font-weight: 800; list-style: none; }
+.sp-adv > summary::-webkit-details-marker { display: none; }
+.sp-adv > summary::before { content: '⌄'; display: inline-block; margin-inline-end: 8px; transition: transform .2s; }
+.sp-adv[open] > summary::before { transform: rotate(180deg); }
+.sp-adv > *:not(summary) { margin-top: 8px; }
+
+/* الإعدادات: كل حاجة بعد «متقدم» مخفية لحد ما يفتح */
+.sp-adv:not([open]) ~ * { display: none !important; }
+.sp-adv:not([open]) > *:not(summary) { display: none !important; }
+
+/* شرائح لون الموقع: مربعات ٥٦×٥٦ مش كروت طويلة */
+.acc-grid { display: flex !important; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.acc-dot {
+  flex: 0 0 56px !important;
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px; min-height: 56px;
+  padding: 0 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+}
+.acc-dot i, .acc-dot span { margin: 0 !important; }

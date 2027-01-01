@@ -6,13 +6,14 @@
 (function () {
   'use strict';
 
-  var VERSION = 'shab7maser-chess-v121';
+  var VERSION = 'shab7maser-chess-v128';
   var PREFIX = 'shab7maser-chess-';
 
   /* everything the site needs to open with no connection */
   var PRECACHE = [
     './',
     './index.html',
+    './whatsnew.html',
     './css/bundle.css',
     './js/bundle.js',
     './js/analysis.js',

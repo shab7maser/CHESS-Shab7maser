@@ -391,7 +391,7 @@
       'round', 'carved', 'marble', 'line',
       'modern', 'kids', 'pixel'],
     siteThemes: ['dark', 'light', 'classic', 'flat', 'outline', 'soft', 'stone', 'glass',
-      'wood', 'metal', 'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night'],
+      'wood', 'metal', 'water', 'ice', 'fire', 'desert', 'pharaoh', 'islamic', 'night', 'retro'],
 
     /* one settings block: live preview + the theme names + a save button */
     themeBlock: function (kind, label, list, current, previewHtml) {

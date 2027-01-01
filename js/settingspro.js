@@ -52,6 +52,7 @@
     labMode: 'edit', labOrient: 'w', labFen: null, themeMatchCount: 0, sfxMix: null,
     a11yContrast: false, a11yColorblind: false, remindOn: false, remindTime: '20:00',
     audio: AUDIO_DEF, fontSize: 'md', pieceZoom: 'md', settingsProfile: 'middle',
+    quality: '', boardLight: 'normal',
     /* progress and saved data (never touched by "رجّع الافتراضي" for a section) */
     currentStage: 1, progress: {}, puzzles: {}, savedGame: null,
     stats: { wins: 0, losses: 0, draws: 0 }, history: [], daily: null,
@@ -186,7 +187,7 @@
 
   /* which section owns which key, so "رجّع الافتراضي" for a section is exact */
   var SEC_KEYS = {
-    appearance: ['theme', 'themeMode', 'themeRandom', 'boardStyle', 'pieceStyle', 'logo', 'pageBg', 'motion', 'fontSize', 'pieceZoom', 'themeMatchCount'],
+    appearance: ['theme', 'themeMode', 'themeRandom', 'boardStyle', 'pieceStyle', 'logo', 'pageBg', 'motion', 'fontSize', 'pieceZoom', 'quality', 'boardLight', 'themeMatchCount'],
     language: ['lang', 'dialect'],
     sound: ['audio', 'voiceVolume', 'sound', 'volume', 'music', 'musicTrack', 'musicVolume', 'muted', 'sfxMix'],
     play: ['botLevel', 'stageClock', 'openClock', 'friendClock', 'inc', 'friendInc', 'coords', 'haptics', 'premove'],
@@ -264,6 +265,13 @@
     out += rowChips('pieceZoom', L('حجم القطع', 'Piece size'), [
       ['sm', L('صغير', 'Small')], ['md', L('عادي', 'Normal')], ['lg', L('كبير', 'Large')]
     ], L('القطع على الرقعة تكبر أو تصغر شوية.', 'The pieces on the board, a little bigger or smaller.'));
+    out += rowChips('quality', L('الجودة', 'Quality'), [
+      ['high', L('عالية', 'High')], ['med', L('متوسطة', 'Medium')], ['low', L('منخفضة', 'Low')]
+    ], L('الأنيميشن والظلال والبلور والتأثيرات. «منخفضة» تخلي الموقع خفيف جدًا على الموبايل الضعيف.',
+         'Animation, shadows, blur and effects. Low keeps the site very light on a slow phone.'));
+    out += rowChips('boardLight', L('إضاءة الرقعة', 'Board light'), [
+      ['calm', L('هادي', 'Calm')], ['normal', L('عادي', 'Normal')], ['bright', L('ساطع', 'Bright')], ['golden', L('وقت الغروب', 'Golden hour')]
+    ], L('إضاءة الرقعة والقطع والتوهج حولها.', 'How bright the board and pieces are, and the glow around them.'));
     return out;
   }
 
@@ -457,6 +465,9 @@
     out += '<div class="set-row col sp-row" data-key="audit"><div class="set-lab">' + esc(L('كل مفاتيح المتجر', 'Every store key')) +
       '<span class="set-hint">' + esc(L('فحص تلقائي: أي مفتاح في Store مش ظاهر في الصفحة بيتكتب هنا.', 'A self-check: any store key that is not on this page shows up here.')) +
       '</span></div><div class="sp-audit" id="spAudit">—</div></div>';
+    out += '<div class="set-row col sp-row"><div class="set-lab">' + esc(L('قبل وبعد', 'Before & after')) +
+      '<span class="set-hint">' + esc(L('جدول باللي اتغيّر في الموقع من أول نسخة.', 'A table of what changed since the first version.')) + '</span></div>' +
+      '<a class="btn ghost" href="whatsnew.html" target="_blank" rel="noopener">' + esc(L('افتح صفحة قبل وبعد', 'Open before & after')) + '</a></div>';
     out += '<div class="set-row col sp-row"><div class="set-lab">' + esc(t('settings.about')) + ' · ' + esc(t('settings.version')) + '</div>' +
       '<p class="about-body">' + esc(t('settings.aboutBody')) + '</p>' +
       '<p class="about-credits">' + esc(t('settings.credits')) + '</p></div>';
@@ -491,7 +502,20 @@
       '    <span class="sp-count" id="spCount"></span></div>' +
       '  <p class="page-sub">' + esc(L('كل حاجة اللاعب يقدر يظبطها في مكان واحد: اختار بروفايل يظبطلك مجموعة مرة واحدة، وبعدها غيّر أي حاجة بإيدك.',
         'Everything the player can tune, in one place: pick a profile to set a group at once, then change anything by hand.')) + '</p>' +
-      '  <div class="sp-profiles" id="spProfiles">' + profileCards() + '</div>' +
+      '  </div>' +
+      /* ---------- الأساسي بس: ٦ كروت اللي اللاعب بيغيّرها كل يوم ---------- */
+      '  <div class="sp-quick" id="spQuick">' +
+      rowChips('themeMode', L('الوضع', 'Mode'), [['light', t('settings.light')], ['dark', t('settings.dark')], ['auto', t('set.modeAuto')]], '') +
+      rowChips('boardStyle', L('شكل الرقعة', 'Board'), [['classic', t('th.classic')], ['wood', t('th.wood')], ['glass', t('th.glass')], ['stone', t('th.stone')]], '') +
+      rowChips('quality', L('الجودة', 'Quality'), [['high', L('عالية', 'High')], ['med', L('متوسطة', 'Medium')], ['low', L('منخفضة', 'Low')]], '') +
+      rowChips('boardLight', L('إضاءة الرقعة', 'Board light'), [['calm', L('هادي', 'Calm')], ['normal', L('عادي', 'Normal')], ['bright', L('ساطع', 'Bright')], ['golden', L('وقت الغروب', 'Golden hour')]], '') +
+      '  <div class="set-row sp-row" data-key="playerName"><div class="set-lab">' + esc(L('اسمك', 'Your name')) + '</div>' +
+      '  <input class="inp" id="spQuickName" type="text" maxlength="20" value="' + esc(store('playerName', '') || '') + '"></div>' +
+      rowChips('lang', L('اللغة', 'Language'), [['ar', 'عربي'], ['en', 'English'], ['fr', 'Français'], ['es', 'Español']], '') +
+      '  <div class="set-row sp-row sp-quick-sw" data-key="sound"><div class="set-lab">' + esc(L('الصوت', 'Sound')) + '</div>' +
+      '  <label class="switch"><input type="checkbox" id="spQuickSound"' + (store('sound', true) !== false ? ' checked' : '') + '><span></span></label></div>' +
+      '  </div>' +
+      '  <details class="sp-adv" id="spAdv"><summary>' + esc(L('متقدم — كل الإعدادات', 'Advanced — every setting')) + '</summary>' +
       '  <div class="sp-prof-state" id="spProfState"></div>' +
       '  <div class="sp-search">' +
       '    <span class="sp-search-ic" aria-hidden="true">🔍</span>' +
@@ -535,6 +559,7 @@
       '  <button type="button" class="btn danger" id="spWipe" style="margin-inline-start:auto">' +
       esc(L('امسح الكل', 'Wipe all')) + '</button></div>' +
       '</div>' +
+      '</details>' +
       '</div>';
     return out;
   }
@@ -828,6 +853,8 @@
         case 'logo': if (App.setLogo) App.setLogo(v); break;
         case 'pageBg': document.documentElement.setAttribute('data-pagebg', v || 'default'); break;
         case 'motion': document.documentElement.setAttribute('data-motion', v === 'off' ? 'off' : 'on'); break;
+        case 'quality': if (window.Quality) Quality.set(v); break;
+        case 'boardLight': if (window.Quality) Quality.light(v); break;
         case 'fontSize': document.documentElement.setAttribute('data-fontsize', v || 'md'); break;
         case 'pieceZoom': document.documentElement.setAttribute('data-piecezoom', v || 'md'); break;
         case 'haptics': if (S && S.setHaptics) S.setHaptics(!!v); break;
@@ -879,7 +906,7 @@
       } catch (e) {}
     }
     put('settingsProfile', id);
-    ['theme', 'motion', 'fontSize', 'pieceZoom', 'pageBg', 'haptics', 'premove', 'notif', 'themeRandom']
+    ['theme', 'motion', 'fontSize', 'pieceZoom', 'pageBg', 'haptics', 'premove', 'notif', 'themeRandom', 'quality', 'boardLight']
       .forEach(function (key) { applyKey(key, store(key, DEF[key])); });
     try { if (window.Sound && Sound.refresh) Sound.refresh(); } catch (e) {}
     try { if (window.App && App.render) App.render(); } catch (e) {}
@@ -913,7 +940,7 @@
       if (k === 'audio') { put('audio', clone(AUDIO_DEF)); return; }
       if (Object.prototype.hasOwnProperty.call(DEF, k)) put(k, clone(DEF[k]));
     });
-    ['theme', 'themeMode', 'themeRandom', 'motion', 'fontSize', 'pieceZoom', 'pageBg', 'haptics', 'premove', 'notif']
+    ['theme', 'themeMode', 'themeRandom', 'motion', 'fontSize', 'pieceZoom', 'pageBg', 'haptics', 'premove', 'notif', 'quality', 'boardLight']
       .forEach(function (k) { applyKey(k, store(k, DEF[k])); });
     try { if (window.Sound && Sound.refresh) Sound.refresh(); } catch (e) {}
     try { if (window.App && App.render) App.render(); } catch (e) {}
@@ -995,6 +1022,17 @@
   }
 
   function filter() {
+    /* كل حاجة بعد «متقدم» بتتنقل جواه، فاللي ظاهر أول ما تفتح = الأساسي بس */
+    var adv = $('#spAdv', myPage);
+    if (adv && !adv.__filled) {
+      var n = adv.nextElementSibling;
+      while (n) { var nx = n.nextElementSibling; adv.appendChild(n); n = nx; }
+      adv.__filled = 1;
+    }
+    var nm = $('#spQuickName', myPage);
+    if (nm) nm.addEventListener('change', function () { setKey('playerName', nm.value.trim().slice(0, 20)); });
+    var qs = $('#spQuickSound', myPage);
+    if (qs) qs.addEventListener('change', function () { setKey('sound', !!qs.checked); try { if (window.Sound && Sound.refresh) Sound.refresh(); } catch (e) {} });
     var inp = $('#spSearch', myPage);
     if (!inp) return;
     var q = norm(inp.value);
@@ -1202,6 +1240,29 @@
     }).observe(myPage, { childList: true, subtree: true });
   }
 
+  /* كل حاجة غير الأساسي بتتنقل جوه «متقدم» — تنظيم وطي، مفيش وظيفة بتتشال */
+  function tidyAdvanced() {
+    var adv = myPage && $('#spAdv', myPage);
+    if (!adv) return;
+    var kids = Array.prototype.slice.call(myPage.children);
+    for (var i = 0; i < kids.length; i++) {
+      var el = kids[i];
+      if (el === adv) continue;
+      var cl = (el.className || '').toString();
+      if (cl.indexOf('sp-head') >= 0 || cl.indexOf('sp-quick') >= 0) continue;
+      adv.appendChild(el);
+    }
+    /* أي صف اتحقن جوه كروت الأساسي (زي تكبير الرقعة على التابلت) بيرجع للمتقدم */
+    var q = $('#spQuick', myPage);
+    var keep = { themeMode: 1, boardStyle: 1, quality: 1, boardLight: 1, playerName: 1, lang: 1, sound: 1 };
+    if (q) {
+      Array.prototype.slice.call(q.children).forEach(function (el) {
+        var k = el.getAttribute && el.getAttribute('data-key');
+        if (!k || !keep[k]) adv.appendChild(el);
+      });
+    }
+  }
+
   function render() {
     var view = document.getElementById('view');
     if (!view) return;
@@ -1211,6 +1272,9 @@
     applyOpenState();
     paint();
     watch();
+    tidyAdvanced();
+    setTimeout(tidyAdvanced, 400);
+    setTimeout(tidyAdvanced, 1200);
   }
 
   /* ---------------------------------------------------------------- *
