@@ -866,7 +866,13 @@
         case 'audio': if (S && S.refresh) S.refresh(); break;
         case 'lang': case 'dialect':
           if (App.applyLang) App.applyLang();
-          if (App.render) App.render();
+          /* تغيير اللغة بيعيد بناء صفحة الإعدادات كلها (~١١ ثانية). لو اللاعب
+             بيدوس لغات ورا بعض، بنطبّق اللغة فورًا وبنعيد الرسم مرة واحدة بعد
+             ما يخلص — مش بنلغي أي دوسة، بس بنلمّ الرسم. */
+          if (App.render) {
+            clearTimeout(window.__langR);
+            window.__langR = setTimeout(function () { try { App.render(); } catch (e) {} }, 300);
+          }
           break;
       }
     } catch (e) {}

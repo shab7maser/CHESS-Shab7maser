@@ -1475,12 +1475,16 @@
     builtFor = null;
     PATS = null;
     patsFor = null;
+    SAY_MEMO = {};
+    memoCount = 0;
     if (!ARABIC_LANGS[lang]) {
       ensurePhrases(codeOf(lang), function () {
         PHRASES = null;
         builtFor = null;
         PATS = null;
         patsFor = null;
+        SAY_MEMO = {};   /* الجدول وصل بعد كده: أي إجابة قديمة اتخزنت بتبقى غلط */
+        memoCount = 0;
         if (document.body) localize(document.body);
         if (document.readyState !== 'loading') watch();
         else document.addEventListener('DOMContentLoaded', function () { localize(document.body); watch(); });
@@ -1611,7 +1615,15 @@
     });
   }
 
+  var SAY_MEMO = {}, memoCount = 0;
   function say(t) {
+    if (Object.prototype.hasOwnProperty.call(SAY_MEMO, t)) return SAY_MEMO[t];
+    var _r = sayRaw(t);
+    if (memoCount < 40000) { SAY_MEMO[t] = _r; memoCount++; }
+    return _r;
+  }
+
+  function sayRaw(t) {
     var tab = phraseTable();
     if (tab[t] != null) return tab[t];
     var sh = shape(t);
