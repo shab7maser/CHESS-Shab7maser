@@ -5,3 +5,7 @@ window.I18N_PHRASES.en={"k":["\" aria-label=\"شيل","\" data-cat=\"all\">ال�
 (function(){var t=window.I18N_PHRASES&&window.I18N_PHRASES.en;if(!t||!t.k)return;
 var add={"لـ":"for","ناقصك":"You still need","الفرع كامل ✓":"Branch complete ✓","لسه مفيش مباريات":"No games yet","لسه مفيش مباريات في الفترة دي":"No games in this period","دعوات":"Invites","أول صاحب":"First friend","تقرير أسبوعي":"Weekly report","اللاعب":"Player","اتولد في":"Generated"};
 for(var k in add){var i=t.k.indexOf(k);if(i>=0){if(!t.v[i])t.v[i]=add[k];}else{t.k.push(k);t.v.push(add[k]);}}})();
+/* v128.5: strings that were still printing Arabic in non-Arabic languages */
+(function(){var t=window.I18N_PHRASES&&window.I18N_PHRASES.en;if(!t||!t.k||!t.v)return;
+var add={"أهلًا بك":"Welcome back","شخصيتي ›":"My profile ›","أكمل من حيث توقفت، أو ابدأ مباراة جديدة.":"Continue where you left off, or start a new game."};
+for(var k in add){var i=t.k.indexOf(k);if(i>=0){if(!t.v[i])t.v[i]=add[k];}else{t.k.push(k);t.v.push(add[k]);}}})();

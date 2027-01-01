@@ -19350,3 +19350,55 @@ display: inline-flex; align-items: center; justify-content: center;
 border-radius: 12px;
 }
 .acc-dot i, .acc-dot span { margin: 0 !important; }
+
+/* ===== v128.3 — أيقونات موحّدة + إصلاحات الإعدادات ===== */
+/* 1) خانة «اسمك»: كلاس .inp كان من غير أي ستايل، فالمتصفح كان بيرسمه مربع أبيض خام */
+input.inp {
+  width: 100%; min-width: 0; font: inherit; font-size: 14.5px;
+  padding: 11px 13px; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line-2); border-radius: 12px; outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+input.inp:focus { border-color: var(--accent); box-shadow: var(--glow); }
+input.inp::placeholder { color: var(--muted); }
+/* 2) ثبات أيقونات الشريط: مكان الأيقونة محجوز دايمًا، وأي زر جديد بياخد أيقونة افتراضية */
+#mainNav { --nav-ic-fallback: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.4%27%2F%3E%3C%2Fsvg%3E"); }
+#mainNav button::before {
+  content: ""; display: inline-block; vertical-align: -3px;
+  width: 16px; height: 16px; flex: 0 0 auto; margin-inline-end: 6px;
+  background-color: currentColor; opacity: .85;
+  -webkit-mask: var(--nav-ic, var(--nav-ic-fallback)) center / contain no-repeat;
+  mask: var(--nav-ic, var(--nav-ic-fallback)) center / contain no-repeat;
+}
+/* 3) ترس للإعدادات (كان شمس) */
+#mainNav button[data-nav="settings"] { --nav-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%273.2%27%2F%3E%3Cpath%20d%3D%27M19.1%2014.9a1.7%201.7%200%200%200%20.3%201.9l.1.1a2%202%200%201%201-2.8%202.8l-.1-.1a1.7%201.7%200%200%200-1.9-.3%201.7%201.7%200%200%200-1%201.5v.2a2%202%200%201%201-4%200v-.1a1.7%201.7%200%200%200-1.1-1.5%201.7%201.7%200%200%200-1.9.3l-.1.1a2%202%200%201%201-2.8-2.8l.1-.1a1.7%201.7%200%200%200%20.3-1.9%201.7%201.7%200%200%200-1.5-1H3a2%202%200%201%201%200-4h.1a1.7%201.7%200%200%200%201.5-1.1%201.7%201.7%200%200%200-.3-1.9l-.1-.1a2%202%200%201%201%202.8-2.8l.1.1a1.7%201.7%200%200%200%201.9.3h.1a1.7%201.7%200%200%200%201-1.5V3a2%202%200%201%201%204%200v.1a1.7%201.7%200%200%200%201%201.5%201.7%201.7%200%200%200%201.9-.3l.1-.1a2%202%200%201%201%202.8%202.8l-.1.1a1.7%201.7%200%200%200-.3%201.9v.1a1.7%201.7%200%200%200%201.5%201h.2a2%202%200%201%201%200%204h-.1a1.7%201.7%200%200%200-1.5%201z%27%2F%3E%3C%2Fsvg%3E"); }
+/* 4) تاج للنهايات */
+#mainNav button[data-nav="endgames"] { --nav-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4.6%2017.6h14.8%27%2F%3E%3Cpath%20d%3D%27M5.6%2017.6%204.1%208.3l4.6%203.2L12%205.4l3.3%206.1%204.6-3.2-1.5%209.3%27%2F%3E%3C%2Fsvg%3E"); }
+/* 5) زر الوضع: شمس في الفاتح وقمر في الغامق */
+.theme-btn > svg { display: none; }
+.theme-btn::before {
+  content: ""; width: 19px; height: 19px; display: block;
+  background-color: currentColor;
+  -webkit-mask: var(--theme-ic) center / contain no-repeat;
+  mask: var(--theme-ic) center / contain no-repeat;
+}
+html[data-theme="light"] .theme-btn { --theme-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274.2%27%2F%3E%3Cpath%20d%3D%27M12%202.4v2.4M12%2019.2v2.4M2.4%2012h2.4M19.2%2012h2.4M5%205l1.7%201.7M17.3%2017.3%2019%2019M19%205l-1.7%201.7M6.7%2017.3%205%2019%27%2F%3E%3C%2Fsvg%3E"); }
+html:not([data-theme="light"]) .theme-btn { --theme-ic: url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20.4%2014.6A8.4%208.4%200%200%201%209.4%203.6%208.6%208.6%200%201%200%2020.4%2014.6z%27%2F%3E%3C%2Fsvg%3E"); }
+/* 6) زرار «الأدوات» العايم كان بيركب على نص الفوتر */
+#site-footer { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+
+/* ------------------------------------------------------------------ *
+ *  شكل التطبيق: لما الموقع يتثبت على الجهاز (PWA) يبان تطبيق مش تاب  *
+ * ------------------------------------------------------------------ */
+@media (display-mode: standalone), (display-mode: window-controls-overlay), (display-mode: fullscreen) {
+  html, body { overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
+  body { min-height: 100dvh; }
+  .topbar { padding-top: env(safe-area-inset-top, 0px); }
+  .topbar-inner { padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px)); }
+  #site-footer { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .toasts { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  /* جوّه التطبيق مفيش داعي لزر التثبيت ولا لطلب الإشعارات من هنا */
+  #pwaInstallBtn, #pwaGroup { display: none !important; }
+  /* مساحة اللمس تحت: الشريط السفلي يبعد عن حافة الجستشر */
+  #bottomNav, .bottom-nav, .tabbar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}

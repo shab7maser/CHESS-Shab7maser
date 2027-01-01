@@ -6,6 +6,7 @@ window.I18N_DICT['tr'] = {
       'app.tagline': 'Oyna, çalış ve aşama aşama yüksel',
       'nav.home': 'Ana sayfa',
       'nav.stages': 'Aşamalar',
+      'nav.learn': 'Öğren',
       'nav.training': 'Alıştırma',
       'nav.settings': 'Ayarlar',
       'common.back': 'Geri',

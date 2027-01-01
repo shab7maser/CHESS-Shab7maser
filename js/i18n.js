@@ -1468,7 +1468,9 @@
     }
     var m = META[lang];
     document.documentElement.lang = lang;
-    document.documentElement.dir = (m && m.dir) || 'ltr';
+    /* اللهجات (فلاحي/صعيدي/لبناني/سوري/مغربي/سعودي/كويتي/أردني) مش في LANGS،
+       فكانت بتاخد ltr والتخطيط بيتقلب — كل لغة بحروف عربية تبقى rtl */
+    document.documentElement.dir = (m && m.dir) || (ARABIC_LANGS[lang] ? 'rtl' : 'ltr');
     PHRASES = null;
     builtFor = null;
     PATS = null;

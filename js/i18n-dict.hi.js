@@ -6,6 +6,7 @@ window.I18N_DICT['hi'] = {
       'app.tagline': 'खेलें, अभ्यास करें और चरण दर चरण आगे बढ़ें',
       'nav.home': 'होम',
       'nav.stages': 'चरण',
+      'nav.learn': 'सीखें',
       'nav.training': 'अभ्यास',
       'nav.settings': 'सेटिंग्स',
       'common.back': 'वापस',

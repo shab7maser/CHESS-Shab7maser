@@ -1192,8 +1192,22 @@
     if (row.parentNode !== body) body.appendChild(row);
   }
 
+  var adopting = false;
   function adopt() {
     if (!myPage || !myPage.isConnected) return;
+    if (adopting) return;
+    adopting = true;
+    if (pageObs) { try { pageObs.disconnect(); } catch (e) {} }
+    try { adoptBody(); } finally {
+      if (pageObs && myPage && myPage.isConnected) {
+        try { pageObs.takeRecords(); } catch (e) {}
+        try { pageObs.observe(myPage, { childList: true, subtree: true }); } catch (e) {}
+      }
+      adopting = false;
+    }
+  }
+
+  function adoptBody() {
     /* the page js/app.js builds is no longer needed: its blocks live here now */
     $$('#view .page.settings').forEach(function (p) {
       if (p !== myPage && !myPage.contains(p)) p.remove();
@@ -1229,14 +1243,19 @@
   /* ---------------------------------------------------------------- *
    *  render                                                          *
    * ---------------------------------------------------------------- */
+  var pageObs = null;
   function watch() {
     if (!window.MutationObserver || !myPage) return;
-    new MutationObserver(function () {
-      if (adoptQueued) return;
+    /* واحد بس: كل render كان بيعمل مراقب جديد والقديم بيفضل شغال،
+       فكل لمسة كانت بتولّد سلسلة adopt لا نهائية (الصفحة كانت بتعيد رسم نفسها) */
+    if (pageObs) { try { pageObs.disconnect(); } catch (e) {} pageObs = null; }
+    pageObs = new MutationObserver(function () {
+      if (adoptQueued || adopting) return;
       adoptQueued = true;
-      var run = function () { adoptQueued = false; try { adopt(); } catch (e) {} };
+      var run = function () { adoptQueued = false; if (adopting) return; try { adopt(); } catch (e) {} };
       if (window.requestAnimationFrame) requestAnimationFrame(run); else setTimeout(run, 32);
-    }).observe(myPage, { childList: true, subtree: true });
+    });
+    pageObs.observe(myPage, { childList: true, subtree: true });
   }
 
   /* كل حاجة غير الأساسي بتتنقل جوه «متقدم» — تنظيم وطي، مفيش وظيفة بتتشال */
@@ -1296,12 +1315,15 @@
     var legacy = App.renderSettings;
     App.renderSettings = function () {
       var ok = false;
+      /* الأول الصفحة القديمة (هي اللي بتحقن بلوكات الصوت/الوصولية/النسخ)،
+         وبعدين صفحتنا، وبعدين adopt فورًا — عشان المستخدم مايشوفش الصفحة
+         القديمة تلمع قبل الجديدة */
+      try { legacy.apply(App, arguments); } catch (e) {}
       try { render(); ok = true; } catch (e) {
         if (window.console) console.error('[settingspro]', e);
         if (myPage && myPage.parentNode) myPage.parentNode.removeChild(myPage);
         myPage = null;
       }
-      try { legacy.apply(App, arguments); } catch (e) {}
       if (!ok) return;
       try { adopt(); } catch (e) {}
       [0, 60, 220, 700, 1500].forEach(function (ms) {

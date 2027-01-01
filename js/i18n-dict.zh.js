@@ -6,6 +6,7 @@ window.I18N_DICT['zh'] = {
       'app.tagline': '下棋、练习，一关一关往上走',
       'nav.home': '首页',
       'nav.stages': '关卡',
+      'nav.learn': '学习',
       'nav.training': '训练',
       'nav.settings': '设置',
       'common.back': '返回',

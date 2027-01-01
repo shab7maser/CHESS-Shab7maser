@@ -6,6 +6,7 @@ window.I18N_DICT['ru'] = {
       'app.tagline': 'Играй, тренируйся и проходи этап за этапом',
       'nav.home': 'Главная',
       'nav.stages': 'Этапы',
+      'nav.learn': 'Обучение',
       'nav.training': 'Тренировка',
       'nav.settings': 'Настройки',
       'common.back': 'Назад',

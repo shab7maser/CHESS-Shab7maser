@@ -6,6 +6,7 @@ window.I18N_DICT['ko'] = {
       'app.tagline': '두고, 연습하고, 단계별로 올라가세요',
       'nav.home': '홈',
       'nav.stages': '단계',
+      'nav.learn': '학습',
       'nav.training': '연습',
       'nav.settings': '설정',
       'common.back': '뒤로',

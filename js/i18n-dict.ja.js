@@ -6,6 +6,7 @@ window.I18N_DICT['ja'] = {
       'app.tagline': '遊んで、練習して、ステージを進めよう',
       'nav.home': 'ホーム',
       'nav.stages': 'ステージ',
+      'nav.learn': '学習',
       'nav.training': '練習',
       'nav.settings': '設定',
       'common.back': '戻る',

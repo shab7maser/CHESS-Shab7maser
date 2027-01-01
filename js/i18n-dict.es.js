@@ -6,6 +6,7 @@ window.I18N_DICT['es'] = {
       'app.tagline': 'Juega, entrena y sube nivel a nivel',
       'nav.home': 'Inicio',
       'nav.stages': 'Etapas',
+      'nav.learn': 'Aprender',
       'nav.training': 'Entreno',
       'nav.settings': 'Ajustes',
       'common.back': 'Atrás',

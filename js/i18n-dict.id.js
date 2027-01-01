@@ -6,6 +6,7 @@ window.I18N_DICT['id'] = {
       'app.tagline': 'Main, berlatih, dan naik tahap demi tahap',
       'nav.home': 'Beranda',
       'nav.stages': 'Tahap',
+      'nav.learn': 'Belajar',
       'nav.training': 'Latihan',
       'nav.settings': 'Pengaturan',
       'common.back': 'Kembali',
